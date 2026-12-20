@@ -1,8 +1,8 @@
 # task_plan.md — Plano Maestro del Piloto del Sistema
 
-** Estado:** SPRINT 0 COMPLETADO · GATE E CERRADO · NIVEL VERDE HABILITADO
+** Estado:** SPRINT 0 COMPLETADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
-** Fecha:** 2026-12-19
+** Fecha:** 2026-12-20
 ** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
 ** Protocolo:** E.T.A.P.A. (Estrategia → Tests → Arquitectura → Pulido → Automatización)
 
@@ -74,7 +74,7 @@
 ### ⚠️ Fase A — Automatización (PARCIALMENTE COMPLETADA — requiere autorización ROJA para tareas restantes)
 
 - [x] Limpiar residuos de `.tmp/` — directorio vaciado (Nivel Verde)
-- [ ] Transferir lógica a producción/nube (**NIVEL ROJO** — requiere autorización explícita)
+- [x] Transferir lógica a producción/nube (**NIVEL ROJO** — autorización explícita recibida 2026-12-20). Desplegado en Vercel: https://tec-data-gestion-portafolio-r1ym.vercel.app/ (25 rutas verificadas con HTTP 200)
 - [ ] Configurar disparadores (Cron / Webhooks) (**NIVEL ROJO** — requiere autorización explícita)
 - [ ] Envío de comunicaciones reales a terceros (**NIVEL ROJO** — requiere autorización explícita)
 
@@ -97,7 +97,7 @@
 | T | Todas las APIs responden; `.env` validado sin secretos expuestos | ⛔ Exit 2: 3 credenciales faltan; pruebas unitarias 25/25 OK |
 | A | SOPs vigentes + herramientas atómicas con tests verdes | ✅ Completado (SOPs y herramientas listas; .tmp/ limpiado) |
 | P | Salidas formateadas y validadas contra esquema | ⛔ Bloqueado |
-| A2 | Limpieza, despliegue y disparadores autorizados | ⛔ Bloqueado (ROJO) |
+| A2 | Limpieza, despliegue y disparadores autorizados | ⚠️ Parcial: despliegue completado (Vercel, 2026-12-20). Pendientes: cron/webhooks y comunicaciones reales (requieren autorización ROJA) |
 
 ---
 
@@ -170,3 +170,6 @@ Entregar el scaffold completo de la app y el panel de mercado con los 14 activos
 | 2026-12-19 | Ratificación y enmienda de esquemas a v1.1.0 en `gemini.md` | 🔴 Autorizado |
 | 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
 | 2026-12-19 | Sprint 0 completado: Gate E cerrado, 6 ADR creados, .env.example creado, 14 tablas núcleo definidas | 🟢 |
+| 2026-12-20 | Auditoría y corrección de `app/` (sintaxis/lógica/enlaces); build Vite en verde | 🟢 |
+| 2026-12-20 | Repo publicado en GitHub: `jcuellarv1966/tec-data-gestion-portafolio` | 🟢 |
+| 2026-12-20 | Despliegue a producción en Vercel autorizado y completado (`https://tec-data-gestion-portafolio-r1ym.vercel.app/`, 25 rutas 200) | 🔴 Autorizado |

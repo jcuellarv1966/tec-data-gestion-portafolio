@@ -2,6 +2,11 @@
 
 Sistema de Gestión Integral de Activos Financieros — Tec Data.
 
+## Producción
+
+- **App (Vercel):** https://tec-data-gestion-portafolio-r1ym.vercel.app/
+- **Repositorio:** https://github.com/jcuellarv1966/tec-data-gestion-portafolio
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -20,6 +25,13 @@ npm install
 npm run dev
 # http://localhost:5173
 ```
+
+## Despliegue
+
+- Plataforma: **Vercel**
+- Root Directory: `app`
+- Build: `npm run build`
+- Output: `dist`
 
 ## Licencia
 

@@ -2,65 +2,71 @@
 
 ## Descripción
 
-SPA (Single Page Application) responsive, elegante y minimalista para la gestión integral de activos financieros de Tec Data. Construida con React 19, Vite 8, Tailwind CSS 4, Lucide React y Supabase.
+SPA (Single Page Application) responsive, elegante y minimalista para la gestión integral de activos financieros de Tec Data. Construida con React 19, Vite, Tailwind CSS 4, Lucide React y Supabase.
+
+**Producción (Vercel):** https://tec-data-gestion-portafolio-r1ym.vercel.app/
 
 ## Stack Tecnológico
 
-| Tecnología | Versión | Rol |
-|------------|---------|-----|
-| React | 19.3.1 | Interfaz declarativa y componentes |
-| Vite | 8.4.4 | Servidor de desarrollo y build (Rolldown) |
-| Tailwind CSS | 4.3.5 | Sistema de estilos utility-first |
-| Lucide React | 1.94.0 | Iconos SVG tree-shakeable y accesibles |
-| React Router DOM | 6.30.0 | Navegación entre pantallas |
+| Tecnología | Versión (package.json) | Rol |
+|------------|------------------------|-----|
+| React | ^19.3.1 | Interfaz declarativa y componentes |
+| Vite | ^7.0.0 | Servidor de desarrollo y build |
+| Tailwind CSS | ^4.0.0 | Sistema de estilos utility-first |
+| @tailwindcss/vite | ^4.0.0 | Integración Tailwind con Vite |
+| Lucide React | ^1.94.0 | Iconos SVG tree-shakeable y accesibles |
+| React Router DOM | ^6.30.0 | Navegación entre pantallas |
 | Supabase JS | ^2.49.0 | Cliente de Auth, DB y Realtime |
-| Decimal.js | - | Cálculos monetarios sin pérdida por float |
-| Lucide React | 1.94.0 | Iconografía |
 
 ## Estructura del Proyecto
 
 ```
-diseno_tecdat/frontend/
+app/
 ├── public/
-│   └── index.html
+│   └── favicon.svg
 ├── src/
 │   ├── App.tsx
 │   ├── index.css
 │   ├── main.tsx
-│   ├── components/
-│   │   ├── layout/
-│   │   │   ├── Navbar.tsx
-│   │   │   └── Sidebar.tsx
-│   │   └── pages/
-│   │       ├── 01_login.tsx
-│   │       ├── 02_verificacion_dos_pasos.tsx
-│   │       ├── 03_panel_principal.tsx
-│   │       ├── 04_mercado.tsx
-│   │       ├── 05_detalle_activo.tsx
-│   │       ├── 06_clientes.tsx
-│   │       ├── 07_nuevo_cliente.tsx
-│   │       ├── 08_carteras.tsx
-│   │       ├── 09_detalle_cartera.tsx
-│   │       ├── 10_nuevo_movimiento.tsx
-│   │       ├── 11_reportes.tsx
-│   │       ├── 12_alertas.tsx
-│   │       ├── 13_auditoria.tsx
-│   │       ├── 14_preferencias.tsx
-│   │       ├── 15_panel_movil.tsx
-│   │       ├── 16_clientes_movil.tsx
-│   │       ├── 17_busqueda_global.tsx
-│   │       ├── 18_estado_fuentes.tsx
-│   │       ├── 19_recuperacion_contrasena.tsx
-│   │       ├── 20_nueva_regla_alerta.tsx
-│   │       ├── 21_vista_previa_reporte.tsx
-│   │       ├── 22_crm_leads.tsx
-│   │       ├── 23_publicaciones.tsx
-│   │       ├── 24_modo_oscuro.tsx
-│   │       └── 25_aviso_riesgo_licencia.tsx
-│   └── index.css
+│   ├── data/
+│   │   ├── mockData.js
+│   │   └── mockData.d.ts
+│   └── components/
+│       ├── layout/
+│       │   ├── Header.tsx
+│       │   ├── Navbar.tsx
+│       │   └── Sidebar.tsx
+│       └── pages/
+│           ├── Alertas.tsx
+│           ├── Auditoria.tsx
+│           ├── AvisoRiesgo.tsx
+│           ├── BusquedaGlobal.tsx
+│           ├── Carteras.tsx
+│           ├── Clientes.tsx
+│           ├── ClientesMóvil.tsx
+│           ├── CRMLeads.tsx
+│           ├── Dashboard.tsx
+│           ├── DetalleActivo.tsx
+│           ├── DetalleCartera.tsx
+│           ├── EstadoFuentes.tsx
+│           ├── Login.tsx
+│           ├── Mercado.tsx
+│           ├── ModoOscuro.tsx
+│           ├── NuevaAlerta.tsx
+│           ├── NuevoCliente.tsx
+│           ├── NuevoMovimiento.tsx
+│           ├── PanelMóvil.tsx
+│           ├── Preferencias.tsx
+│           ├── Publicaciones.tsx
+│           ├── RecuperarContrasena.tsx
+│           ├── Reportes.tsx
+│           ├── VerificacionDosPasos.tsx
+│           ├── VistaPreviaReporte.tsx
+│           └── index.ts
 ├── package.json
 ├── tailwind.config.js
 ├── vite.config.ts
+├── vercel.json
 ├── tsconfig.json
 └── tsconfig.node.json
 ```
@@ -74,7 +80,7 @@ diseno_tecdat/frontend/
 ### Instalación
 
 ```bash
-cd /Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-integral/diseno_tecdat/frontend
+cd app
 npm install
 ```
 

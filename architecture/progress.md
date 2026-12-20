@@ -1,8 +1,8 @@
 # progress.md — Bitácora de ejecución del Piloto del Sistema
 
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
-** Sesión:** 2026-12-19  
-** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado y aprobado · Nivel Verde habilitado · Fase T parcialmente completada (pruebas unitarias OK) · Fase T bloqueada para handshake por credenciales
+** Última actualización:** 2026-12-20  
+** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · Fase T parcialmente completada (pruebas unitarias OK, handshake bloqueado por credenciales) · **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas
 
 ---
 
@@ -54,12 +54,17 @@
 | 42 | 2026-12-19 | P | Corrección de inputs con `value` sin `onChange` en Preferencias.tsx | ✅ Cambiado a `defaultValue` (3 inputs) |
 | 43 | 2026-12-19 | P | Build de Vite en verde tras cambios de accesibilidad | ✅ 2261 módulos transformados, build exitoso |
 | 44 | 2026-12-19 | A2 | Limpieza de residuos de `.tmp/` | ✅ Directorio vaciado (Nivel Verde) |
+| 45 | 2026-12-20 | A2 | Auditoría técnica de `app/` (sintaxis, lógica, enlaces) | ✅ Errores corregidos; `tsc --noEmit` y `npm run build` en verde |
+| 46 | 2026-12-20 | A2 | Reorganización de archivos de la carpeta de trabajo | ✅ PDFs y markdowns movidos a carpetas correspondientes; `app/` intacta |
+| 47 | 2026-12-20 | A2 | Publicación del repositorio en GitHub | ✅ Repo creado y push inicial a `main` (`https://github.com/jcuellarv1966/tec-data-gestion-portafolio.git`) |
+| 48 | 2026-12-20 | A2 | Despliegue en Vercel (autorizado por usuario) | ✅ Build corregido (vite compat + vercel.json + root `app`); producción activa en `https://tec-data-gestion-portafolio-r1ym.vercel.app/` |
+| 49 | 2026-12-20 | A2 | Verificación de rutas principales en producción | ✅ 25 rutas probadas con HTTP 200 (SPA rewrite funcionando) |
 
 ---
 
 ## 2. Qué NO se hizo (freno de mano)
 
-- ❌ No se desplegó lógica a producción/nube (Nivel Rojo — requiere autorización explícita).
+- ✅ Se desplegó la app a producción/nube (**autorización explícita del usuario, 2026-12-20**). URL: https://tec-data-gestion-portafolio-r1ym.vercel.app/
 - ❌ No se configuraron disparadores (Cron / Webhooks) (Nivel Rojo — requiere autorización explícita).
 - ❌ No se enviaron comunicaciones reales a terceros (Nivel Rojo — requiere autorización explícita).
 - ❌ No se modificaron datos persistentes fuera de `.tmp/` (Nivel Rojo).
@@ -86,10 +91,11 @@
 - 6 ADR creados en `architecture/`: ADR-01 (stack), ADR-02 (arquitectura 4 capas), ADR-03 (modelo datos RLS), ADR-04 (auth/autorización), ADR-05 (ingesta datos), ADR-06 (seguridad secretos).
 - 5 SOPs creados en `architecture/` (Fase A): SOP_arquitectura_capas, SOP_modelo_datos_rls, SOP_autenticacion_roles, SOP_ingesta_datos, SOP_seguridad_secretos.
 - 3 herramientas en `tools/`: test_api.py, test_unitarias.py, validar_contratos.py.
-- Planmaestro con 6 fases E.T.A.P.A. y 5 checkpoints; Protocolo 0 y Fase E completados.
+- Plan maestro con 6 fases E.T.A.P.A. y 5 checkpoints; Protocolo 0 y Fase E completados.
 - Sprint 0 completado: Gate E cerrado, Nivel Verde habilitado.
-- Fase A parcialmente completada: SOPs y herramientas listas; .env bloqueado por credenciales.
-- Fase A2 parcialmente completada: `.tmp/` limpiado (Nivel Verde); tareas restantes requieren Nivel Rojo.
+- Fase A parcialmente completada: SOPs y herramientas listas; `.env` bloqueado por credenciales.
+- Fase A2: `.tmp/` limpiado (Nivel Verde) y **despliegue a producción completado** en Vercel (autorizado). Pendientes: cron/webhooks y comunicaciones reales (Nivel Rojo).
+- Frontend (`app/`) auditado, compilando en verde y publicado en GitHub + Vercel.
 - Sprint 1 planificado: 15 puntos, 6 tareas, H1 Arquitectura, semanas 3–4.
 
 ---
@@ -98,8 +104,9 @@
 
 1. Completar `.env` con credenciales reales (Supabase, Twelve Data, Alpha Vantage) y repetir `python3 tools/test_api.py` (bloquea Checkpoint T y avance a Fase A completa).
 2. Adjuntar acta de licencia comercial de Twelve Data (declarada contratada; evidencia pendiente para go-live).
-3. Iniciar Sprint 1: crear `package.json` con versiones fijas, scaffold de React 19 + Vite 8 + Tailwind 4 + Lucide, estructura de carpetas, pipeline CI base.
-4. Registrar cada avance aquí con fecha, fase, acción y resultado.
+3. (Opcional, Nivel Rojo) Configurar disparadores (Cron/Webhooks) y/o comunicaciones reales si se autorizan.
+4. Iniciar Sprint 1: completar scaffold/funcionalidad de mercado con datos reales o semilla determinista, gráficas (RF-02), filtros (RF-03) y pipeline CI.
+5. Registrar cada avance aquí con fecha, fase, acción y resultado.
 
 ---
 
