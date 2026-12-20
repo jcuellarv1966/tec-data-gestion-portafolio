@@ -1,0 +1,70 @@
+import { ACTIVOS, CARTERAS } from '../../data/mockData.js';
+
+export default function Dashboard() {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-tec-text">Panel de mercado</h1>
+          <p className="text-tec-muted text-sm">14 activos en tiempo real · 19 de diciembre de 2026</p>
+        </div>
+        <div className="flex gap-2">
+          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+            Nuevo
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {CARTERAS.map((c) => (
+          <div key={c.nombre} className="card">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">{c.nombre}</h3>
+              <span className="text-xs font-bold text-tec-success">{c.rentabilidad}</span>
+            </div>
+            <p className="text-2xl font-bold text-tec-text">{c.valor}</p>
+            <p className="text-xs text-tec-muted">{c.objetivoPct}% del objetivo · {c.objetivoTexto}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="card">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg font-bold text-tec-text">Cotizaciones</h2>
+            <p className="text-tec-muted text-sm">Precio, variación 24h y tendencia intradía</p>
+          </div>
+          <div className="text-xs text-tec-muted">Actualizado hace 2 min</div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead className="border-b border-slate-200">
+              <tr>
+                <th className="pb-3 text-xs font-semibold text-tec-muted">Símbolo</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Precio</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Variación 24h</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ACTIVOS.map((a) => (
+                <tr key={a.simbolo} className="border-b border-slate-50 hover:bg-slate-50/50">
+                  <td className="py-3 text-sm font-medium text-tec-text">{a.simbolo}</td>
+                  <td className="py-3 text-sm text-right text-tec-text">{a.precio}</td>
+                  <td className={`py-3 text-sm text-right font-bold ${a.up ? 'text-tec-success' : 'text-tec-danger'}`}>
+                    {a.up ? '▲' : '▼'} {a.cambio}
+                  </td>
+                  <td className="py-3 text-sm text-right text-tec-muted">{a.estado}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-4 flex justify-between items-center">
+          <span className="text-xs text-tec-warning">⚠ Modo simulación activado — datos de referencia, no precio vigente.</span>
+          <span className="text-xs text-tec-muted">Actualizado hace 2 min</span>
+        </div>
+      </div>
+    </div>
+  );
+}

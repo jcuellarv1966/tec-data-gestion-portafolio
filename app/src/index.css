@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tec-primary: #064e73;
+  --color-tec-primary-light: #dbeaf7;
+  --color-tec-border: #e2e8f0;
+  --color-tec-text: #0f172a;
+  --color-tec-900: #0f172a;
+  --color-tec-muted: #64748b;
+  --color-tec-success: #10b981;
+  --color-tec-success-light: #ecfdf5;
+  --color-tec-success-l: #ecfdf5;
+  --color-tec-danger: #f43f5e;
+  --color-tec-danger-light: #fce7f3;
+  --color-tec-danger-l: #fce7f3;
+  --color-tec-warning: #f59e0b;
+  --color-tec-warning-light: #fffbeb;
+  --color-tec-warning-l: #fffbeb;
+  --color-tec-teal: #0e9f8e;
+  --color-tec-teal-light: #ccfbf1;
+  --color-tec-teal-l: #ccfbf1;
+}
+
+@layer base {
+  html {
+    @apply bg-slate-50 text-slate-900;
+  }
+  body {
+    @apply antialiased;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white border border-slate-200 rounded-xl shadow-sm p-4;
+  }
+  .btn-primary {
+    @apply bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors;
+  }
+  .btn-secondary {
+    @apply bg-white text-tec-text border border-slate-200 font-bold px-4 py-2 rounded-xl hover:bg-slate-50 transition-colors;
+  }
+  .btn-teal {
+    @apply bg-tec-teal text-white font-bold px-4 py-2 rounded-xl hover:bg-green-600 transition-colors;
+  }
+  .input-field {
+    @apply bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-tec-900 focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none;
+  }
+  .badge-success {
+    @apply bg-tec-success-l text-tec-success font-bold px-2 py-0.5 rounded-full text-xs;
+  }
+  .badge-danger {
+    @apply bg-tec-danger-l text-tec-danger font-bold px-2 py-0.5 rounded-full text-xs;
+  }
+  .badge-warning {
+    @apply bg-tec-warning-l text-tec-warning font-bold px-2 py-0.5 rounded-full text-xs;
+  }
+}

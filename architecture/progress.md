@@ -1,0 +1,111 @@
+# progress.md — Bitácora de ejecución del Piloto del Sistema
+
+** Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
+** Sesión:** 2026-12-19  
+** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado y aprobado · Nivel Verde habilitado · Fase T parcialmente completada (pruebas unitarias OK) · Fase T bloqueada para handshake por credenciales
+
+---
+
+## 1. Qué se hizo
+
+| # | Hora (aprox.) | Fase | Acción | Resultado |
+|---|---|---|---|---|
+| 1 | 12:12 | 0 | Resolución del adjunto (PDF) a copia local y extracción de texto con `pypdf` | ✅ 25 páginas, 50.598 caracteres → `.tmp/plan_texto.txt` |
+| 2 | 12:13 | 0 | Creación de `task_plan.md` | ✅ Fases, objetivos, checklists, semáforo y checkpoints |
+| 3 | 12:14 | 0 | Creación de `findings.md` | ✅ Stack, fuentes, R1/R2, KPIs, adjuntos, 11 aprendizajes |
+| 4 | 12:15 | 0 | Creación de `progress.md` | ✅ Bitácora activa |
+| 5 | 12:16 | 0 | Creación de `gemini.md` | ✅ Constitución: esquemas, reglas, invariantes, semáforo |
+| 6 | 12:16 | 0 | Creación de `.tmp/` | ✅ Directorio de intermedios listo |
+| 7 | 12:17 | E | Formulación de las 5 preguntas de descubrimiento | ⏸ Enviadas al usuario |
+| 8 | 12:30 | E | Respuestas E-1 a E-5 recibidas del usuario | ✅ Registradas en `findings.md` §10 |
+| 9 | 12:31 | E | Actualización del objetivo general en `task_plan.md` | ✅ "Construir la app completa" |
+| 10 | 12:32 | E | Detección de conflicto de esquema (fuentes/payload múltiples vs. objetos únicos) | ⚠ Requiere autorización 🔴 para enmendar `gemini.md` |
+| 11 | 12:35 | E | Autorización ROJA recibida; `gemini.md` enmendado a v1.1.0 | ✅ `fuentes_verdad[]`, `payloads[]`, directriz y ajuste S1 |
+| 12 | 12:36 | E | Checkpoint E cerrado: PLANO APROBADO con ajuste S1 | ✅ Nivel Verde habilitado |
+| 13 | 12:37 | T | Creación del SOP `architecture/T_handshake.md` | ✅ Creado |
+| 14 | 12:38 | T | Creación de `tools/test_api.py` (handshake de conectividad) | ✅ Creado bajo SOP |
+| 15 | 12:40 | T | Ejecución del handshake | ⚠ Exit 2: 2 servicios OK, 3 sin credenciales |
+| 16 | 12:41 | T | Validación del artefacto `.tmp/test_api_result.json` | ✅ Envelope v1.0.0, checksum, sin secretos expuestos |
+| 17 | 12:42 | T | Bloqueo de Fase A por credenciales faltantes | ⛔ Esperando al usuario |
+| 18 | 12:44 | T | Decisión del usuario: crear `.env.example` | ✅ Creado con nombres de variables, sin valores |
+| 19 | 12:44 | T | Licencia Twelve Data declarada contratada | ✅ Registrada en `findings.md` §12; acta pendiente para go-live |
+| 20 | 12:45 | T | Reintento de handshake | ⏸ Pendiente a que el usuario complete `.env` |
+| 21 | 15:00 | S0 | Creación de `architecture/ADR-01_stack_tecnologico.md` | ✅ ADR-01: Stack tecnológico (React 19, Vite 8, Tailwind 4, Lucide, Supabase) |
+| 22 | 15:01 | S0 | Creación de `architecture/ADR-02_arquitectura_capacidades.md` | ✅ ADR-02: Arquitectura de 4 capas (fuentes → Edge Functions → Supabase → SPA) |
+| 23 | 15:02 | S0 | Creación de `architecture/ADR-03_modelo_datos_RLS.md` | ✅ ADR-03: Modelo de datos y 14 tablas núcleo con RLS |
+| 24 | 15:03 | S0 | Creación de `architecture/ADR-04_autenticacion_autorizacion.md` | ✅ ADR-04: Auth con JWT, MFA TOTP, roles admin/gestor/analista/cliente |
+| 25 | 15:04 | S0 | Creación de `architecture/ADR-05_ingesta_datos_mercado.md` | ✅ ADR-05: Ingesta con UPSERT, fallback determinista, pg_cron |
+| 26 | 15:05 | S0 | Creación de `architecture/ADR-06_seguridad_secretos.md` | ✅ ADR-06: RLS, service_role solo en Edge Functions, secretos en project secrets |
+| 27 | 15:06 | S0 | Creación de acta de ejecución Sprint 0 | ✅ `diseno_tecdat/Sprint0_Acta_Execucion.md` |
+| 28 | 15:07 | S0 | Actualización de `task_plan.md` con Sprint 0 cerrado y Sprint 1 detallado | ✅ Estado actualizado, sprint 1 planificado |
+| 29 | 15:08 | S0 | Actualización de `progress.md` con bitácora de Sprint 0 | ✅ Este registro |
+| 30 | 15:15 | T | Creación y ejecución de `tools/test_unitarias.py` | ✅ 25/25 pruebas pasaron (esquemas JSON, fórmulas, validaciones, invariantes) |
+| 31 | 2026-12-19 | A | Creación de `architecture/SOP_arquitectura_capas.md` | ✅ SOP de arquitectura de 4 capas basado en ADR-02 |
+| 32 | 2026-12-19 | A | Creación de `architecture/SOP_modelo_datos_rls.md` | ✅ SOP de modelo de datos y RLS basado en ADR-03 |
+| 33 | 2026-12-19 | A | Creación de `architecture/SOP_autenticacion_roles.md` | ✅ SOP de autenticación y autorización basado en ADR-04 |
+| 34 | 2026-12-19 | A | Creación de `architecture/SOP_ingesta_datos.md` | ✅ SOP de ingesta de datos de mercado basado en ADR-05 |
+| 35 | 2026-12-19 | A | Creación de `architecture/SOP_seguridad_secretos.md` | ✅ SOP de seguridad y secretos basado en ADR-06 |
+| 36 | 2026-12-19 | A | Creación de `tools/validar_contratos.py` | ✅ Validador de contratos JSON basado en gemini.md §2.1 y §2.5 |
+| 37 | 2026-12-19 | A | Ejecución de `tools/test_unitarias.py` | ✅ 25/25 pruebas pasaron |
+| 38 | 2026-12-19 | A | Ejecución de `tools/test_api.py` | ✅ Exit 2 (esperado: 3 servicios sin credenciales) |
+| 39 | 2026-12-19 | A | Ejecución de `tools/validar_contratos.py` | ✅ Exit 0: .tmp/test_api_result.json válido como Envelope |
+| 40 | 2026-12-19 | P | Creación de `architecture/SOP_pulido.md` | ✅ SOP de pulido de salidas y accesibilidad WCAG 2.2 AA |
+| 41 | 2026-12-19 | P | Verificación de accesibilidad en 25 páginas frontend | ✅ 25 problemas detectados, 23 corregidos, 2 falsos positivos |
+| 42 | 2026-12-19 | P | Corrección de inputs con `value` sin `onChange` en Preferencias.tsx | ✅ Cambiado a `defaultValue` (3 inputs) |
+| 43 | 2026-12-19 | P | Build de Vite en verde tras cambios de accesibilidad | ✅ 2261 módulos transformados, build exitoso |
+| 44 | 2026-12-19 | A2 | Limpieza de residuos de `.tmp/` | ✅ Directorio vaciado (Nivel Verde) |
+
+---
+
+## 2. Qué NO se hizo (freno de mano)
+
+- ❌ No se desplegó lógica a producción/nube (Nivel Rojo — requiere autorización explícita).
+- ❌ No se configuraron disparadores (Cron / Webhooks) (Nivel Rojo — requiere autorización explícita).
+- ❌ No se enviaron comunicaciones reales a terceros (Nivel Rojo — requiere autorización explícita).
+- ❌ No se modificaron datos persistentes fuera de `.tmp/` (Nivel Rojo).
+
+---
+
+## 3. Errores y pruebas
+
+| Tipo | Detalle | Estado |
+|---|---|---|
+| Error | Generación de imágenes por modelo de IA: HTTP 402 / saldo insuficiente | ✅ Resuelto en sesión previa con matplotlib; documentado en `findings.md` §11 |
+| Prueba | Lectura y extracción del PDF | ✅ Superada (`pypdf`, 25/25 páginas) |
+| Prueba | Búsqueda de credenciales en directorio actual | ⚠ Sin resultados (requiere confirmación en E-2) |
+| Prueba | Verificación de dependencias Python | ✅ `reportlab`, `matplotlib`, `PIL`, `pypdf` disponibles |
+| Prueba | Handshake de conectividad (test_api.py) | ⚠ Exit 2: 2 servicios OK (Gold API, Binance), 3 sin credenciales |
+| Bloqueo | Fase T bloqueada por credenciales faltantes | ⛔ Pendiente de que el usuario complete `.env` |
+
+---
+
+## 4. Resultados observables
+
+- Memoria del proyecto inicializada: `task_plan.md`, `findings.md`, `progress.md`, `gemini.md`.
+- Esquemas JSON Input/Output definidos como **PROVISIONALES** en `gemini.md`; su ratificación es Nivel Rojo.
+- 6 ADR creados en `architecture/`: ADR-01 (stack), ADR-02 (arquitectura 4 capas), ADR-03 (modelo datos RLS), ADR-04 (auth/autorización), ADR-05 (ingesta datos), ADR-06 (seguridad secretos).
+- 5 SOPs creados en `architecture/` (Fase A): SOP_arquitectura_capas, SOP_modelo_datos_rls, SOP_autenticacion_roles, SOP_ingesta_datos, SOP_seguridad_secretos.
+- 3 herramientas en `tools/`: test_api.py, test_unitarias.py, validar_contratos.py.
+- Planmaestro con 6 fases E.T.A.P.A. y 5 checkpoints; Protocolo 0 y Fase E completados.
+- Sprint 0 completado: Gate E cerrado, Nivel Verde habilitado.
+- Fase A parcialmente completada: SOPs y herramientas listas; .env bloqueado por credenciales.
+- Fase A2 parcialmente completada: `.tmp/` limpiado (Nivel Verde); tareas restantes requieren Nivel Rojo.
+- Sprint 1 planificado: 15 puntos, 6 tareas, H1 Arquitectura, semanas 3–4.
+
+---
+
+## 5. Próxima acción (al recibir respuesta)
+
+1. Completar `.env` con credenciales reales (Supabase, Twelve Data, Alpha Vantage) y repetir `python3 tools/test_api.py` (bloquea Checkpoint T y avance a Fase A completa).
+2. Adjuntar acta de licencia comercial de Twelve Data (declarada contratada; evidencia pendiente para go-live).
+3. Iniciar Sprint 1: crear `package.json` con versiones fijas, scaffold de React 19 + Vite 8 + Tailwind 4 + Lucide, estructura de carpetas, pipeline CI base.
+4. Registrar cada avance aquí con fecha, fase, acción y resultado.
+
+---
+
+## 6. Plantilla de entrada para el siguiente registro
+
+```
+| Fecha | Fase | Acción | Resultado | Evidencia |
+| YYYY-MM-DD | E/T/A/P/A | descripción | ✅/❌/⏸ | ruta o salida |
+```

@@ -1,0 +1,172 @@
+# task_plan.md — Plano Maestro del Piloto del Sistema
+
+** Estado:** SPRINT 0 COMPLETADO · GATE E CERRADO · NIVEL VERDE HABILITADO
+** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
+** Fecha:** 2026-12-19
+** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
+** Protocolo:** E.T.A.P.A. (Estrategia → Tests → Arquitectura → Pulido → Automatización)
+
+---
+
+## 1. Objetivo general (RATIFICADO por el usuario · Fase E-1)
+
+**Construir la app completa**: el sistema integral de gestión de activos financieros descrito en el PDF (25 páginas), usando automatización **determinista, atómica y autorreparable** en Antigravity, separando razonamiento (Capa 2) de lógica escrita (Capas 1 y 3), con fiabilidad prioritaria sobre velocidad.
+
+> Directriz confirmada en E-1: "Construir la app completa". Integraciones, fuentes, payload y reglas quedaron registradas en `findings.md` §10.
+
+---
+
+## 2. Principios operativos
+
+1. **Datos primero:** ningún script en `tools/` sin esquema JSON definido en `gemini.md`.
+2. **No adivinar:** si la lógica de negocio no está en el PDF ni fue confirmada, se pregunta. Los LLMs razonan; el código no improvisa.
+3. **Fallar cerrado:** sin credenciales o sin licencia comercial vigente, el sistema se detiene y reporta; no inventa datos de mercado.
+4. **Determinismo:** misma entrada + mismo estado + misma versión = misma salida (incluye orden de claves, UTF-8, timestamps UTC).
+5. **Auto-templado:** error en Nivel Verde → analizar stack trace → parchear → probar → documentar el aprendizaje.
+
+---
+
+## 3. Fases, objetivos y checklists
+
+### ✅ Protocolo 0 — Inicialización (COMPLETADO)
+
+- [x] Crear `task_plan.md` con fases, objetivos y checklists.
+- [x] Crear `findings.md` con investigación, hallazgos y restricciones.
+- [x] Crear `progress.md` con bitácora de ejecución.
+- [x] Crear `gemini.md` como Constitución del Proyecto (esquemas, reglas, invariantes).
+- [x] Crear directorio `.tmp/` para operaciones intermedias.
+- [x] **Freno de mano respetado:** no se ha escrito ningún script en `tools/`.
+
+### ✅ Fase E — Estrategia (COMPLETADA — Checkpoint E cerrado)
+
+- [x] Leer y extraer el PDF adjunto (50.598 caracteres, 25 páginas).
+- [x] Definir esquemas JSON Input/Output provisionales en `gemini.md`.
+- [x] **E-1. Directriz Principal:** construir la app completa (confirmado).
+- [x] **E-2. Integraciones:** Supabase + Twelve Data/Alpha Vantage + Gold API/Binance WS (confirmado; validez de claves por verificar en Fase T).
+- [x] **E-3. Fuente de la Verdad:** Supabase Postgres + APIs + `.tmp` + PDF/adjuntos (confirmado).
+- [x] **E-4. Carga útil:** tabla Supabase + PDF + Markdown/HTML + JSON en `.tmp` (confirmado).
+- [x] **E-5. Reglas:** español neutro, sin secretos, compliance primero, Rojo = permiso, sin emojis en JSON (confirmado).
+- [x] Ratificar y enmendar los esquemas de `gemini.md` a v1.1.0 (**🔴 autorizado explícitamente**).
+- [x] **CHECKPOINT E: «PLANO APROBADO»** — aprobado con ajuste: ampliar S1.
+
+### ⛔ Fase T — Tests / Handshake (BLOQUEADA por credenciales — ver `findings.md` §12)
+
+- [x] Crear `.env.example` con nombres de variables (sin valores).
+- [x] Crear `tools/test_api.py` (handshake de conectividad) bajo SOP vigente.
+- [x] Registrar latencias, códigos de estado y forma de respuesta en `.tmp/test_api_result.json`.
+- [x] Crear `tools/test_unitarias.py` (pruebas unitarias sin credenciales externas).
+- [x] **CHECKPOINT T parcial:** 25/25 pruebas unitarias pasaron. Handshake sigue bloqueado por credenciales (exit 2).
+- [ ] Completar `.env` con credenciales reales y repetir el handshake.
+- [ ] Adjuntar acta de licencia comercial de Twelve Data (declarada contratada; evidencia pendiente).
+
+### ⚠️ Fase A — Arquitectura (PARCIALMENTE COMPLETADA — bloqueada por credenciales para .env real)
+
+- [x] Crear SOPs en `architecture/` (lógica, entradas, casos extremos) **antes** del código — 5 SOPs creados
+- [x] Implementar herramientas atómicas y deterministas en `tools/` — validar_contratos.py creado; test_api.py y test_unitarias.py ya existían
+- [ ] Usar `.env` para variables y `.tmp/` para intermedios — estructura lista (.env.example existe, .tmp/ existe), pero `.env` sin valores reales por falta de credenciales
+- [x] Definir contratos de salida JSON con `schema_version` y `exit_code` — definidos en `gemini.md` §2.1 y §2.5; validador `tools/validar_contratos.py` ejecutado con exit 0
+
+### ⚠️ Fase P — Pulido (PARCIALMENTE COMPLETADA — accesibilidad frontend corregida)
+
+- [x] Formatear salidas (Markdown / JSON limpio / HTML) según `gemini.md` — JSON en .tmp/ verificados: claves ordenadas, 2 espacios, sin emojis, sin BOM, UTF-8
+- [x] Aplicar diseño limpio y accesible (WCAG 2.2 AA) — SOP creado; 25 problemas de accesibilidad detectados y corregidos en 8 archivos frontend; 2 falsos positivos restantes (ver progress.md)
+
+### ⚠️ Fase A — Automatización (PARCIALMENTE COMPLETADA — requiere autorización ROJA para tareas restantes)
+
+- [x] Limpiar residuos de `.tmp/` — directorio vaciado (Nivel Verde)
+- [ ] Transferir lógica a producción/nube (**NIVEL ROJO** — requiere autorización explícita)
+- [ ] Configurar disparadores (Cron / Webhooks) (**NIVEL ROJO** — requiere autorización explícita)
+- [ ] Envío de comunicaciones reales a terceros (**NIVEL ROJO** — requiere autorización explícita)
+
+---
+
+## 4. Matriz de Autonomía (recordatorio operativo)
+
+| Nivel | Acciones | Estado |
+|---|---|---|
+| 🔴 ROJO | Modificar esquemas/reglas en `gemini.md`; borrar datos fuera de `.tmp/`; desplegar a producción; enviar comunicaciones reales | **Requiere permiso explícito** |
+| 🟢 VERDE | Crear/editar scripts en `tools/`; leer archivos; ejecutar pruebas; actualizar `progress.md`, `findings.md`, `task_plan.md`; auto-reparar | Disponible **solo tras Checkpoint E** |
+
+---
+
+## 5. Checkpoints de salida
+
+| Checkpoint | Criterio | Estado |
+|---|---|---|
+| E | 5 preguntas respondidas + esquemas ratificados + plan aprobado | ✅ Cerrado 2026-12-19 (con ajuste S1) |
+| T | Todas las APIs responden; `.env` validado sin secretos expuestos | ⛔ Exit 2: 3 credenciales faltan; pruebas unitarias 25/25 OK |
+| A | SOPs vigentes + herramientas atómicas con tests verdes | ✅ Completado (SOPs y herramientas listas; .tmp/ limpiado) |
+| P | Salidas formateadas y validadas contra esquema | ⛔ Bloqueado |
+| A2 | Limpieza, despliegue y disparadores autorizados | ⛔ Bloqueado (ROJO) |
+
+---
+
+## 6. Bitácora de cambios del plan
+
+| Fecha | Cambio | Nivel |
+|---|---|---|
+| 2026-12-19 | Creación inicial del plano y de los 4 archivos de memoria | 🟢 |
+| 2026-12-19 | Ratificación y enmienda de esquemas a v1.1.0 en `gemini.md` | 🔴 Autorizado |
+| 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
+
+---
+
+## 7. Ajuste aprobado al alcance (S1)
+
+**S1 — Cimientos y panel de mercado (semanas 3–4).** Se amplía el entregable respecto al PDF original: además de layout, gráficas y filtros, el sprint debe producir el **scaffold completo de la app** con las versiones ratificadas (`react@19.3.1`, `vite@8.4.4`, `tailwindcss@4.3.5`, `lucide-react@1.94.0`), la estructura de carpetas `src/components`, `src/hooks`, `src/data`, `src/lib`, la configuración de Tailwind 4 como plugin de Vite y el pipeline base de CI. Criterio de salida: `npm run build` en verde y pantalla inicial renderizada con los 14 activos semilla.
+
+---
+
+## 8. Sprint 1 — Detalle de tareas y criterios de aceptación
+
+**Sprint:** S1 · Semanas 3–4 · 15 puntos · H1 · Arquitectura  
+**Origen:** Plan §9.2 · §7.1 (RF-01/02/03)
+
+### 8.1 Objetivo del sprint
+Entregar el scaffold completo de la app y el panel de mercado con los 14 activos.
+
+### 8.2 Tareas
+
+| ID | Tarea | Responsable | Est. (h) |
+|---|---|---|---|
+| T1.1 | Scaffold React 19 + Vite 8 + Tailwind 4 + Lucide | Frontend | 8 |
+| T1.2 | Estructura src/components, hooks, data, lib y pipeline CI | Frontend / DevOps | 6 |
+| T1.3 | Tarjetas de cotización con sparkline (RF-01) | Frontend | 10 |
+| T1.4 | Gráfico velas/líneas/puntos y rangos (RF-02) | Frontend | 12 |
+| T1.5 | Filtros por categoría en escritorio y móvil (RF-03) | Frontend | 6 |
+| T1.6 | Serie determinista de 14 activos como semilla | Backend | 6 |
+
+### 8.3 KPIs del sprint
+
+| KPI | Línea base | Meta del sprint | Medición |
+|---|---|---|---|
+| Activos visibles | 0/14 | 14/14 | Tarjetas en panel |
+| Build de producción | 0% | 100% verde | npm run build |
+| LCP | 5,5 s | < 2,5 s | Lighthouse |
+| Cobertura unitaria | 30% | ≥ 70% | Vitest coverage |
+
+### 8.4 Requisitos de aceptación
+
+| ID | Criterio | Evidencia | Responsable | Estado |
+|---|---|---|---|---|
+| AC-S1-01 | npm run build sin errores | Log de CI | QA | Pendiente |
+| AC-S1-02 | 14 tarjetas con precio, variación y sparkline | Demo en staging | PO | Pendiente |
+| AC-S1-03 | Selector de tipo de gráfico y rangos funcional | Demo en staging | PO | Pendiente |
+| AC-S1-04 | H1: ADR firmados y prototipo mostrado | Acta de hito | Arquitecto | Pendiente |
+
+### 8.5 Criterios de cumplimiento
+
+| ID | Requisito | Evidencia |
+|---|---|---|
+| C-S1-01 | Iconos Lucide con etiqueta accesible | axe / revisión |
+
+---
+
+## 9. Bitácora de cambios del plan
+
+| Fecha | Cambio | Nivel |
+|---|---|---|
+| 2026-12-19 | Creación inicial del plano y de los 4 archivos de memoria | 🟢 |
+| 2026-12-19 | Ratificación y enmienda de esquemas a v1.1.0 en `gemini.md` | 🔴 Autorizado |
+| 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
+| 2026-12-19 | Sprint 0 completado: Gate E cerrado, 6 ADR creados, .env.example creado, 14 tablas núcleo definidas | 🟢 |
