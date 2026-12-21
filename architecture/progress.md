@@ -106,7 +106,8 @@
 - Frontend (`app/`) auditado, compilando en verde y publicado en GitHub + Vercel. Ruta `/salud-supabase` añadida para diagnóstico de conexión.
 - Auditoría completa ejecutada: 54 rutas HTTP 200, stress 100% éxito, reportes en `auditoria/reportes/`.
 - Handshake Fase T completado (Exit 0): Supabase, Twelve Data, Alpha Vantage, Gold API y Binance verificados.
-- Sprint 1 planificado: 15 puntos, 6 tareas, H1 Arquitectura, semanas 3–4.
+- Sprint 0: Formalmente cerrado (Gate E cerrado). Todas las tareas de arquitectura, inventario, licencias (Twelve Data Basic 8 verificado), cliente Supabase, esquemas SQL y auditoría completadas. Handshake Fase T en verde (Exit 0).
+- Sprint 1: Preparado para iniciar la ejecución del desarrollo de componentes de mercado y gestión de portafolios.
 
 ---
 

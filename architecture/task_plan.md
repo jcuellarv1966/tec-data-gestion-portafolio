@@ -173,4 +173,4 @@ Entregar el scaffold completo de la app y el panel de mercado con los 14 activos
 | 2026-12-19 | Sprint 0 completado: Gate E cerrado, 6 ADR creados, .env.example creado, 14 tablas núcleo definidas | 🟢 |
 | 2026-12-20 | Auditoría y corrección de `app/` (sintaxis/lógica/enlaces); build Vite en verde | 🟢 |
 | 2026-12-20 | Repo publicado en GitHub: `jcuellarv1966/tec-data-gestion-portafolio` | 🟢 |
-| 2026-12-20 | Despliegue a producción en Vercel autorizado y completado (`https://tec-data-gestion-portafolio-r1ym.vercel.app/`, 25 rutas 200) | 🔴 Autorizado |
+| 2026-12-21 | Integración Supabase completada (14 tablas núcleo, RLS corregido, ruta `/salud-supabase`), Handshake Fase T completado (Exit 0), Licencia Twelve Data Basic 8 verificada con evidencia | 🟢 |

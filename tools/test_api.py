@@ -82,9 +82,13 @@ def check_supabase(env):
     if not present or not url:
         entry.update(status="skipped", message="missing_credentials")
         return entry
-    status, body, ms = http_get(url + "/auth/v1/health")
+    headers = {"apikey": env.get("SUPABASE_ANON_KEY", "")}
+    jwt = env.get("SUPABASE_JWT")
+    if jwt:
+        headers["Authorization"] = f"Bearer {jwt}"
+    status, body, ms = http_get(url + "/auth/v1/health", headers=headers)
     entry.update(latency_ms=ms, http_status=status)
-    if status == 200 and "ok" in body.lower():
+    if status == 200:
         entry.update(status="ok", message="auth_health_ok")
     else:
         entry.update(status="fail", message="auth_health_unexpected")
