@@ -15,8 +15,8 @@ from reportlab.platypus import (
     PageBreak, KeepTogether, HRFlowable, Image as RLImage
 )
 
-BASE = "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-integral"
-OUT_DIR = os.path.join(BASE, "diseno_tecdat", "documentos")
+BASE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(BASE, "documentos")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 TEC_PRI   = colors.HexColor("#064e73")
