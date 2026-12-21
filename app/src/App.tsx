@@ -31,6 +31,7 @@ import Publicaciones from './components/pages/Publicaciones';
 import ModoOscuro from './components/pages/ModoOscuro';
 import AvisoRiesgo from './components/pages/AvisoRiesgo';
 import VerificacionDosPasos from './components/pages/VerificacionDosPasos';
+import SaludSupabase from './components/pages/SaludSupabase';
 
 function App() {
   return (
@@ -51,6 +52,9 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/login/verify" element={<VerificacionDosPasos />} />
               <Route path="/login/recover" element={<RecuperarContrasena />} />
+
+              {/* Utilidades / diagnóstico */}
+              <Route path="/salud-supabase" element={<SaludSupabase />} />
 
               {/* Dashboard principal */}
               <Route path="/" element={<Dashboard />} />

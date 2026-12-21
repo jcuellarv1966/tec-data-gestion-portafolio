@@ -1,8 +1,8 @@
 # progress.md — Bitácora de ejecución del Piloto del Sistema
 
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
-** Última actualización:** 2026-12-20  
-** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · Fase T parcialmente completada (pruebas unitarias OK, handshake bloqueado por credenciales) · **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas
+** Última actualización:** 2026-12-21
+** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · Fase T parcialmente completada (pruebas unitarias OK, handshake bloqueado por credenciales Twelve Data/Alpha Vantage) · **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · **Integración Supabase iniciada** — cliente creado, 14 tablas núcleo creadas, políticas RLS corregidas
 
 ---
 
@@ -59,6 +59,14 @@
 | 47 | 2026-12-20 | A2 | Publicación del repositorio en GitHub | ✅ Repo creado y push inicial a `main` (`https://github.com/jcuellarv1966/tec-data-gestion-portafolio.git`) |
 | 48 | 2026-12-20 | A2 | Despliegue en Vercel (autorizado por usuario) | ✅ Build corregido (vite compat + vercel.json + root `app`); producción activa en `https://tec-data-gestion-portafolio-r1ym.vercel.app/` |
 | 49 | 2026-12-20 | A2 | Verificación de rutas principales en producción | ✅ 25 rutas probadas con HTTP 200 (SPA rewrite funcionando) |
+| 50 | 2026-12-21 | A | Creación de `app/src/lib/supabase.ts` | ✅ Cliente Supabase con `createClient` usando `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` |
+| 51 | 2026-12-21 | A | Creación de `app/src/components/pages/SaludSupabase.tsx` | ✅ Componente de prueba de salud Supabase (consulta tabla y muestra registros) |
+| 52 | 2026-12-21 | A | Creación de `app/src/env.d.ts` | ✅ Declaraciones de tipos para `import.meta.env` (TypeScript) |
+| 53 | 2026-12-21 | A | Agregada ruta `/salud-supabase` en `App.tsx` | ✅ Ruta de diagnóstico Supabase añadida al enrutador |
+| 54 | 2026-12-21 | A | Creación de `architecture/sql/001_schema_nucleo_corregido.sql` | ✅ SQL idempotente con 14 tablas núcleo, índices y políticas RLS corregidas (sin recursión infinita) |
+| 55 | 2026-12-21 | A | Creación de `architecture/sql/002_insert_perfil_admin.sql` | ✅ SQL para insertar perfil admin (`a3dfb3a8-...`, `jcuellarv1966@gmail.com`, rol `admin`) |
+| 56 | 2026-12-21 | T | Ejecución de `tools/test_api.py` | ⚠️ Exit 2: Supabase auth_health 401 (requiere JWT), Twelve Data/Alpha Vantage sin credenciales; Gold API y Binance OK |
+| 57 | 2026-12-21 | A2 | Auditoría completa de resiliencia, consistencia y stress | ✅ 54 rutas auditadas (27 local + 27 producción), todas HTTP 200; stress 100% éxito; reportes en `auditoria/reportes/` |
 
 ---
 
@@ -79,8 +87,9 @@
 | Prueba | Lectura y extracción del PDF | ✅ Superada (`pypdf`, 25/25 páginas) |
 | Prueba | Búsqueda de credenciales en directorio actual | ⚠ Sin resultados (requiere confirmación en E-2) |
 | Prueba | Verificación de dependencias Python | ✅ `reportlab`, `matplotlib`, `PIL`, `pypdf` disponibles |
-| Prueba | Handshake de conectividad (test_api.py) | ⚠ Exit 2: 2 servicios OK (Gold API, Binance), 3 sin credenciales |
-| Bloqueo | Fase T bloqueada por credenciales faltantes | ⛔ Pendiente de que el usuario complete `.env` |
+| Prueba | Handshake de conectividad (test_api.py) | ⚠ Exit 2: Supabase auth_health 401, Twelve Data/Alpha Vantage sin credenciales; Gold API y Binance OK |
+| Prueba | Auditoría de resiliencia, consistencia y stress | ✅ 54 rutas HTTP 200 (local + producción); stress 100% éxito; reportes en `auditoria/reportes/` |
+| Bloqueo | Fase T bloqueada por credenciales Twelve Data / Alpha Vantage | ⛔ Pendiente de que el usuario entregue las claves API |
 
 ---
 
@@ -93,20 +102,22 @@
 - 3 herramientas en `tools/`: test_api.py, test_unitarias.py, validar_contratos.py.
 - Plan maestro con 6 fases E.T.A.P.A. y 5 checkpoints; Protocolo 0 y Fase E completados.
 - Sprint 0 completado: Gate E cerrado, Nivel Verde habilitado.
-- Fase A parcialmente completada: SOPs y herramientas listas; `.env` bloqueado por credenciales.
+- Fase A parcialmente completada: SOPs y herramientas listas; `.env` completado con Supabase (URL y clave anon); cliente Supabase creado en `app/src/lib/supabase.ts`; 14 tablas núcleo creadas en Supabase; políticas RLS corregidas.
 - Fase A2: `.tmp/` limpiado (Nivel Verde) y **despliegue a producción completado** en Vercel (autorizado). Pendientes: cron/webhooks y comunicaciones reales (Nivel Rojo).
-- Frontend (`app/`) auditado, compilando en verde y publicado en GitHub + Vercel.
+- Frontend (`app/`) auditado, compilando en verde y publicado en GitHub + Vercel. Ruta `/salud-supabase` añadida para diagnóstico de conexión.
+- Auditoría completa ejecutada: 54 rutas HTTP 200, stress 100% éxito, reportes en `auditoria/reportes/`.
 - Sprint 1 planificado: 15 puntos, 6 tareas, H1 Arquitectura, semanas 3–4.
 
 ---
 
 ## 5. Próxima acción (al recibir respuesta)
 
-1. Completar `.env` con credenciales reales (Supabase, Twelve Data, Alpha Vantage) y repetir `python3 tools/test_api.py` (bloquea Checkpoint T y avance a Fase A completa).
+1. Entregar claves Twelve Data y Alpha Vantage para completar `.env` y repetir `python3 tools/test_api.py` (bloquea Checkpoint T).
 2. Adjuntar acta de licencia comercial de Twelve Data (declarada contratada; evidencia pendiente para go-live).
-3. (Opcional, Nivel Rojo) Configurar disparadores (Cron/Webhooks) y/o comunicaciones reales si se autorizan.
-4. Iniciar Sprint 1: completar scaffold/funcionalidad de mercado con datos reales o semilla determinista, gráficas (RF-02), filtros (RF-03) y pipeline CI.
-5. Registrar cada avance aquí con fecha, fase, acción y resultado.
+3. Subir variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` a Vercel (Production) y hacer Redeploy.
+4. (Opcional, Nivel Rojo) Configurar disparadores (Cron/Webhooks) y/o comunicaciones reales si se autorizan.
+5. Iniciar Sprint 1: completar scaffold/funcionalidad de mercado con datos reales o semilla determinista, gráficas (RF-02), filtros (RF-03) y pipeline CI.
+6. Registrar cada avance aquí con fecha, fase, acción y resultado.
 
 ---
 

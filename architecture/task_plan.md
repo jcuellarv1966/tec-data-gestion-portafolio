@@ -1,8 +1,8 @@
 # task_plan.md — Plano Maestro del Piloto del Sistema
 
-** Estado:** SPRINT 0 COMPLETADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO
+** Estado:** SPRINT 0 COMPLETADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · INTEGRACIÓN SUPABASE INICIADA
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
-** Fecha:** 2026-12-20
+** Fecha:** 2026-12-21
 ** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
 ** Protocolo:** E.T.A.P.A. (Estrategia → Tests → Arquitectura → Pulido → Automatización)
 
@@ -49,21 +49,22 @@
 - [x] Ratificar y enmendar los esquemas de `gemini.md` a v1.1.0 (**🔴 autorizado explícitamente**).
 - [x] **CHECKPOINT E: «PLANO APROBADO»** — aprobado con ajuste: ampliar S1.
 
-### ⛔ Fase T — Tests / Handshake (BLOQUEADA por credenciales — ver `findings.md` §12)
+### ⛔ Fase T — Tests / Handshake (BLOQUEADA por credenciales Twelve Data / Alpha Vantage — ver `findings.md` §12)
 
 - [x] Crear `.env.example` con nombres de variables (sin valores).
 - [x] Crear `tools/test_api.py` (handshake de conectividad) bajo SOP vigente.
 - [x] Registrar latencias, códigos de estado y forma de respuesta en `.tmp/test_api_result.json`.
 - [x] Crear `tools/test_unitarias.py` (pruebas unitarias sin credenciales externas).
 - [x] **CHECKPOINT T parcial:** 25/25 pruebas unitarias pasaron. Handshake sigue bloqueado por credenciales (exit 2).
-- [ ] Completar `.env` con credenciales reales y repetir el handshake.
+- [x] Completar `.env` con credenciales Supabase (URL y clave anon).
+- [ ] Completar `.env` con credenciales Twelve Data y Alpha Vantage y repetir el handshake.
 - [ ] Adjuntar acta de licencia comercial de Twelve Data (declarada contratada; evidencia pendiente).
 
 ### ⚠️ Fase A — Arquitectura (PARCIALMENTE COMPLETADA — bloqueada por credenciales para .env real)
 
 - [x] Crear SOPs en `architecture/` (lógica, entradas, casos extremos) **antes** del código — 5 SOPs creados
 - [x] Implementar herramientas atómicas y deterministas en `tools/` — validar_contratos.py creado; test_api.py y test_unitarias.py ya existían
-- [ ] Usar `.env` para variables y `.tmp/` para intermedios — estructura lista (.env.example existe, .tmp/ existe), pero `.env` sin valores reales por falta de credenciales
+- [x] Usar `.env` para variables y `.tmp/` para intermedios — `.env` creado con credenciales Supabase (URL y clave anon); `.env.example` y `.tmp/` existentes; `.env` sin valores de Twelve Data/Alpha Vantage
 - [x] Definir contratos de salida JSON con `schema_version` y `exit_code` — definidos en `gemini.md` §2.1 y §2.5; validador `tools/validar_contratos.py` ejecutado con exit 0
 
 ### ⚠️ Fase P — Pulido (PARCIALMENTE COMPLETADA — accesibilidad frontend corregida)
@@ -94,7 +95,7 @@
 | Checkpoint | Criterio | Estado |
 |---|---|---|
 | E | 5 preguntas respondidas + esquemas ratificados + plan aprobado | ✅ Cerrado 2026-12-19 (con ajuste S1) |
-| T | Todas las APIs responden; `.env` validado sin secretos expuestos | ⛔ Exit 2: 3 credenciales faltan; pruebas unitarias 25/25 OK |
+| T | Todas las APIs responden; `.env` validado sin secretos expuestos | ⛔ Exit 2: Supabase auth_health 401, Twelve Data/Alpha Vantage sin credenciales; pruebas unitarias 25/25 OK |
 | A | SOPs vigentes + herramientas atómicas con tests verdes | ✅ Completado (SOPs y herramientas listas; .tmp/ limpiado) |
 | P | Salidas formateadas y validadas contra esquema | ⛔ Bloqueado |
 | A2 | Limpieza, despliegue y disparadores autorizados | ⚠️ Parcial: despliegue completado (Vercel, 2026-12-20). Pendientes: cron/webhooks y comunicaciones reales (requieren autorización ROJA) |
