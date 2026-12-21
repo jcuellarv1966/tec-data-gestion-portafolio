@@ -87,9 +87,8 @@
 | Prueba | Lectura y extracción del PDF | ✅ Superada (`pypdf`, 25/25 páginas) |
 | Prueba | Búsqueda de credenciales en directorio actual | ⚠ Sin resultados (requiere confirmación en E-2) |
 | Prueba | Verificación de dependencias Python | ✅ `reportlab`, `matplotlib`, `PIL`, `pypdf` disponibles |
-| Prueba | Handshake de conectividad (test_api.py) | ✅ Exit 1: Todos los servicios de mercado OK (Twelve Data, Alpha Vantage, Gold API, Binance). Supabase auth_health 401 esperado (requiere JWT) |
+| Prueba | Handshake de conectividad (test_api.py) | ✅ Exit 0: Todos los servicios OK (Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) |
 | Prueba | Auditoría de resiliencia, consistencia y stress | ✅ 54 rutas HTTP 200 (local + producción); stress 100% éxito; reportes en `auditoria/reportes/` |
-| Bloqueo | Fase T — Supabase auth_health | ⚠️ 401 esperado (requiere JWT de usuario, no afecta funcionamiento de la app) |
 
 ---
 
@@ -102,7 +101,7 @@
 - 3 herramientas en `tools/`: test_api.py, test_unitarias.py, validar_contratos.py.
 - Plan maestro con 6 fases E.T.A.P.A. y 5 checkpoints; Protocolo 0 y Fase E completados.
 - Sprint 0 completado: Gate E cerrado, Nivel Verde habilitado.
-- Fase A parcialmente completada: SOPs y herramientas listas; `.env` completado con Supabase (URL y clave anon); cliente Supabase creado en `app/src/lib/supabase.ts`; 14 tablas núcleo creadas en Supabase; políticas RLS corregidas.
+- Fase A parcialmente completada: SOPs y herramientas listas; `.env` completado con Supabase (URL y clave anon); cliente Supabase creado en `app/src/lib/supabase.ts`; 14 tablas núcleo creadas en Supabase; políticas RLS corregidas. Credenciales `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` listas para subir a Vercel.
 - Fase A2: `.tmp/` limpiado (Nivel Verde) y **despliegue a producción completado** en Vercel (autorizado). Pendientes: cron/webhooks y comunicaciones reales (Nivel Rojo).
 - Frontend (`app/`) auditado, compilando en verde y publicado en GitHub + Vercel. Ruta `/salud-supabase` añadida para diagnóstico de conexión.
 - Auditoría completa ejecutada: 54 rutas HTTP 200, stress 100% éxito, reportes en `auditoria/reportes/`.

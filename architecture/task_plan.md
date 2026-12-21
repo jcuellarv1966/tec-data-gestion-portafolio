@@ -64,7 +64,7 @@
 
 - [x] Crear SOPs en `architecture/` (lógica, entradas, casos extremos) **antes** del código — 5 SOPs creados
 - [x] Implementar herramientas atómicas y deterministas en `tools/` — validar_contratos.py creado; test_api.py y test_unitarias.py ya existían
-- [x] Usar `.env` para variables y `.tmp/` para intermedios — `.env` creado con credenciales Supabase (URL y clave anon); `.env.example` y `.tmp/` existentes; `.env` sin valores de Twelve Data/Alpha Vantage
+- [x] Usar `.env` para variables y `.tmp/` para intermedios — `.env` creado con credenciales Supabase (URL y clave anon) y credenciales de mercado (Twelve Data, Alpha Vantage); `.env.example` y `.tmp/` existentes. Credenciales `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` listas para subir a Vercel Production.
 - [x] Definir contratos de salida JSON con `schema_version` y `exit_code` — definidos en `gemini.md` §2.1 y §2.5; validador `tools/validar_contratos.py` ejecutado con exit 0
 
 ### ⚠️ Fase P — Pulido (PARCIALMENTE COMPLETADA — accesibilidad frontend corregida)
