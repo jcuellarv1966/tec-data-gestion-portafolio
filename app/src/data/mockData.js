@@ -80,8 +80,8 @@ export const INTEGRACIONES = [
   { nombre: 'Supabase', tipo: 'Backend / Auth', estado: 'Conectada', última: '19/12/2026 10:00', color: 'text-tec-success' },
   { nombre: 'Gold API', tipo: 'Datos de mercado', estado: 'Conectada', última: '19/12/2026 09:58', color: 'text-tec-success' },
   { nombre: 'Binance WS', tipo: 'Datos cripto (tiempo real)', estado: 'Conectada', última: '19/12/2026 09:59', color: 'text-tec-success' },
-  { nombre: 'Twelve Data', tipo: 'Datos de mercado', estado: 'Sin credenciales', última: '—', color: 'text-tec-muted' },
-  { nombre: 'Alpha Vantage', tipo: 'Datos fundamentales', estado: 'Sin credenciales', última: '—', color: 'text-tec-muted' },
+  { nombre: 'Twelve Data', tipo: 'Datos de mercado', estado: 'Conectada', última: '21/12/2026 12:00', color: 'text-tec-success' },
+  { nombre: 'Alpha Vantage', tipo: 'Datos fundamentales', estado: 'Conectada', última: '21/12/2026 12:00', color: 'text-tec-success' },
   { nombre: 'Meta Graph API', tipo: 'Redes sociales', estado: 'Configurada', última: '18/12/2026 16:20', color: 'text-tec-primary' },
 ];
 
