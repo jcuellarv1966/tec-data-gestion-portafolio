@@ -101,10 +101,11 @@
 - 3 herramientas en `tools/`: test_api.py, test_unitarias.py, validar_contratos.py.
 - Plan maestro con 6 fases E.T.A.P.A. y 5 checkpoints; Protocolo 0 y Fase E completados.
 - Sprint 0 completado: Gate E cerrado, Nivel Verde habilitado.
-- Fase A parcialmente completada: SOPs y herramientas listas; `.env` completado con Supabase (URL y clave anon); cliente Supabase creado en `app/src/lib/supabase.ts`; 14 tablas núcleo creadas en Supabase; políticas RLS corregidas. Credenciales `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` listas para subir a Vercel.
+- Fase A completada: SOPs y herramientas listas; `.env` completado con Supabase y claves de mercado (Twelve Data plan Basic 8 verificado con captura de pantalla y Alpha Vantage); cliente Supabase creado en `app/src/lib/supabase.ts`; 14 tablas núcleo creadas en Supabase; políticas RLS corregidas. Credenciales `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` listas para subir a Vercel.
 - Fase A2: `.tmp/` limpiado (Nivel Verde) y **despliegue a producción completado** en Vercel (autorizado). Pendientes: cron/webhooks y comunicaciones reales (Nivel Rojo).
 - Frontend (`app/`) auditado, compilando en verde y publicado en GitHub + Vercel. Ruta `/salud-supabase` añadida para diagnóstico de conexión.
 - Auditoría completa ejecutada: 54 rutas HTTP 200, stress 100% éxito, reportes en `auditoria/reportes/`.
+- Handshake Fase T completado (Exit 0): Supabase, Twelve Data, Alpha Vantage, Gold API y Binance verificados.
 - Sprint 1 planificado: 15 puntos, 6 tareas, H1 Arquitectura, semanas 3–4.
 
 ---

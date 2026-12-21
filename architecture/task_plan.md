@@ -1,6 +1,6 @@
 # task_plan.md — Plano Maestro del Piloto del Sistema
 
-** Estado:** SPRINT 0 COMPLETADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · INTEGRACIÓN SUPABASE COMPLETADA · FASE T COMPLETADA
+** Estado:** SPRINT 0 COMPLETADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · INTEGRACIÓN SUPABASE COMPLETADA · FASE T COMPLETADA · EVIDENCIA TWELVE DATA REGISTRADA
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
 ** Fecha:** 2026-12-21
 ** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
@@ -58,7 +58,7 @@
 - [x] **CHECKPOINT T completado:** 25/25 pruebas unitarias pasaron. Handshake verificado para todos los servicios de mercado.
 - [x] Completar `.env` con credenciales Supabase (URL y clave anon).
 - [x] Completar `.env` con credenciales Twelve Data y Alpha Vantage — handshake verificado (exit 1: solo Supabase auth_health 401 esperado, requiere JWT).
-- [ ] Adjuntar acta de licencia comercial de Twelve Data (declarada contratada; evidencia pendiente para go-live).
+- [x] Adjuntar acta / evidencia de licencia comercial de Twelve Data (Plan Basic 8 verificado mediante captura de pantalla de cuenta).
 
 ### ⚠️ Fase A — Arquitectura (PARCIALMENTE COMPLETADA — bloqueada por credenciales para .env real)
 
@@ -95,7 +95,7 @@
 | Checkpoint | Criterio | Estado |
 |---|---|---|
 | E | 5 preguntas respondidas + esquemas ratificados + plan aprobado | ✅ Cerrado 2026-12-19 (con ajuste S1) |
-| T | Todas las APIs responden; `.env` validado sin secretos expuestos | ✅ Exit 1: Todos los servicios de mercado OK (Twelve Data, Alpha Vantage, Gold API, Binance). Supabase auth_health 401 esperado (requiere JWT). Pruebas unitarias 25/25 OK. |
+| T | Todas las APIs responden; `.env` validado sin secretos expuestos | ✅ Exit 0: Todos los servicios OK (Supabase, Twelve Data [Plan Basic 8], Alpha Vantage, Gold API, Binance). Pruebas unitarias 25/25 OK. |
 | A | SOPs vigentes + herramientas atómicas con tests verdes | ✅ Completado (SOPs y herramientas listas; .tmp/ limpiado) |
 | P | Salidas formateadas y validadas contra esquema | ⛔ Bloqueado |
 | A2 | Limpieza, despliegue y disparadores autorizados | ⚠️ Parcial: despliegue completado (Vercel, 2026-12-20). Pendientes: cron/webhooks y comunicaciones reales (requieren autorización ROJA) |
