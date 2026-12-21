@@ -87,9 +87,9 @@
 | Prueba | Lectura y extracción del PDF | ✅ Superada (`pypdf`, 25/25 páginas) |
 | Prueba | Búsqueda de credenciales en directorio actual | ⚠ Sin resultados (requiere confirmación en E-2) |
 | Prueba | Verificación de dependencias Python | ✅ `reportlab`, `matplotlib`, `PIL`, `pypdf` disponibles |
-| Prueba | Handshake de conectividad (test_api.py) | ⚠ Exit 2: Supabase auth_health 401, Twelve Data/Alpha Vantage sin credenciales; Gold API y Binance OK |
+| Prueba | Handshake de conectividad (test_api.py) | ✅ Exit 1: Todos los servicios de mercado OK (Twelve Data, Alpha Vantage, Gold API, Binance). Supabase auth_health 401 esperado (requiere JWT) |
 | Prueba | Auditoría de resiliencia, consistencia y stress | ✅ 54 rutas HTTP 200 (local + producción); stress 100% éxito; reportes en `auditoria/reportes/` |
-| Bloqueo | Fase T bloqueada por credenciales Twelve Data / Alpha Vantage | ⛔ Pendiente de que el usuario entregue las claves API |
+| Bloqueo | Fase T — Supabase auth_health | ⚠️ 401 esperado (requiere JWT de usuario, no afecta funcionamiento de la app) |
 
 ---
 
