@@ -163,14 +163,35 @@ Entregar el scaffold completo de la app y el panel de mercado con los 14 activos
 
 ---
 
-## 9. Bitácora de cambios del plan
+## 10. Sprint 2 — Detalle de tareas y criterios de aceptación
 
+**Sprint:** S2 · Semanas 5–6 · 18 puntos · H2 · Gestión de Portafolios y Transacciones  
+**Origen:** Plan §9.3 · Requisitos funcionales de carteras y movimientos
+
+### 10.1 Objetivo del sprint
+Implementar el módulo completo de carteras de inversión, detalle de posiciones, registro de movimientos transaccionales y la vinculación con las tablas relacionales de Supabase.
+
+### 10.2 Tareas
+
+| ID | Tarea | Responsable | Est. (h) | Estado |
+|---|---|---|---|---|
+| **T2.1** | Módulo de Carteras y Resumen de Valor | Frontend | 8 | En desarrollo |
+| **T2.2** | Detalle de Cartera y Posiciones (tabla holdings) | Frontend | 10 | Pendiente |
+| **T2.3** | Registro de Nuevos Movimientos transaccionales | Frontend / Backend | 10 | Pendiente |
+| **T2.4** | Sincronización con Supabase (portfolios, holdings, transactions) | Backend | 8 | Pendiente |
+| **T2.5** | Módulo de Alertas y Condiciones de Precios | Frontend | 8 | Pendiente |
+| **T2.6** | Pruebas de políticas RLS y seguridad de datos | QA / Backend | 6 | Pendiente |
+
+### 10.3 Criterios de aceptación (AC-S2)
+
+| ID | Criterio | Evidencia | Responsable | Estado |
+|---|---|---|---|---|
+| **AC-S2-01** | Vista de carteras renderiza datos de resumen y rentabilidad | Demo en staging | PO | Pendiente |
+| **AC-S2-02** | Detalle de cartera muestra posiciones y cálculo de P&L | Demo en staging | PO | Pendiente |
+| **AC-S2-03** | Formulario de movimiento registra y valida transacciones | Log de Supabase | QA | Pendiente |
+| **AC-S2-04** | Políticas RLS protegen acceso por usuario en portafolios | Test pgTAP / SQL | Arquitecto | Pendiente |
+
+### 10.4 Bitácora del Sprint 2
 | Fecha | Cambio | Nivel |
 |---|---|---|
-| 2026-12-19 | Creación inicial del plano y de los 4 archivos de memoria | 🟢 |
-| 2026-12-19 | Ratificación y enmienda de esquemas a v1.1.0 en `gemini.md` | 🔴 Autorizado |
-| 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
-| 2026-12-19 | Sprint 0 completado: Gate E cerrado, 6 ADR creados, .env.example creado, 14 tablas núcleo definidas | 🟢 |
-| 2026-12-20 | Auditoría y corrección de `app/` (sintaxis/lógica/enlaces); build Vite en verde | 🟢 |
-| 2026-12-20 | Repo publicado en GitHub: `jcuellarv1966/tec-data-gestion-portafolio` | 🟢 |
-| 2026-12-21 | Sprint 1 completado al 100%: tareas T1.1 a T1.6 ejecutadas, pruebas de compilación (npm run build) y tipado (tsc) en verde, y Criterios de Aceptación AC-S1-01..04 cumplidos | 🟢 |
+| 2026-12-21 | Planificación oficial del Sprint 2 (Gestión de Portafolios y Transacciones) incorporada al plano maestro | 🟢 |
