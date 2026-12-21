@@ -13,14 +13,14 @@
 | Éxitos (HTTP 200) | 150 | 150 |
 | Fallos | 0 | 0 |
 | Errores de conexión | 0 | 0 |
-| Throughput (RPS) | 2591.54 | 83.74 |
-| Tiempo total (ms) | 57.88 | 1791.26 |
-| Tiempo promedio (ms) | 8.92 | 264.85 |
-| Tiempo mínimo (ms) | 3.16 | 92.42 |
-| Tiempo máximo (ms) | 24.42 | 805.17 |
-| p50 (ms) | 6.18 | 226.92 |
-| p90 (ms) | 22.13 | 624.29 |
-| p99 (ms) | 23.88 | 727.61 |
+| Throughput (RPS) | 3080.26 | 149.05 |
+| Tiempo total (ms) | 48.7 | 1006.36 |
+| Tiempo promedio (ms) | 7.38 | 155.26 |
+| Tiempo mínimo (ms) | 2.89 | 91.26 |
+| Tiempo máximo (ms) | 17.39 | 481.76 |
+| p50 (ms) | 5.99 | 107 |
+| p90 (ms) | 15.24 | 377.75 |
+| p99 (ms) | 17.24 | 474.97 |
 | Tasa de éxito | 100 % | 100 % |
 
 ## Interpretación
