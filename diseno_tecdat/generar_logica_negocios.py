@@ -14,7 +14,7 @@ from reportlab.platypus import (
     PageBreak, KeepTogether, HRFlowable
 )
 
-BASE = "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-integral/diseno_tecdat"
+BASE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE, "documentos")
 os.makedirs(OUT_DIR, exist_ok=True)
 
