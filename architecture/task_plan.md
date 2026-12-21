@@ -130,7 +130,7 @@ Entregar el scaffold completo de la app y el panel de mercado con los 14 activos
 
 | ID | Tarea | Responsable | Est. (h) |
 |---|---|---|---|
-| T1.1 | Scaffold React 19 + Vite 8 + Tailwind 4 + Lucide | Frontend | 8 |
+- [x] T1.1 Scaffold React 19 + Vite 8 + Tailwind 4 + Lucide | Frontend | 8 | Hecho (app configurada y compilando en verde)
 | T1.2 | Estructura src/components, hooks, data, lib y pipeline CI | Frontend / DevOps | 6 |
 | T1.3 | Tarjetas de cotización con sparkline (RF-01) | Frontend | 10 |
 | T1.4 | Gráfico velas/líneas/puntos y rangos (RF-02) | Frontend | 12 |
