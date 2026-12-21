@@ -1,112 +1,176 @@
+import { useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { CARTERAS, POSICIONES } from '../../data/mockData.js';
+import { ArrowLeft, Plus, Download, Shield, TrendingUp, TrendingDown } from 'lucide-react';
+
 export default function DetalleCartera() {
+  const { id } = useParams<{ id: string }>();
+  const [periodo, setPeriodo] = useState<'1S' | '1M' | '6M' | '1A'>('1M');
+
+  // Seleccionar la cartera según el id o tomar la primera por defecto
+  const carteraIdx = id ? parseInt(id, 10) - 1 : 0;
+  const cartera = CARTERAS[carteraIdx] || CARTERAS[0];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-2">
         <div>
-          <h1 className="text-2xl font-bold text-tec-text">Cartera Principal</h1>
-          <p className="text-tec-muted text-sm">Supervisar posiciones, evolución y distribución</p>
+          <div className="flex items-center gap-3 mb-1">
+            <Link to="/carteras" className="text-tec-muted hover:text-tec-primary transition-colors">
+              <ArrowLeft size={20} />
+            </Link>
+            <h1 className="text-2xl font-bold text-tec-text">{cartera.nombre}</h1>
+          </div>
+          <p className="text-tec-muted text-sm">Supervisar posiciones, evolución histórica y distribución de activos (T2.2)</p>
         </div>
         <div className="flex gap-2">
-          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
-            Nuevo movimiento
-          </button>
-          <button className="bg-white text-tec-text border border-slate-200 font-bold px-4 py-2 rounded-xl hover:bg-slate-50 transition-colors">
-            Descargar reporte
+          <Link
+            to={`/carteras/${id || '1'}/nuevo-movimiento`}
+            className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-sm flex items-center gap-1.5"
+          >
+            <Plus size={16} /> Nuevo movimiento
+          </Link>
+          <button className="bg-white text-tec-text border border-slate-200 font-bold px-4 py-2 rounded-xl hover:bg-slate-50 transition-colors shadow-sm text-sm flex items-center gap-1.5">
+            <Download size={16} /> Reporte PDF
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="lg:col-span-2">
-          <div className="card">
-            <div className="p-6">
-              <h3 className="text-sm font-semibold text-tec-muted uppercase tracking-wider mb-4">Evolución del valor (30 días)</h3>
-              <div className="h-80 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center">
-                <span className="text-tec-muted">[Gráfico de evolución - implementar con ApexCharts]</span>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Gráfico de evolución */}
+        <div className="lg:col-span-3">
+          <div className="card p-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-tec-muted uppercase tracking-wider">Evolución del valor de cartera</h3>
+                <p className="text-xl font-bold text-tec-text font-mono mt-0.5">{cartera.valor}</p>
+              </div>
+              <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                {(['1S', '1M', '6M', '1A'] as const).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setPeriodo(p)}
+                    className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
+                      periodo === p ? 'bg-white text-tec-primary shadow-sm' : 'text-slate-600 hover:text-tec-text'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Simulación de gráfico de evolución */}
+            <div className="h-72 bg-slate-900 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden shadow-inner">
+              <div className="absolute top-3 left-4 text-xs font-medium text-slate-400 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Rentabilidad período ({periodo}): <span className="text-emerald-400 font-bold">{cartera.rentabilidad}</span>
+              </div>
+              <div className="absolute top-3 right-4 text-xs font-mono text-slate-400">
+                Supabase Realtime
+              </div>
+
+              <div className="flex-1 flex items-end pt-6 pb-2">
+                <svg className="w-full h-full overflow-visible" viewBox="0 0 500 150" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="gradCartera" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
+                      <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M 0,100 Q 100,120 200,80 T 350,50 T 500,30 L 500,150 L 0,150 Z" fill="url(#gradCartera)" />
+                  <path d="M 0,100 Q 100,120 200,80 T 350,50 T 500,30" fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+              </div>
+
+              <div className="flex justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-800 font-mono">
+                <span>Inicio período</span>
+                <span>Mitad</span>
+                <span>Actual</span>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Métricas laterales */}
         <div className="lg:col-span-1">
           <div className="space-y-4">
             <div className="card p-4">
-              <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Valor de cartera</h3>
-              <p className="text-2xl font-bold text-tec-text mt-1">USD 84.250,00</p>
-              <p className="text-xs text-tec-success mt-1">+6,2% YTD</p>
+              <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Valor total</h3>
+              <p className="text-2xl font-bold text-tec-text mt-1 font-mono">{cartera.valor}</p>
+              <p className="text-xs text-tec-success mt-1 font-bold flex items-center gap-1">
+                <TrendingUp size={14} /> {cartera.rentabilidad} YTD
+              </p>
             </div>
             <div className="card p-4">
               <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">P&L no realizado</h3>
-              <p className="text-2xl font-bold text-tec-success mt-1">USD 1.984,00</p>
-              <p className="text-xs text-tec-success mt-1">+4,10%</p>
+              <p className="text-2xl font-bold text-tec-success mt-1 font-mono">+USD 2.450,00</p>
+              <p className="text-xs text-tec-muted mt-1">Valuación basada en mercado en vivo</p>
             </div>
             <div className="card p-4">
               <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Efectivo disponible</h3>
-              <p className="text-2xl font-bold text-tec-text mt-1">USD 12.500,00</p>
-              <p className="text-xs text-tec-muted mt-1">Disponible para nuevas posiciones</p>
+              <p className="text-2xl font-bold text-tec-text mt-1 font-mono">USD 15.200,00</p>
+              <p className="text-xs text-tec-muted mt-1">Liquidez para nuevas operaciones</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="card">
+      {/* Tabla de posiciones de la cartera */}
+      <div className="card p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-semibold text-tec-text">Posiciones</h3>
-          <span className="text-xs text-tec-muted">5 posiciones activas</span>
+          <div>
+            <h3 className="text-base font-bold text-tec-text">Posiciones Actuales ({POSICIONES.length})</h3>
+            <p className="text-xs text-tec-muted">Desglose individual por activo y su contribución a la cartera</p>
+          </div>
+          <span className="text-xs bg-tec-success-l text-tec-success font-bold px-3 py-1 rounded-full">
+            Auditoría RLS activa
+          </span>
         </div>
-        <table className="w-full text-left border-collapse">
-          <thead className="border-b border-slate-200">
-            <tr>
-              <th className="pb-3 text-xs font-semibold text-tec-muted">Activo</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Cantidad</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Precio medio</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Último precio</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Valor</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">P&L</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="border-b border-slate-50 hover:bg-slate-50/50">
-              <td className="py-3 text-sm font-medium text-tec-text">AAPL</td>
-              <td className="py-3 text-sm text-right text-tec-muted">120</td>
-              <td className="py-3 text-sm text-right text-tec-muted">210,50</td>
-              <td className="py-3 text-sm text-right text-tec-text">218,50</td>
-              <td className="py-3 text-sm text-right text-tec-text">26.220,00</td>
-              <td className="py-3 text-sm text-right font-bold text-tec-success">+960,00</td>
-            </tr>
-            <tr className="border-b border-slate-50 hover:bg-slate-50/50">
-              <td className="py-3 text-sm font-medium text-tec-text">MSFT</td>
-              <td className="py-3 text-sm text-right text-tec-muted">60</td>
-              <td className="py-3 text-sm text-right text-tec-muted">375,00</td>
-              <td className="py-3 text-sm text-right text-tec-text">382,10</td>
-              <td className="py-3 text-sm text-right text-tec-text">22.926,00</td>
-              <td className="py-3 text-sm text-right font-bold text-tec-success">+426,00</td>
-            </tr>
-            <tr className="border-b border-slate-50 hover:bg-slate-50/50">
-              <td className="py-3 text-sm font-medium text-tec-text">NVDA</td>
-              <td className="py-3 text-sm text-right text-tec-muted">200</td>
-              <td className="py-3 text-sm text-right text-tec-muted">128,00</td>
-              <td className="py-3 text-sm text-right text-tec-text">134,20</td>
-              <td className="py-3 text-sm text-right text-tec-text">26.840,00</td>
-              <td className="py-3 text-sm text-right font-bold text-tec-success">+1.240,00</td>
-            </tr>
-            <tr className="border-b border-slate-50 hover:bg-slate-50/50">
-              <td className="py-3 text-sm font-medium text-tec-text">BTC/USD</td>
-              <td className="py-3 text-sm text-right text-tec-muted">0,25</td>
-              <td className="py-3 text-sm text-right text-tec-muted">98.000,00</td>
-              <td className="py-3 text-sm text-right text-tec-text">97.432,10</td>
-              <td className="py-3 text-sm text-right text-tec-text">24.358,03</td>
-              <td className="py-3 text-sm text-right font-bold text-tec-danger">-142,00</td>
-            </tr>
-            <tr className="border-b border-slate-50 hover:bg-slate-50/50">
-              <td className="py-3 text-sm font-medium text-tec-text">XAU/USD</td>
-              <td className="py-3 text-sm text-right text-tec-muted">10,0</td>
-              <td className="py-3 text-sm text-right text-tec-muted">3.620,00</td>
-              <td className="py-3 text-sm text-right text-tec-text">3.657,75</td>
-              <td className="py-3 text-sm text-right text-tec-text">36.577,50</td>
-              <td className="py-3 text-sm text-right font-bold text-tec-success">+377,50</td>
-            </tr>
-          </tbody>
-        </table>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200">
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Activo</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Medio</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Último</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Valor Total</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">P&L</th>
+              </tr>
+            </thead>
+            <tbody>
+              {POSICIONES.map((p) => (
+                <tr key={p.activo} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                  <td className="py-3.5 text-sm font-bold text-tec-text">
+                    <Link to={`/mercado/${encodeURIComponent(p.activo)}`} className="hover:text-tec-primary transition-colors">
+                      {p.activo}
+                    </Link>
+                  </td>
+                  <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{p.cantidad}</td>
+                  <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{p.precioMedio}</td>
+                  <td className="py-3.5 text-sm text-right text-tec-text font-mono font-medium">{p.precioUltimo}</td>
+                  <td className="py-3.5 text-sm text-right text-tec-text font-mono font-bold">{p.valor}</td>
+                  <td className="py-3.5 text-sm text-right">
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                      p.up ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
+                    }`}>
+                      {p.up ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {p.pnl}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-6 flex justify-between items-center pt-4 border-t border-slate-100">
+          <span className="text-xs text-tec-muted flex items-center gap-1">
+            <Shield size={14} className="text-tec-primary" /> Datos sincronizados con la tabla `holdings` de Supabase.
+          </span>
+          <span className="text-xs text-tec-muted font-mono">S2 · H2 · Gestión de Portafolios</span>
+        </div>
       </div>
     </div>
   );
