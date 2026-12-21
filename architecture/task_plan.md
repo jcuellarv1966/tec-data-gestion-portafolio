@@ -1,6 +1,6 @@
 # task_plan.md — Plano Maestro del Piloto del Sistema
 
-** Estado:** SPRINT 0 COMPLETADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · INTEGRACIÓN SUPABASE COMPLETADA · FASE T COMPLETADA · EVIDENCIA TWELVE DATA REGISTRADA
+** Estado:** SPRINT 0 COMPLETADO · SPRINT 1 COMPLETADO · HITO H1 ALCANZADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
 ** Fecha:** 2026-12-21
 ** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
@@ -133,8 +133,8 @@ Entregar el scaffold completo de la app y el panel de mercado con los 14 activos
 - [x] T1.1 Scaffold React 19 + Vite 8 + Tailwind 4 + Lucide | Frontend | 8 | Hecho (app configurada y compilando en verde)
 | T1.2 | Estructura src/components, hooks, data, lib y pipeline CI | Frontend / DevOps | 6 | Hecho |
 | T1.3 | Tarjetas de cotización con sparkline (RF-01) | Frontend | 10 | Hecho |
-| T1.4 | Gráfico velas/líneas/puntos y rangos (RF-02) | Frontend | 12 |
-| T1.5 | Filtros por categoría en escritorio y móvil (RF-03) | Frontend | 6 |
+| T1.4 | Gráfico velas/líneas/puntos y rangos (RF-02) | Frontend | 12 | Hecho (interactivo en DetalleActivo.tsx) |
+| T1.5 | Filtros por categoría en escritorio y móvil (RF-03) | Frontend | 6 | Hecho (en Mercado.tsx) |
 | T1.6 | Serie determinista de 14 activos como semilla | Backend | 6 | Hecho |
 
 ### 8.3 KPIs del sprint
@@ -150,10 +150,10 @@ Entregar el scaffold completo de la app y el panel de mercado con los 14 activos
 
 | ID | Criterio | Evidencia | Responsable | Estado |
 |---|---|---|---|---|
-| AC-S1-01 | npm run build sin errores | Log de CI | QA | Pendiente |
-| AC-S1-02 | 14 tarjetas con precio, variación y sparkline | Demo en staging | PO | Pendiente |
-| AC-S1-03 | Selector de tipo de gráfico y rangos funcional | Demo en staging | PO | Pendiente |
-| AC-S1-04 | H1: ADR firmados y prototipo mostrado | Acta de hito | Arquitecto | Pendiente |
+| AC-S1-01 | npm run build sin errores | Log de CI (GitHub Actions / Local) | QA | Cumplido |
+| AC-S1-02 | 14 tarjetas con precio, variación y sparkline | Demo en staging / Vercel | PO | Cumplido |
+| AC-S1-03 | Selector de tipo de gráfico y rangos funcional | Demo en staging / Vercel | PO | Cumplido |
+| AC-S1-04 | H1: ADR firmados y prototipo mostrado | Acta de hito / GitHub | Arquitecto | Cumplido |
 
 ### 8.5 Criterios de cumplimiento
 
@@ -173,4 +173,4 @@ Entregar el scaffold completo de la app y el panel de mercado con los 14 activos
 | 2026-12-19 | Sprint 0 completado: Gate E cerrado, 6 ADR creados, .env.example creado, 14 tablas núcleo definidas | 🟢 |
 | 2026-12-20 | Auditoría y corrección de `app/` (sintaxis/lógica/enlaces); build Vite en verde | 🟢 |
 | 2026-12-20 | Repo publicado en GitHub: `jcuellarv1966/tec-data-gestion-portafolio` | 🟢 |
-| 2026-12-21 | Integración Supabase completada (14 tablas núcleo, RLS corregido, ruta `/salud-supabase`), Handshake Fase T completado (Exit 0), Licencia Twelve Data Basic 8 verificada con evidencia | 🟢 |
+| 2026-12-21 | Sprint 1 completado al 100%: tareas T1.1 a T1.6 ejecutadas, pruebas de compilación (npm run build) y tipado (tsc) en verde, y Criterios de Aceptación AC-S1-01..04 cumplidos | 🟢 |

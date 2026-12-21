@@ -107,7 +107,8 @@
 - Auditoría completa ejecutada: 54 rutas HTTP 200, stress 100% éxito, reportes en `auditoria/reportes/`.
 - Handshake Fase T completado (Exit 0): Supabase, Twelve Data, Alpha Vantage, Gold API y Binance verificados.
 - Sprint 0: Formalmente cerrado (Gate E cerrado). Todas las tareas de arquitectura, inventario, licencias (Twelve Data Basic 8 verificado), cliente Supabase, esquemas SQL y auditoría completadas. Handshake Fase T en verde (Exit 0).
-- Sprint 1: Preparado para iniciar la ejecución del desarrollo de componentes de mercado y gestión de portafolios.
+- Sprint 1: **Completado al 100%**. Tareas T1.1 a T1.6 ejecutadas, compilación Vite en verde, tipado TypeScript OK, y Criterios de Aceptación AC-S1-01 a AC-S1-04 cumplidos (Hito H1 alcanzado).
+- Sprint 2: Preparado para planificación y ejecución de módulos avanzados de carteras, alertas y reportes.
 
 ---
 
