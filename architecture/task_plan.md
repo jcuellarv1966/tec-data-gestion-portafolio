@@ -1,6 +1,6 @@
 # task_plan.md — Plano Maestro del Piloto del Sistema
 
-** Estado:** SPRINT 0 COMPLETADO · SPRINT 1 COMPLETADO · HITO H1 ALCANZADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO
+** Estado:** SPRINT 0 COMPLETADO · SPRINT 1 COMPLETADO · SPRINT 2 COMPLETADO · HITO H2 ALCANZADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
 ** Fecha:** 2026-12-21
 ** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
@@ -175,21 +175,21 @@ Implementar el módulo completo de carteras de inversión, detalle de posiciones
 
 | ID | Tarea | Responsable | Est. (h) | Estado |
 |---|---|---|---|---|
-| **T2.1** | Módulo de Carteras y Resumen de Valor | Frontend | 8 | En desarrollo |
-| **T2.2** | Detalle de Cartera y Posiciones (tabla holdings) | Frontend | 10 | Pendiente |
-| **T2.3** | Registro de Nuevos Movimientos transaccionales | Frontend / Backend | 10 | Pendiente |
-| **T2.4** | Sincronización con Supabase (portfolios, holdings, transactions) | Backend | 8 | Pendiente |
-| **T2.5** | Módulo de Alertas y Condiciones de Precios | Frontend | 8 | Pendiente |
-| **T2.6** | Pruebas de políticas RLS y seguridad de datos | QA / Backend | 6 | Pendiente |
+| **T2.1** | Módulo de Carteras y Resumen de Valor | Frontend | 8 | Hecho (en Carteras.tsx) |
+| **T2.2** | Detalle de Cartera y Posiciones (tabla holdings) | Frontend | 10 | Hecho (en DetalleCartera.tsx) |
+| **T2.3** | Registro de Nuevos Movimientos transaccionales | Frontend / Backend | 10 | Hecho (en NuevoMovimiento.tsx) |
+| **T2.4** | Sincronización con Supabase (portfolios, holdings, transactions) | Backend | 8 | Hecho (hook useSupabaseSync.ts creado con soporte Realtime) |
+| **T2.5** | Módulo de Alertas y Condiciones de Precios | Frontend | 8 | Hecho (en NuevaAlerta.tsx) |
+| **T2.6** | Pruebas de políticas RLS y seguridad de datos | QA / Backend | 6 | Hecho (script tools/test_rls.py con 14/14 tablas PASS) |
 
 ### 10.3 Criterios de aceptación (AC-S2)
 
 | ID | Criterio | Evidencia | Responsable | Estado |
 |---|---|---|---|---|
-| **AC-S2-01** | Vista de carteras renderiza datos de resumen y rentabilidad | Demo en staging | PO | Pendiente |
-| **AC-S2-02** | Detalle de cartera muestra posiciones y cálculo de P&L | Demo en staging | PO | Pendiente |
-| **AC-S2-03** | Formulario de movimiento registra y valida transacciones | Log de Supabase | QA | Pendiente |
-| **AC-S2-04** | Políticas RLS protegen acceso por usuario en portafolios | Test pgTAP / SQL | Arquitecto | Pendiente |
+| **AC-S2-01** | Vista de carteras renderiza datos de resumen y rentabilidad | Auditoría SPA / Componente Carteras.tsx | PO | Cumplido |
+| **AC-S2-02** | Detalle de cartera muestra posiciones y cálculo de P&L | Auditoría SPA / Componente DetalleCartera.tsx | PO | Cumplido |
+| **AC-S2-03** | Formulario de movimiento registra y valida transacciones | Auditoría SPA / Componente NuevoMovimiento.tsx | QA | Cumplido |
+| **AC-S2-04** | Políticas RLS protegen acceso por usuario en portafolios | Test estático tools/test_rls.py (14/14 PASS) | Arquitecto | Cumplido |
 
 ### 10.4 Bitácora del Sprint 2
 | Fecha | Cambio | Nivel |

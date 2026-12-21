@@ -108,8 +108,9 @@
 - Handshake Fase T completado (Exit 0): Supabase, Twelve Data, Alpha Vantage, Gold API y Binance verificados.
 - Sprint 0: Formalmente cerrado (Gate E cerrado). Todas las tareas de arquitectura, inventario, licencias (Twelve Data Basic 8 verificado), cliente Supabase, esquemas SQL y auditoría completadas. Handshake Fase T en verde (Exit 0).
 - Sprint 1: **Completado al 100%**. Tareas T1.1 a T1.6 ejecutadas (Scaffold React 19 + Vite + Tailwind 4, hook Supabase, pipeline CI, sparklines, gráficos interactivos de velas/líneas/puntos con rangos temporales, y filtros por categoría/búsqueda global), compilación Vite en verde, tipado TypeScript OK, y Criterios de Aceptación AC-S1-01 a AC-S1-04 cumplidos (Hito H1 alcanzado).
-- Documentación y PDFs institucionales: Actualizados y regenerados en `diseno_tecdat/documentos/` (Sprint 0, Acta de Credenciales y Licencia, Base de Datos Supabase, Lógica de Negocios, Catálogo Tailwind y Flujo de Interfaces).
-- Sprint 2: Preparado para planificación y ejecución de módulos avanzados de carteras, alertas y reportes.
+- Sprint 2: **Completado al 100%**. Tareas T2.1 a T2.6 ejecutadas (Módulo de carteras con resumen de valor, detalle de posiciones y holdings, registro de movimientos transaccionales, hook useSupabaseSync con soporte Realtime, módulo de alertas, y auditoría estática de políticas RLS para las 14 tablas núcleo con 14/14 PASS).
+- Auditoría Integral: Pruebas de resiliencia, consistencia SPA y stress ejecutadas (54 rutas HTTP 200 OK, stress 100% éxito, datos de muestra 24/24 válidos).
+- Documentación y PDFs institucionales: Actualizados y regenerados en `diseno_tecdat/documentos/` (Sprint 0, Acta de Credenciales y Licencia, Base de Datos Supabase, Lógica de Negocios, Catálogo Tailwind, Flujo de Interfaces y Reporte de Auditoría).
 
 ---
 
