@@ -195,3 +195,36 @@ Implementar el módulo completo de carteras de inversión, detalle de posiciones
 | Fecha | Cambio | Nivel |
 |---|---|---|
 | 2026-12-21 | Planificación oficial del Sprint 2 (Gestión de Portafolios y Transacciones) incorporada al plano maestro | 🟢 |
+
+---
+
+## 11. Sprint 3 — Detalle de tareas y criterios de aceptación
+
+**Sprint:** S3 · Semanas 7–8 · 16 puntos · H3 · Seguridad Avanzada, RBAC y Auditoría  
+**Origen:** ADR-04 · SOP_autenticacion_roles · Requisitos de cumplimiento y roles
+
+### 11.1 Objetivo del sprint
+Consolidar la seguridad a nivel de base de datos y aplicación, implementando pruebas de aislamiento de roles mediante pgTAP, auditoría transaccional automatizada (`audit_log`), control de acceso basado en roles (RBAC) y verificación MFA.
+
+### 11.2 Tareas
+
+| ID | Tarea | Responsable | Est. (h) | Estado |
+|---|---|---|---|---|
+| **T3.1** | Pruebas unitarias de aislamiento de roles (pgTAP) | Backend / QA | 8 | Pendiente |
+| **T3.2** | Trigger automatizado de auditoría (`audit_log`) | Backend | 6 | Pendiente |
+| **T3.3** | Módulo de Auditoría en Frontend (`Auditoria.tsx`) | Frontend | 6 | Pendiente |
+| **T3.4** | Gestión de Roles y Permisos (RBAC y helpers SQL) | Backend / Frontend | 8 | Pendiente |
+| **T3.5** | Verificación y flujo de Doble Factor (MFA / 2FA) | Frontend / Auth | 8 | Pendiente |
+
+### 11.3 Criterios de aceptación (AC-S3)
+
+| ID | Criterio | Evidencia | Responsable | Estado |
+|---|---|---|---|---|
+| **AC-S3-01** | Pruebas pgTAP confirman aislamiento estricto entre roles | Log de pruebas SQL | QA | Pendiente |
+| **AC-S3-02** | Toda mutación genera registro automático en `audit_log` | Consulta a Supabase | Backend | Pendiente |
+| **AC-S3-03** | Panel de auditoría muestra logs en tiempo real en la UI | Demo en staging | PO | Pendiente |
+| **AC-S3-04** | Acceso restringido según rol (`admin`, `gestor`, `cliente`) | Test de permisos | Arquitecto | Pendiente |
+
+---
+
+## 12. Historial de cambios del plano
