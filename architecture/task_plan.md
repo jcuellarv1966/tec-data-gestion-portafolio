@@ -76,7 +76,7 @@
 
 - [x] Limpiar residuos de `.tmp/` — directorio vaciado (Nivel Verde)
 - [x] Transferir lógica a producción/nube (**NIVEL ROJO** — autorización explícita recibida 2026-12-20). Desplegado en Vercel: https://tec-data-gestion-portafolio-r1ym.vercel.app/ (25 rutas verificadas con HTTP 200)
-- [ ] Configurar disparadores (Cron / Webhooks) (**NIVEL ROJO** — requiere autorización explícita)
+- [x] Configurar disparadores (Cron / Webhooks) (**NIVEL ROJO** — autorización explícita recibida 2026-12-22). Código preparado: `app/api/market-update.ts`, `app/api/market-webhook.ts`, `app/vercel.json` con crons configurados. Pendiente: activar crons en consola de Vercel y configurar variables `MARKET_UPDATE_SECRET` y `MARKET_WEBHOOK_SECRET`.
 - [ ] Envío de comunicaciones reales a terceros (**NIVEL ROJO** — requiere autorización explícita)
 
 ---
