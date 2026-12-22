@@ -19,17 +19,20 @@ const INITIAL_ACTIVOS: ActivoReal[] = MOCK_ACTIVOS.map(a => ({
   rangoDia: a.rangoDia || { min: a.precio, max: a.precio }
 }));
 
-// Claves de API — Solo Twelve Data requiere clave. Las demás son públicas.
-// IMPORTANTE: Nunca hardcodear claves reales. Twelve Data solo se llama si el usuario
-// configura VITE_TWELVE_DATA_API_KEY en su .env (local) o en Vercel (producción).
+// Claves de API — Solo Twelve Data y Finnhub requieren clave. Las demás son públicas.
+// IMPORTANTE: Nunca hardcodear claves reales. Configurar en .env (local) o en Vercel (producción).
 const TWELVE_DATA_KEY = import.meta.env.VITE_TWELVE_DATA_API_KEY;
 const TWELVE_DATA_CONFIGURADO = Boolean(TWELVE_DATA_KEY && TWELVE_DATA_KEY.trim().length > 0);
+
+const FINNHUB_KEY = import.meta.env.VITE_FINNHUB_API_KEY;
+const FINNHUB_CONFIGURADO = Boolean(FINNHUB_KEY && FINNHUB_KEY.trim().length > 0);
 
 // Rate limiting por proveedor para evitar 429
 const RATE_LIMITS: Record<string, number> = {
   gold: 10000,      // 10s entre llamadas a Gold API
   binance: 5000,    // 5s entre llamadas a Binance
   twelve: 120000,   // 120s entre llamadas a Twelve Data (plan gratuito: 8 req/min)
+  finnhub: 60000,   // 60s entre llamadas a Finnhub (plan gratuito: 60 req/min)
 };
 
 const lastCallByProvider: Record<string, number> = {};
@@ -51,11 +54,11 @@ function registrarLlamada(proveedor: string) {
 /**
  * Mapea un símbolo a su proveedor de datos basado en mockData.
  */
-function proveedorParaSimbolo(simbolo: string): 'gold' | 'binance' | 'twelve' | 'mock' {
+function proveedorParaSimbolo(simbolo: string): 'gold' | 'binance' | 'twelve' | 'finnhub' | 'mock' {
   const s = simbolo.toUpperCase();
   if (['XAU/USD', 'XAG/USD', 'HG/USD'].includes(s)) return 'gold';
   if (s === 'BTC/USD') return 'binance';
-  if (['SPX', 'IXIC', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA', 'WTI/USD'].includes(s)) return 'twelve';
+  if (['SPX', 'IXIC', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA', 'WTI/USD'].includes(s)) return 'finnhub';
   return 'mock';
 }
 
@@ -110,28 +113,31 @@ export function useLiveMarketData() {
   /**
    * Obtiene el precio en vivo para un símbolo específico.
    * Incluye rate limiting por proveedor y caché de 5 min para evitar 429.
+   * Si force=true, salta rate limit y caché (usado por botón "Actualizar precio").
    */
-  const fetchPrecioSimbolo = useCallback(async (simbolo: string): Promise<ActivoReal | null> => {
+  const fetchPrecioSimbolo = useCallback(async (simbolo: string, force = false): Promise<ActivoReal | null> => {
     const s = simbolo.toUpperCase();
     const mockActivo = MOCK_ACTIVOS.find(a => a.simbolo === s);
     if (!mockActivo) return null;
 
-    // Verificar caché
+    const proveedor = proveedorParaSimbolo(s);
     const ahora = Date.now();
-    const cacheEntry = precioCache[s];
-    if (cacheEntry && ahora - cacheEntry.timestamp < CACHE_TTL_MS) {
-      return cacheEntry.data;
+
+    // Verificar caché (solo si no es force)
+    if (!force) {
+      const cacheEntry = precioCache[s];
+      if (cacheEntry && ahora - cacheEntry.timestamp < CACHE_TTL_MS) {
+        return cacheEntry.data;
+      }
     }
 
-    const proveedor = proveedorParaSimbolo(s);
-
-    // Si no hay rate limit disponible, usar mock directamente
-    if (!puedeLlamar(proveedor)) {
+    // Verificar rate limit (solo si no es force)
+    if (!force && !puedeLlamar(proveedor)) {
       return fallbackMock(mockActivo);
     }
 
     try {
-      registrarLlamada(proveedor);
+      if (!force) registrarLlamada(proveedor);
 
       // Gold API (oro, plata, cobre)
       if (proveedor === 'gold') {
@@ -183,12 +189,10 @@ export function useLiveMarketData() {
         });
 
         if (res.status === 429) {
-          // Rate limit excedido — usar mock sin lanzar error
           return fallbackMock(mockActivo);
         }
 
         if (!res.ok) {
-          // 404 u otro error — símbolo puede no estar disponible en Twelve Data
           return fallbackMock(mockActivo);
         }
 
@@ -200,16 +204,93 @@ export function useLiveMarketData() {
           return resultado;
         }
 
-        // Twelve Data devolvió un mensaje de error (ej. símbolo no válido)
         return fallbackMock(mockActivo);
+      }
+
+      // Para símbolos sin proveedor específico (acciones, índices, etc.),
+      // intentar APIs públicas gratuitas como fallback
+      // Nota: Yahoo Finance bloquea CORS desde navegador, por lo que se omite a propósito.
+      if (proveedor === 'mock' || proveedor === 'twelve' || proveedor === 'finnhub') {
+        // 1. Intentar Gold API para metales preciosos
+        const metales = ['XAU/USD', 'XAG/USD', 'HG/USD'];
+        if (metales.includes(s)) {
+          const res = await fetch(`https://api.gold-api.com/price/${s.replace('/', '')}`, {
+            signal: AbortSignal.timeout(8000),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.price) {
+              const precioNum = parseFloat(data.price);
+              const resultado = construirActivo(mockActivo, precioNum, 'Gold API');
+              precioCache[s] = { data: resultado, timestamp: ahora };
+              return resultado;
+            }
+          }
+        }
+
+        // 2. Intentar Binance para cripto
+        const cripto = ['BTC/USD'];
+        if (cripto.includes(s)) {
+          const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${s.replace('/', '')}`, {
+            signal: AbortSignal.timeout(8000),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.lastPrice) {
+              const precioNum = parseFloat(data.lastPrice);
+              const cambioNum = parseFloat(data.priceChangePercent || '0');
+              const resultado: ActivoReal = {
+                ...mockActivo,
+                precio: formatearPrecio(precioNum),
+                cambio: `${cambioNum >= 0 ? '+' : ''}${cambioNum.toFixed(2)}%`.replace('.', ','),
+                up: cambioNum >= 0,
+                proveedor: 'Binance WS (Live)',
+                estado: 'live',
+                rangoDia: mockActivo.rangoDia ?? { min: mockActivo.precio, max: mockActivo.precio },
+              };
+              precioCache[s] = { data: resultado, timestamp: ahora };
+              return resultado;
+            }
+          }
+        }
+
+        // 3. Intentar Finnhub para acciones e índices (solo si está configurado)
+        if (proveedor === 'finnhub' && FINNHUB_CONFIGURADO) {
+          const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${s}&token=${FINNHUB_KEY}`, {
+            signal: AbortSignal.timeout(8000),
+            headers: { 'User-Agent': 'tec-data-app/1.0' },
+          });
+          if (res.ok) {
+            const data = await res.json();
+            // Finnhub quote devuelve: c (precio actual), h (high), l (low), o (open), pc (previous close)
+            if (data && data.c && typeof data.c === 'number') {
+              const precioNum = data.c;
+              const precioAnterior = data.pc || precioNum;
+              const cambioNum = ((precioNum - precioAnterior) / precioAnterior) * 100;
+              const resultado: ActivoReal = {
+                ...mockActivo,
+                precio: formatearPrecio(precioNum),
+                cambio: `${cambioNum >= 0 ? '+' : ''}${cambioNum.toFixed(2)}%`.replace('.', ','),
+                up: cambioNum >= 0,
+                proveedor: 'Finnhub (Live)',
+                estado: 'live',
+                rangoDia: {
+                  min: formatearPrecio(data.l || precioNum),
+                  max: formatearPrecio(data.h || precioNum),
+                },
+              };
+              precioCache[s] = { data: resultado, timestamp: ahora };
+              return resultado;
+            }
+          }
+        }
       }
 
       return fallbackMock(mockActivo);
     } catch {
-      // Error de red, timeout, etc. — usar mock silenciosamente
       return fallbackMock(mockActivo);
     }
-  }, [TWELVE_DATA_KEY]);
+  }, [TWELVE_DATA_KEY, FINNHUB_KEY]);
 
   const fetchLivePrices = async () => {
     const ahora = Date.now();

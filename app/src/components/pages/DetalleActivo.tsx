@@ -21,14 +21,15 @@ export default function DetalleActivo() {
   // Prioridad: 1) precio en vivo obtenido por fetchPrecioSimbolo, 2) activo del estado global, 3) mock
   const activo = activoEnVivoLocal ?? activoEnVivo ?? mockActivo;
 
-  // Cargar precio en vivo al montar o al cambiar el símbolo
+  // Cargar precio en vivo al montar o al cambiar el símbolo (FORZAR llamada real)
   useEffect(() => {
     let cancelado = false;
     async function cargarPrecioEnVivo() {
       try {
-        const actualizado = await fetchPrecioSimbolo(simboloURL);
-        if (!cancelado && actualizado) {
-          setActivoEnVivoLocal(actualizado); // guardar precio real en estado local
+        const actualizado = await fetchPrecioSimbolo(simboloURL, true); // force=true para ignorar rate limit y caché
+        if (!cancelado && actualizado && actualizado.proveedor.includes('(Live)')) {
+          // Solo guardar si es realmente datos en vivo, no mock
+          setActivoEnVivoLocal(actualizado);
           setPrecioActualizado(p => p + 1); // forzar re-render del gráfico SVG
         }
       } catch {
@@ -41,10 +42,10 @@ export default function DetalleActivo() {
 
   // También refrescar cuando el usuario pulsa el botón de refrescar global
   useEffect(() => {
-    // Si hay activos nuevos de la barra superior, actualizar precio si coincide
+    // Si hay activos nuevos de la barra superior, actualizar precio si coincide y es live
     if (activos.length > 0) {
       const coincide = activos.find(a => a.simbolo === simboloURL);
-      if (coincide) {
+      if (coincide && coincide.proveedor.includes('(Live)')) {
         setActivoEnVivoLocal(coincide);
         setPrecioActualizado(p => p + 1);
       }
@@ -112,7 +113,7 @@ export default function DetalleActivo() {
             </>
           )}
           <button
-            onClick={() => fetchPrecioSimbolo(simboloURL).then((actualizado) => {
+            onClick={() => fetchPrecioSimbolo(simboloURL, true).then((actualizado) => {
               if (actualizado) {
                 setActivoEnVivoLocal(actualizado);
                 setPrecioActualizado(p => p + 1);

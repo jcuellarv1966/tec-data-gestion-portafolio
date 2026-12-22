@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   PROD?: boolean;
   VITE_TWELVE_DATA_API_KEY?: string;
   VITE_ALPHA_VANTAGE_API_KEY?: string;
+  VITE_FINNHUB_API_KEY?: string;
 }
 
 interface ImportMeta {
