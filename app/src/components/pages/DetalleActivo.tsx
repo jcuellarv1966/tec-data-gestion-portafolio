@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ACTIVOS as MOCK_ACTIVOS } from '../../data/mockData';
-import { useLiveMarketData } from '../../hooks/useLiveMarketData';
+import { useLiveMarketData, type ActivoReal } from '../../hooks/useLiveMarketData';
 import { ArrowLeft, TrendingUp, TrendingDown, Bell, Shield, RefreshCw } from 'lucide-react';
 
 export default function DetalleActivo() {
   const { symbol } = useParams<{ symbol: string }>();
   const [tipoGrafico, setTipoGrafico] = useState<'velas' | 'lineas' | 'puntos'>('lineas');
   const [rangoTemporal, setRangoTemporal] = useState<'1D' | '1S' | '1M' | '1A'>('1S');
-  const [precioActualizado, setPrecioActualizado] = useState<number>(0); // contador para forzar re-render del gráfico
+  const [precioActualizado, setPrecioActualizado] = useState<number>(0); // contador para forzar re-render del gráfico SVG
+  const [activoEnVivoLocal, setActivoEnVivoLocal] = useState<ActivoReal | null>(null); // precio en vivo del símbolo seleccionado
 
   const { activos, loading, error, fetchPrecioSimbolo } = useLiveMarketData();
 
@@ -16,7 +17,9 @@ export default function DetalleActivo() {
   const simboloURL = symbol ? decodeURIComponent(symbol) : 'XAU/USD';
   const activoEnVivo = activos.find(a => a.simbolo === simboloURL);
   const mockActivo = MOCK_ACTIVOS.find(a => a.simbolo === simboloURL) || MOCK_ACTIVOS[0];
-  const activo = activoEnVivo ?? mockActivo;
+
+  // Prioridad: 1) precio en vivo obtenido por fetchPrecioSimbolo, 2) activo del estado global, 3) mock
+  const activo = activoEnVivoLocal ?? activoEnVivo ?? mockActivo;
 
   // Cargar precio en vivo al montar o al cambiar el símbolo
   useEffect(() => {
@@ -25,6 +28,7 @@ export default function DetalleActivo() {
       try {
         const actualizado = await fetchPrecioSimbolo(simboloURL);
         if (!cancelado && actualizado) {
+          setActivoEnVivoLocal(actualizado); // guardar precio real en estado local
           setPrecioActualizado(p => p + 1); // forzar re-render del gráfico SVG
         }
       } catch {
@@ -41,6 +45,7 @@ export default function DetalleActivo() {
     if (activos.length > 0) {
       const coincide = activos.find(a => a.simbolo === simboloURL);
       if (coincide) {
+        setActivoEnVivoLocal(coincide);
         setPrecioActualizado(p => p + 1);
       }
     }
@@ -107,7 +112,12 @@ export default function DetalleActivo() {
             </>
           )}
           <button
-            onClick={() => fetchPrecioSimbolo(simboloURL).then(() => setPrecioActualizado(p => p + 1))}
+            onClick={() => fetchPrecioSimbolo(simboloURL).then((actualizado) => {
+              if (actualizado) {
+                setActivoEnVivoLocal(actualizado);
+                setPrecioActualizado(p => p + 1);
+              }
+            })}
             className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-tec-600 transition-colors shadow-sm flex items-center gap-2"
           >
             <RefreshCw size={16} /> Actualizar precio
