@@ -1,0 +1,223 @@
+{
+  "modulo": "Datos Reales de Mercado",
+  "fecha": "2026-12-22T21:55:12.436Z",
+  "total": 32,
+  "pasados": 28,
+  "fallidos": 4,
+  "informativos": 0,
+  "estado": "CON_FALLOS",
+  "datosRealesObtenidos": {
+    "oro": {
+      "simbolo": "XAU",
+      "precio": 3598.02002
+    },
+    "plata": {
+      "simbolo": "XAG",
+      "precio": 41.532501
+    },
+    "btc": {
+      "simbolo": "BTCUSDT",
+      "precio": "48148.10000000"
+    },
+    "aapl": {
+      "precio": 341.54
+    },
+    "spx": {
+      "precio": 0
+    }
+  },
+  "hallazgos": [
+    {
+      "estado": "PASS",
+      "nombre": "Gold API XAU — precio numérico > 0",
+      "detalle": "precio=3598.02002",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Gold API XAU — tiene símbolo",
+      "detalle": "symbol=XAU",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Gold API XAU — tiempo respuesta <= 5000ms",
+      "detalle": "1222ms",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Gold API XAG — precio numérico > 0",
+      "detalle": "precio=41.532501",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Gold API XAG — tiempo respuesta <= 5000ms",
+      "detalle": "481ms",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Binance BTCUSDT — precio numérico > 0",
+      "detalle": "precio=48148.10000000",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Binance BTCUSDT — tiene símbolo",
+      "detalle": "symbol=BTCUSDT",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Binance BTCUSDT — tiempo respuesta <= 5000ms",
+      "detalle": "404ms",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub AAPL — precio actual (c) numérico > 0",
+      "detalle": "c=341.54",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub AAPL — máx (h) numérico > 0",
+      "detalle": "h=345.62",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub AAPL — mín (l) numérico > 0",
+      "detalle": "l=340.72",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub AAPL — open (o) numérico > 0",
+      "detalle": "o=345.025",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub AAPL — tiempo respuesta <= 5000ms",
+      "detalle": "592ms",
+      "tipo": "normal"
+    },
+    {
+      "estado": "FAIL",
+      "nombre": "Finnhub SPX — precio actual (c) numérico > 0",
+      "detalle": "c=0",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub SPX — tiempo respuesta <= 5000ms",
+      "detalle": "234ms",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Oro real vs mock — diferencia < 50%",
+      "detalle": "real=$3598.02 mock=$3657.75 diff=1.6%",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "BTC real vs mock — diferencia < 100%",
+      "detalle": "real=$48148.10 mock=$97432.10 diff=50.6%",
+      "tipo": "normal"
+    },
+    {
+      "estado": "FAIL",
+      "nombre": "AAPL real vs mock — diferencia < 50%",
+      "detalle": "real=$341.54 mock=$218.50 diff=56.3%",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Binance símbolo inexistente → error o 4xx/5xx",
+      "detalle": "status=400 error=—",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Gold API símbolo inexistente → error o 4xx/5xx",
+      "detalle": "status=404 error=—",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub clave inválida → 401/403 o error",
+      "detalle": "status=401 error=—",
+      "tipo": "normal"
+    },
+    {
+      "estado": "FAIL",
+      "nombre": "Timeout > 15s detectado y abortado",
+      "detalle": "status=400 error=—",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Recuperación: Gold API XAU tras fallos → 200",
+      "detalle": "status=200 error=—",
+      "tipo": "normal"
+    },
+    {
+      "estado": "FAIL",
+      "nombre": "Gold API XAU — tasa éxito >= 90%",
+      "detalle": "53.3%",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Gold API XAU — p95 <= 10000ms",
+      "detalle": "502ms",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Gold API XAU — solo status 200 o errores de red",
+      "detalle": "status distintos: 200, 429",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Binance BTCUSDT — tasa éxito >= 90%",
+      "detalle": "100.0%",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Binance BTCUSDT — p95 <= 10000ms",
+      "detalle": "397ms",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Binance BTCUSDT — solo status 200 o errores de red",
+      "detalle": "status distintos: 200",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub AAPL — tasa éxito >= 90%",
+      "detalle": "100.0%",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub AAPL — p95 <= 10000ms",
+      "detalle": "461ms",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Finnhub AAPL — solo status 200 o errores de red",
+      "detalle": "status distintos: 200",
+      "tipo": "normal"
+    }
+  ]
+}
