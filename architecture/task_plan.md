@@ -276,4 +276,51 @@ Consolidar la seguridad a nivel de base de datos y aplicación, implementando pr
 | Build de producción | ✅ Verde | `npm run build` exitoso |
 | Rutas verificadas | ✅ 27/27 HTTP 200 | `auditoria/reportes/02_disponibilidad_resiliencia.md` |
 
----
+## 14. Sprint 4 — H4: Producto
+
+**Sprint:** S4 · Semanas 9-10 · 16 puntos · H4 · Producto  
+**Origen:** Plan §9 · Requisitos de producto y go-live  
+**Autorización:** Nivel Rojo recibido del usuario 2026-12-22
+
+### 14.1 Objetivo del sprint
+Consolidar el producto listo para producción: pulido de UI/UX, optimización de rendimiento, documentación final para clientes, y preparación para go-live.
+
+### 14.2 Tareas
+
+| ID | Tarea | Responsable | Est. (h) | Estado |
+|----|-------|-------------|----------|--------|
+| **T4.1** | Optimización de rendimiento (LCP < 2.5s, bundle size) | Frontend | 8 | ⏳ Pendiente |
+| **T4.2** | Pulido de accesibilidad WCAG 2.2 AA (resto de páginas) | Frontend | 6 | ⏳ Pendiente |
+| **T4.3** | Documentación de usuario final (manual de operaciones) | Documentación | 10 | ⏳ Pendiente |
+| **T4.4** | Pruebas de aceptación con usuario final (UAT) | QA / PO | 12 | ⏳ Pendiente |
+| **T4.5** | Revisión de seguridad pre-go-live (RLS, autenticación, MFA) | Seguridad | 8 | ⏳ Pendiente |
+| **T4.6** | Documentación de despliegue y runbook de operaciones | DevOps | 6 | ⏳ Pendiente |
+| **T4.7** | Validación de licencias comerciales (Twelve Data, etc.) | Cumplimiento | 4 | ⏳ Pendiente |
+| **T4.8** | Go-live checklist y firma de aceptación | PO / Arquitecto | 4 | ⏳ Pendiente |
+
+### 14.3 Criterios de aceptación (AC-S4)
+
+| ID | Criterio | Evidencia | Responsable | Estado |
+|-----|----------|-----------|-------------|--------|
+| **AC-S4-01** | LCP < 2.5s en todas las páginas principales | Lighthouse / Web Vitals | QA | ⏳ Pendiente |
+| **AC-S4-02** | Accesibilidad WCAG 2.2 AA verificada | Reporte de auditoría de accesibilidad | QA | ⏳ Pendiente |
+| **AC-S4-03** | Usuario final valida flujos principales | Acta de UAT firmada | PO | ⏳ Pendiente |
+| **AC-S4-04** | Revisión de seguridad sin hallazgos críticos | Reporte de seguridad | Arquitecto | ⏳ Pendiente |
+| **AC-S4-05** | Licencia comercial de Twelve Data adjuntada | Acta en `diseno_tecdat/documentos/licencias/` | Cumplimiento | ⏳ Pendiente |
+| **AC-S4-06** | Go-live checklist completado | Checklist firmado por PO y Arquitecto | PO / Arquitecto | ⏳ Pendiente |
+
+### 14.4 Bitácora del Sprint 4
+
+| Fecha | Cambio | Nivel |
+|-------|--------|-------|
+| 2026-12-22 | Planificación oficial del Sprint 4 (H4 · Producto) incorporada al plano maestro | 🔴 Autorizado |
+
+## 15. Historial de cambios del plano (actualizado)
+
+| Fecha | Cambio | Nivel |
+|-------|--------|-------|
+| 2026-12-19 | Creación inicial del plano y de los 4 archivos de memoria | 🟢 |
+| 2026-12-19 | Ratificación y enmienda de esquemas a v1.1.0 en `gemini.md` | 🔴 Autorizado |
+| 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
+| 2026-12-22 | Incorporación de Fase de validación post-Sprint 3 (Auditoría, Pruebas E2E/DOM, integración Finnhub) como extensión de la Fase A2 | 🟢 |
+| 2026-12-22 | Incorporación de Sprint 4 (H4 · Producto) con tareas y criterios de aceptación | 🔴 Autorizado |
