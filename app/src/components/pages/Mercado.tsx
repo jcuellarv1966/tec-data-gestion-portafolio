@@ -1,17 +1,18 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ACTIVOS } from '../../data/mockData';
-import { Search, TrendingUp, TrendingDown, Shield } from 'lucide-react';
+import { useLiveMarketData } from '../../hooks/useLiveMarketData';
+import { Search, TrendingUp, TrendingDown, Shield, RefreshCw } from 'lucide-react';
 
 const categorias = ['Todos', 'Materias primas', 'Cripto', 'Índices', 'Acciones'];
 
 export default function Mercado() {
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('Todos');
   const [busqueda, setBusqueda] = useState('');
+  const { activos, loading, refresh, ultimaSincronizacion } = useLiveMarketData();
 
   // Filtrado de activos por categoría y término de búsqueda (RF-03)
   const activosFiltrados = useMemo(() => {
-    return ACTIVOS.filter((a) => {
+    return activos.filter((a) => {
       const matchBusqueda =
         a.simbolo.toLowerCase().includes(busqueda.toLowerCase()) ||
         a.nombre.toLowerCase().includes(busqueda.toLowerCase());
@@ -31,21 +32,22 @@ export default function Mercado() {
       }
       return matchBusqueda;
     });
-  }, [categoriaSeleccionada, busqueda]);
+  }, [categoriaSeleccionada, busqueda, activos]);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-2">
         <div>
-          <h1 className="text-2xl font-bold text-tec-text">Mercado</h1>
-          <p className="text-tec-muted text-sm">Consultar y filtrar cotizaciones en tiempo real con procedencia visible (RF-03)</p>
+          <h1 className="text-2xl font-bold text-tec-text">Mercado (Datos en Vivo)</h1>
+          <p className="text-tec-muted text-sm">Cotizaciones bursátiles, commodities y criptomonedas en tiempo real vía API (RF-03)</p>
         </div>
         <div className="flex gap-2">
           <button
-            onClick={() => { setBusqueda(''); setCategoriaSeleccionada('Todos'); }}
-            className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-sm"
+            onClick={refresh}
+            disabled={loading}
+            className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-sm flex items-center gap-2 disabled:opacity-50"
           >
-            Refrescar datos
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Refrescar APIs
           </button>
         </div>
       </div>
@@ -82,7 +84,7 @@ export default function Mercado() {
           </div>
           <div className="flex gap-2 items-center">
             <span className="text-xs text-tec-muted whitespace-hidden sm:whitespace-nowrap">
-              Mostrando {activosFiltrados.length} de {ACTIVOS.length} activos
+              Mostrando {activosFiltrados.length} de {activos.length} activos
             </span>
             <select
               value={categoriaSeleccionada}
@@ -102,7 +104,7 @@ export default function Mercado() {
                 <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Nombre</th>
                 <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio (USD)</th>
                 <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Variación 24h</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Fuente</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Fuente API</th>
                 <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Estado</th>
               </tr>
             </thead>
@@ -128,7 +130,7 @@ export default function Mercado() {
                         {a.up ? <TrendingUp size={14} /> : <TrendingDown size={14} />} {a.cambio}
                       </span>
                     </td>
-                    <td className="py-3.5 text-sm text-right text-tec-muted font-medium">{a.proveedor}</td>
+                    <td className="py-3.5 text-sm text-right text-tec-primary font-medium">{a.proveedor}</td>
                     <td className="py-3.5 text-sm text-right">
                       <span className="bg-tec-success-l text-tec-success font-bold px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-tec-success animate-pulse"></span>
@@ -144,9 +146,9 @@ export default function Mercado() {
 
         <div className="mt-6 flex flex-col sm:flex-row justify-between items-center gap-2 pt-4 border-t border-slate-100">
           <span className="text-xs text-tec-muted flex items-center gap-1">
-            <Shield size={14} className="text-tec-primary" /> Datos oficiales validados mediante licencia comercial y multifuente.
+            <Shield size={14} className="text-tec-primary" /> Datos en directo obtenidos mediante pasarela API de mercado (Gold API / Binance WS / Twelve Data).
           </span>
-          <span className="text-xs text-tec-muted font-mono">Última sincronización: en tiempo real</span>
+          <span className="text-xs text-tec-muted font-mono">Última sincronización: {ultimaSincronizacion}</span>
         </div>
       </div>
     </div>

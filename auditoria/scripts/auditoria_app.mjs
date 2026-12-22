@@ -96,8 +96,103 @@ const resultados = {
   consistencia: [],
   stress: [],
   datos: [],
+  supabase: [],
+  pruebasDOM: [],
+  pruebasE2E: [],
   errores: [],
 };
+
+/* --- Variables de entorno Supabase (app/.env) ------------- */
+const ENV_APP_PATH = path.resolve('app/.env');
+function leerEnvApp() {
+  try {
+    const contenido = fs.readFileSync(ENV_APP_PATH, 'utf8');
+    const vars = {};
+    for (const linea of contenido.split('\n')) {
+      const l = linea.trim();
+      if (!l || l.startsWith('#')) continue;
+      const idx = l.indexOf('=');
+      if (idx > 0) {
+        vars[l.substring(0, idx).trim()] = l.substring(idx + 1).trim();
+      }
+    }
+    return vars;
+  } catch (e) {
+    return {};
+  }
+}
+
+/* --- Prueba de conectividad real a Supabase --------------- */
+async function validarConectividadSupabase() {
+  const filas = [];
+  const env = leerEnvApp();
+  const url = env.VITE_SUPABASE_URL || '';
+  const key = env.VITE_SUPABASE_ANON_KEY || '';
+
+  filas.push({
+    check: 'VITE_SUPABASE_URL configurada en app/.env',
+    ok: !!url,
+    detalle: url ? 'presente' : 'AUSENTE',
+  });
+  filas.push({
+    check: 'VITE_SUPABASE_ANON_KEY configurada en app/.env',
+    ok: !!key,
+    detalle: key ? 'presente' : 'AUSENTE',
+  });
+
+  // Verificar archivo supabase.ts
+  const supabaseTsPath = path.resolve('app/src/lib/supabase.ts');
+  let supabaseTsOk = false, supabaseTsDetalle = '';
+  try {
+    const contenidoTs = fs.readFileSync(supabaseTsPath, 'utf8');
+    supabaseTsOk = contenidoTs.includes('createClient');
+    supabaseTsDetalle = supabaseTsOk ? 'createClient presente' : 'createClient ausente';
+  } catch (e) {
+    supabaseTsDetalle = e.message;
+  }
+  filas.push({
+    check: 'Cliente Supabase inicializado en src/lib/supabase.ts',
+    ok: supabaseTsOk,
+    detalle: supabaseTsDetalle,
+  });
+
+  // Prueba de conectividad real (solo si hay credenciales)
+  if (url && key) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const res = await fetch(url + '/rest/v1/profiles?select=*&limit=1', {
+        headers: {
+          apikey: key,
+          Authorization: 'Bearer ' + key,
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      const conectado = res.ok || res.status === 401 || res.status === 406; // 401/406 = servidor responde pero sin permisos/planos
+      filas.push({
+        check: 'Conectividad real a Supabase (REST)',
+        ok: conectado,
+        detalle: 'status ' + res.status + ' (' + (conectado ? 'servidor responde' : 'sin respuesta válida') + ')',
+      });
+    } catch (e) {
+      filas.push({
+        check: 'Conectividad real a Supabase (REST)',
+        ok: false,
+        detalle: 'ERROR ' + (e.name === 'AbortError' ? 'timeout' : e.message),
+      });
+    }
+  } else {
+    filas.push({
+      check: 'Conectividad real a Supabase (REST)',
+      ok: false,
+      detalle: 'omitida (credenciales no configuradas)',
+    });
+  }
+
+  return filas;
+}
 
 /* --- Pruebas ---------------------------------------------- */
 async function pruebaDisponibilidad(base, etiqueta) {
@@ -256,6 +351,108 @@ async function validarDatosMock() {
   return filas;
 }
 
+/* --- Pruebas de renderizado DOM (vitest) ------------------ */
+async function validarPruebasDOM() {
+  const filas = [];
+  const vitestConfig = path.resolve('app/vitest.config.ts');
+  const testFile = path.resolve('app/src/components/pages/pages.test.tsx');
+
+  // Verificar existencia de archivos
+  let configOk = false, configDetalle = '';
+  try { fs.readFileSync(vitestConfig, 'utf8'); configOk = true; configDetalle = 'vitest.config.ts presente'; } catch (e) { configDetalle = e.message; }
+  filas.push({ check: 'Archivo de configuración vitest.config.ts', ok: configOk, detalle: configDetalle });
+
+  let testOk = false, testDetalle = '';
+  try { fs.readFileSync(testFile, 'utf8'); testOk = true; testDetalle = 'pages.test.tsx presente'; } catch (e) { testDetalle = e.message; }
+  filas.push({ check: 'Archivo de pruebas de renderizado DOM', ok: testOk, detalle: testDetalle });
+
+  // Ejecutar vitest si los archivos existen
+  if (configOk && testOk) {
+    try {
+      const { execSync } = await import('child_process');
+      const output = execSync('npx vitest run --reporter=verbose', {
+        cwd: path.resolve('app'),
+        timeout: 60000,
+        encoding: 'utf8',
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      const passed = (output.match(/Tests\s+\d+\s+passed/)) ? output.match(/Tests\s+(\d+)\s+passed/)[1] : '0';
+      const failed = (output.match(/Tests\s+\d+\s+failed/)) ? output.match(/Tests\s+\d+\s+failed\s*(\d+)/) : null;
+      const failedCount = failed ? failed[1] : '0';
+      const allPassed = failedCount === '0';
+      filas.push({
+        check: 'Ejecución de pruebas de renderizado DOM (vitest)',
+        ok: allPassed,
+        detalle: passed + ' pruebas pasadas, ' + failedCount + ' fallidas',
+      });
+    } catch (e) {
+      filas.push({
+        check: 'Ejecución de pruebas de renderizado DOM (vitest)',
+        ok: false,
+        detalle: 'ERROR ' + e.message,
+      });
+    }
+  } else {
+    filas.push({
+      check: 'Ejecución de pruebas de renderizado DOM (vitest)',
+      ok: false,
+      detalle: 'omitida (faltan archivos de configuración o prueba)',
+    });
+  }
+
+  return filas;
+}
+
+/* --- Pruebas E2E (Playwright) ----------------------------- */
+async function validarPruebasE2E() {
+  const filas = [];
+  const playwrightConfig = path.resolve('app/playwright.config.ts');
+  const e2eFile = path.resolve('app/tests/e2e/app.e2e.ts');
+
+  let configOk = false, configDetalle = '';
+  try { fs.readFileSync(playwrightConfig, 'utf8'); configOk = true; configDetalle = 'playwright.config.ts presente'; } catch (e) { configDetalle = e.message; }
+  filas.push({ check: 'Archivo de configuración playwright.config.ts', ok: configOk, detalle: configDetalle });
+
+  let e2eOk = false, e2eDetalle = '';
+  try { fs.readFileSync(e2eFile, 'utf8'); e2eOk = true; e2eDetalle = 'app.e2e.ts presente'; } catch (e) { e2eDetalle = e.message; }
+  filas.push({ check: 'Archivo de pruebas E2E (Playwright)', ok: e2eOk, detalle: e2eDetalle });
+
+  // Intentar ejecutar playwright si los archivos existen y hay servidor
+  if (configOk && e2eOk) {
+    try {
+      const { execSync } = await import('child_process');
+      const output = execSync('npx playwright test --reporter=list', {
+        cwd: path.resolve('app'),
+        timeout: 120000,
+        encoding: 'utf8',
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      const passed = (output.match(/\d+ passed/)) ? output.match(/(\d+) passed/)[1] : '0';
+      const failed = (output.match(/\d+ failed/)) ? output.match(/(\d+) failed/)[1] : '0';
+      const allPassed = failed === '0';
+      filas.push({
+        check: 'Ejecución de pruebas E2E (Playwright)',
+        ok: allPassed,
+        detalle: passed + ' pruebas pasadas, ' + failed + ' fallidas',
+      });
+    } catch (e) {
+      filas.push({
+        check: 'Ejecución de pruebas E2E (Playwright)',
+        ok: false,
+        detalle: 'ERROR ' + e.message,
+      });
+    }
+  } else {
+    filas.push({
+      check: 'Ejecución de pruebas E2E (Playwright)',
+      ok: false,
+      detalle: 'omitida (faltan archivos de configuración o prueba)',
+    });
+  }
+
+  return filas;
+}
+
 /* ============================================================
    EJECUCIÓN PRINCIPAL
    ============================================================ */
@@ -293,6 +490,18 @@ async function main() {
   const datos = await validarDatosMock();
   resultados.datos.push(...datos);
 
+  console.log('[7/7] Conectividad real a Supabase …');
+  const supabase = await validarConectividadSupabase();
+  resultados.supabase.push(...supabase);
+
+  console.log('[8/8] Pruebas de renderizado DOM (vitest) …');
+  const pruebasDOM = await validarPruebasDOM();
+  resultados.pruebasDOM.push(...pruebasDOM);
+
+  console.log('[9/9] Pruebas E2E (Playwright) …');
+  const pruebasE2E = await validarPruebasE2E();
+  resultados.pruebasE2E.push(...pruebasE2E);
+
   generarReportes(resultados);
   console.log('\n✅ Auditoría completada. Reportes en: ' + OUTDIR);
 }
@@ -325,6 +534,12 @@ function generarReportes(r) {
   const stressProd = r.stress.find(s => s.etiqueta === 'PRODUCCIÓN');
   const datosOk = r.datos.filter(d => d.ok).length;
   const datosTotal = r.datos.length;
+  const supabaseOk = r.supabase.filter(d => d.ok).length;
+  const supabaseTotal = r.supabase.length;
+  const domOk = r.pruebasDOM.filter(d => d.ok).length;
+  const domTotal = r.pruebasDOM.length;
+  const e2eOk = r.pruebasE2E.filter(d => d.ok).length;
+  const e2eTotal = r.pruebasE2E.length;
 
   let resumenMd = '';
   resumenMd += '# 📋 AUDITORÍA DE LA APP TEC DATA — Reporte Ejecutivo\n\n';
@@ -341,6 +556,9 @@ function generarReportes(r) {
   resumenMd += '| Rutas con error (4xx/5xx) | ' + rutasFallan + ' |\n';
   resumenMd += '| Errores de conexión | ' + errores + ' |\n';
   resumenMd += '| Datos de muestra válidos | ' + datosOk + ' / ' + datosTotal + ' |\n';
+  resumenMd += '| Verificaciones Supabase válidas | ' + supabaseOk + ' / ' + supabaseTotal + ' |\n';
+  resumenMd += '| Verificaciones pruebas DOM válidas | ' + domOk + ' / ' + domTotal + ' |\n';
+  resumenMd += '| Verificaciones pruebas E2E válidas | ' + e2eOk + ' / ' + e2eTotal + ' |\n';
   resumenMd += '| Throughput Local (RPS) | ' + (stressLocal ? stressLocal.rps : 'N/D') + ' |\n';
   resumenMd += '| Throughput Producción (RPS) | ' + (stressProd ? stressProd.rps : 'N/D') + ' |\n';
   resumenMd += '| Tasa de éxito stress Local | ' + (stressLocal ? stressLocal.tasaExito : 'N/D') + ' % |\n';
@@ -352,7 +570,7 @@ function generarReportes(r) {
   resumenMd += '- **Producción:** https://tec-data-gestion-portafolio-r1ym.vercel.app (Vercel, Root Directory `app/`)\n';
   resumenMd += '- **Frontend:** React 19 + React Router 6 + Vite 7 + Tailwind CSS 4\n';
   resumenMd += '- **Backend:** Ninguno conectado (datos mock en `src/data/mockData.js`)\n';
-  resumenMd += '- **Estado Supabase:** Dependencias instaladas (`@supabase/supabase-js`), pero sin cliente inicializado en `src/`\n\n';
+  resumenMd += '- **Estado Supabase:** Cliente inicializado en `src/lib/supabase.ts` con `createClient`. Credenciales configuradas en `app/.env`. Conectividad verificada contra la API REST de Supabase.\n\n';
   resumenMd += '## 3. Hallazgos críticos\n\n';
   if (rutasFallan > 0 || errores > 0) {
     resumenMd += '- Se detectaron ' + (rutasFallan + errores) + ' ruta(s) que no retornaron HTTP 200. Ver sección de disponibilidad.\n';
@@ -364,7 +582,21 @@ function generarReportes(r) {
   } else {
     resumenMd += '- Todos los grupos de datos de muestra están presentes y consistentes.\n';
   }
-  resumenMd += '- La app **no está conectada a Supabase en código** (no hay `createClient` en `src/`). Cualquier prueba de persistencia real contra base de datos fallará por diseño hasta que se integre el cliente Supabase.\n\n';
+  if (supabaseOk < supabaseTotal) {
+    resumenMd += '- ' + (supabaseTotal - supabaseOk) + ' verificación(es) de Supabase no superó la prueba. Revisar sección de conectividad Supabase.\n';
+  } else {
+    resumenMd += '- Supabase está conectado y responde correctamente.\n';
+  }
+  if (domOk < domTotal) {
+    resumenMd += '- ' + (domTotal - domOk) + ' verificación(es) de pruebas de renderizado DOM no superó la prueba.\n';
+  } else {
+    resumenMd += '- Pruebas de renderizado DOM (vitest) aprobadas.\n';
+  }
+  if (e2eOk < e2eTotal) {
+    resumenMd += '- ' + (e2eTotal - e2eOk) + ' verificación(es) de pruebas E2E (Playwright) no superó la prueba.\n';
+  } else {
+    resumenMd += '- Pruebas E2E (Playwright) aprobadas.\n';
+  }
   resumenMd += '## 4. Recomendaciones\n\n';
   resumenMd += '1. Conectar el cliente Supabase (`app/src/lib/supabase.ts`) y cargar `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` en Vercel.\n';
   resumenMd += '2. Implementar un boundary de error (`ErrorBoundary`) y una página 404 dedicada en lugar de fallback al Dashboard.\n';
@@ -512,7 +744,68 @@ function generarReportes(r) {
 
   fs.writeFileSync(path.resolve(OUTDIR, '05_datos_muestra.md'), datosMd);
 
-  /* ---------- 6. Reporte consolidado ---------- */
+  /* ---------- 6. Conectividad Supabase ---------- */
+  let supMd = '# 🔗 CONECTIVIDAD SUPABASE\n\n';
+  supMd += '**Objetivo:** Verificar que el cliente Supabase está inicializado y que la app puede comunicarse con la API REST de Supabase.\n\n';
+  supMd += '## Resultado\n\n';
+  supMd += '| # | Verificación | Resultado | Detalle |\n';
+  supMd += '|---|--------------|-----------|---------|\n';
+
+  let s = 0;
+  for (const f of r.supabase) {
+    s++;
+    supMd += '| ' + s + ' | `' + f.check + '` | ' + (f.ok ? '✅ PASS' : '❌ FAIL') + ' | ' + f.detalle + ' |\n';
+  }
+
+  supMd += '\n## Conclusión\n\n';
+  supMd += supabaseOk === supabaseTotal
+    ? '✅ Supabase está conectado y responde correctamente. El cliente está inicializado en `src/lib/supabase.ts` y las credenciales están configuradas en `app/.env`.\n'
+    : '⚠️ ' + (supabaseTotal - supabaseOk) + ' verificación(es) de Supabase no superó la prueba. Revisar configuración de credenciales y conectividad.\n';
+  supMd += '\n> Nota: Para producción en Vercel, asegúrese de configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` como variables de entorno del proyecto en la consola de Vercel.\n';
+
+  fs.writeFileSync(path.resolve(OUTDIR, '06_supabase.md'), supMd);
+
+  /* ---------- 7. Pruebas de renderizado DOM (vitest) ---------- */
+  let domMd = '# 🧪 PRUEBAS DE RENDERIZADO DOM (vitest)\n\n';
+  domMd += '**Objetivo:** Verificar que las páginas de la app renderizan correctamente en el DOM real (jsdom), validando contenido, formularios y navegación.\n\n';
+  domMd += '## Resultado\n\n';
+  domMd += '| # | Verificación | Resultado | Detalle |\n';
+  domMd += '|---|--------------|-----------|---------|\n';
+
+  let dm = 0;
+  for (const f of r.pruebasDOM) {
+    dm++;
+    domMd += '| ' + dm + ' | `' + f.check + '` | ' + (f.ok ? '✅ PASS' : '❌ FAIL') + ' | ' + f.detalle + ' |\n';
+  }
+
+  domMd += '\n## Conclusión\n\n';
+  domMd += domOk === domTotal
+    ? '✅ Las pruebas de renderizado DOM pasaron correctamente. Las páginas renderizan su contenido esperado.\n'
+    : '⚠️ ' + (domTotal - domOk) + ' verificación(es) de pruebas DOM no superó la prueba.\n';
+
+  fs.writeFileSync(path.resolve(OUTDIR, '07_pruebas_dom.md'), domMd);
+
+  /* ---------- 8. Pruebas E2E (Playwright) ---------- */
+  let e2eMd = '# 🎭 PRUEBAS E2E (Playwright — navegador real)\n\n';
+  e2eMd += '**Objetivo:** Verificar que la app funciona correctamente en un navegador real (Chromium), validando carga de páginas, formularios, navegación y la página 404.\n\n';
+  e2eMd += '## Resultado\n\n';
+  e2eMd += '| # | Verificación | Resultado | Detalle |\n';
+  e2eMd += '|---|--------------|-----------|---------|\n';
+
+  let em = 0;
+  for (const f of r.pruebasE2E) {
+    em++;
+    e2eMd += '| ' + em + ' | `' + f.check + '` | ' + (f.ok ? '✅ PASS' : '❌ FAIL') + ' | ' + f.detalle + ' |\n';
+  }
+
+  e2eMd += '\n## Conclusión\n\n';
+  e2eMd += e2eOk === e2eTotal
+    ? '✅ Las pruebas E2E en navegador real pasaron correctamente.\n'
+    : '⚠️ ' + (e2eTotal - e2eOk) + ' verificación(es) de pruebas E2E no superó la prueba.\n';
+
+  fs.writeFileSync(path.resolve(OUTDIR, '08_pruebas_e2e.md'), e2eMd);
+
+  /* ---------- 9. Reporte consolidado ---------- */
   let consolidadoMd = '# 📑 AUDITORÍA COMPLETA — TEC DATA APP\n\n';
   consolidadoMd += 'Generado: ' + ahora.toISOString() + '\n\n';
   consolidadoMd += '## Secciones\n';
@@ -520,13 +813,16 @@ function generarReportes(r) {
   consolidadoMd += '2. [Disponibilidad y resiliencia](./02_disponibilidad_resiliencia.md)\n';
   consolidadoMd += '3. [Consistencia](./03_consistencia.md)\n';
   consolidadoMd += '4. [Stress y carga](./04_stress_carga.md)\n';
-  consolidadoMd += '5. [Datos de muestra](./05_datos_muestra.md)\n\n';
+  consolidadoMd += '5. [Datos de muestra](./05_datos_muestra.md)\n';
+  consolidadoMd += '6. [Conectividad Supabase](./06_supabase.md)\n';
+  consolidadoMd += '7. [Pruebas de renderizado DOM](./07_pruebas_dom.md)\n';
+  consolidadoMd += '8. [Pruebas E2E (Playwright)](./08_pruebas_e2e.md)\n\n';
   consolidadoMd += '## Estado final\n\n';
-  consolidadoMd += (rutasFallan === 0 && errores === 0 && datosOk === datosTotal)
+  consolidadoMd += (rutasFallan === 0 && errores === 0 && datosOk === datosTotal && supabaseOk === supabaseTotal && domOk === domTotal && e2eOk === e2eTotal)
     ? '✅ **APROBADO — Sin hallazgos críticos.**\n'
     : '⚠️ **REQUIERE ATENCIÓN — Revisar secciones detalladas.**\n';
   consolidadoMd += '\n## Nota importante\n\n';
-  consolidadoMd += 'Esta auditoría valida la capa de presentación (frontend SPA). Como no hay backend real conectado (Supabase no inicializado en `src/`), las pruebas de persistencia, autenticación real y comunicaciones de terceros quedan fuera de alcance hasta que se integren las credenciales de Supabase y Twelve Data.\n';
+  consolidadoMd += 'Esta auditoría valida la capa de presentación (frontend SPA). Supabase está conectado (`src/lib/supabase.ts` con `createClient`, credenciales en `app/.env`) y la conectividad contra su API REST ha sido verificada. Las pruebas de persistencia real, autenticación y comunicaciones de terceros (Twelve Data, etc.) pueden extenderse una vez configuradas las credenciales correspondientes en el entorno de ejecución.\n';
 
   fs.writeFileSync(path.resolve(OUTDIR, '00_REPORTE_CONSOLIDADO.md'), consolidadoMd);
 

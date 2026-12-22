@@ -21,3 +21,4 @@ export { default as CRMLeads } from './CRMLeads';
 export { default as Publicaciones } from './Publicaciones';
 export { default as ModoOscuro } from './ModoOscuro';
 export { default as AvisoRiesgo } from './AvisoRiesgo';
+export { default as PaginaNoEncontrada } from './PaginaNoEncontrada';

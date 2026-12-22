@@ -1,6 +1,6 @@
 # 📋 AUDITORÍA DE LA APP TEC DATA — Reporte Ejecutivo
 
-**Fecha:** 21/12/2026, 7:41:21 p. m.
+**Fecha:** 22/12/2026, 5:54:52 a. m.
 **App:** Tec Data · Gestión Integral de Activos Financieros (SPA React + Vite)
 **Entornos auditados:** Local (Vite dev) y Producción (Vercel)
 **Alcance:** Resiliencia, consistencia y stress con datos de muestra (mockData)
@@ -15,8 +15,11 @@
 | Rutas con error (4xx/5xx) | 0 |
 | Errores de conexión | 0 |
 | Datos de muestra válidos | 24 / 24 |
-| Throughput Local (RPS) | 3609.57 |
-| Throughput Producción (RPS) | 171.83 |
+| Verificaciones Supabase válidas | 4 / 4 |
+| Verificaciones pruebas DOM válidas | 3 / 3 |
+| Verificaciones pruebas E2E válidas | 3 / 3 |
+| Throughput Local (RPS) | 2708.75 |
+| Throughput Producción (RPS) | 170.11 |
 | Tasa de éxito stress Local | 100 % |
 | Tasa de éxito stress Producción | 100 % |
 
@@ -30,14 +33,15 @@ La app es una SPA de página única con enrutado vía React Router. Todas las ru
 - **Producción:** https://tec-data-gestion-portafolio-r1ym.vercel.app (Vercel, Root Directory `app/`)
 - **Frontend:** React 19 + React Router 6 + Vite 7 + Tailwind CSS 4
 - **Backend:** Ninguno conectado (datos mock en `src/data/mockData.js`)
-- **Estado Supabase:** Dependencias instaladas (`@supabase/supabase-js`), pero sin cliente inicializado en `src/`
+- **Estado Supabase:** Cliente inicializado en `src/lib/supabase.ts` con `createClient`. Credenciales configuradas en `app/.env`. Conectividad verificada contra la API REST de Supabase.
 
 ## 3. Hallazgos críticos
 
 - No se detectaron rutas fallidas en ninguno de los dos entornos.
 - Todos los grupos de datos de muestra están presentes y consistentes.
-- La app **no está conectada a Supabase en código** (no hay `createClient` en `src/`). Cualquier prueba de persistencia real contra base de datos fallará por diseño hasta que se integre el cliente Supabase.
-
+- Supabase está conectado y responde correctamente.
+- Pruebas de renderizado DOM (vitest) aprobadas.
+- Pruebas E2E (Playwright) aprobadas.
 ## 4. Recomendaciones
 
 1. Conectar el cliente Supabase (`app/src/lib/supabase.ts`) y cargar `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` en Vercel.

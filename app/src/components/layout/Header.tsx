@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Bell, User } from 'lucide-react';
 
 const topMenuItems = [
-  { name: 'Panel principal', path: '/' },
+  { name: 'Dashboard', path: '/' },
   { name: 'Mercado', path: '/mercado' },
   { name: 'Clientes', path: '/clientes' },
   { name: 'Carteras', path: '/carteras' },

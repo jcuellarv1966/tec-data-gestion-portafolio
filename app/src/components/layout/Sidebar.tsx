@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { LayoutDashboard, LayoutGrid, Users, ShoppingCart, TrendingUp, FileText, Shield, Settings } from 'lucide-react';
 
 const menuItems = [
-  { name: 'Panel principal', icon: LayoutDashboard, path: '/' },
+  { name: 'Dashboard', icon: LayoutDashboard, path: '/' },
   { name: 'Mercado', icon: LayoutGrid, path: '/mercado' },
   { name: 'Clientes', icon: Users, path: '/clientes' },
   { name: 'Carteras', icon: ShoppingCart, path: '/carteras' },

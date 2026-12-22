@@ -14,13 +14,29 @@ export default function Login() {
 
         <form className="space-y-4">
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Correo electrónico</label>
-            <input type="email" placeholder="nombre@tecdata.com" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"  aria-label="nombre@tecdata.com" />
+            <label htmlFor="email" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">
+              Correo electrónico
+            </label>
+            <input
+              id="email"
+              type="email"
+              placeholder="nombre@tecdata.com"
+              className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+              aria-label="nombre@tecdata.com"
+            />
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Contraseña</label>
-            <input type="password" placeholder="············" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"  aria-label="············" />
+            <label htmlFor="password" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">
+              Contraseña
+            </label>
+            <input
+              id="password"
+              type="password"
+              placeholder="············"
+              className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+              aria-label="············"
+            />
           </div>
 
           <div className="flex items-center justify-between">
