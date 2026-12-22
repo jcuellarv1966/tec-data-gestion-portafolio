@@ -7,7 +7,7 @@ export default function AvisoRiesgo() {
           <p className="text-tec-muted text-sm">Información legal y de cumplimiento de datos de mercado</p>
         </div>
         <div className="flex gap-2">
-          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Archivar acta de riesgo">
             Archivar acta
           </button>
         </div>
@@ -19,7 +19,7 @@ export default function AvisoRiesgo() {
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.33-2.694-1.33-3.464 0L3.34 16c-.77 1.33-.123 3 .526 4z" /></svg>
+                  <svg aria-hidden="true" className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.33-2.694-1.33-3.464 0L3.34 16c-.77 1.33-.123 3 .526 4z" /></svg>
                 </div>
                 <div className="flex-1">
                   <h3 className="text-sm font-bold text-amber-800">Aviso de riesgo</h3>

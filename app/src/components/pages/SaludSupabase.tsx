@@ -87,7 +87,7 @@ export default function SaludSupabase({ tabla = 'profiles' }: SaludSupabaseProps
             <thead>
               <tr className="border-b text-tec-muted">
                 {Object.keys(datos[0]).map((k) => (
-                  <th key={k} className="pb-2 px-2 font-medium">
+                  <th key={k} scope="col" className="pb-2 px-2 font-medium">
                     {k}
                   </th>
                 ))}

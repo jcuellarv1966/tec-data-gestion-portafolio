@@ -104,10 +104,10 @@ export default function DetalleActivo() {
             </button>
           ) : (
             <>
-              <button className="bg-tec-success text-white font-bold px-4 py-2 rounded-xl hover:bg-emerald-700 transition-colors shadow-sm">
+              <button className="bg-tec-success text-white font-bold px-4 py-2 rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label="Comprar {activo.simbolo}">
                 Comprar
               </button>
-              <button className="bg-tec-danger text-white font-bold px-4 py-2 rounded-xl hover:bg-rose-700 transition-colors shadow-sm">
+              <button className="bg-tec-danger text-white font-bold px-4 py-2 rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label="Vender {activo.simbolo}">
                 Vender
               </button>
             </>
@@ -120,6 +120,7 @@ export default function DetalleActivo() {
               }
             })}
             className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-tec-600 transition-colors shadow-sm flex items-center gap-2"
+            aria-label="Actualizar precio de {simboloURL}"
           >
             <RefreshCw size={16} /> Actualizar precio
           </button>
@@ -161,18 +162,24 @@ export default function DetalleActivo() {
                   <button
                     onClick={() => setTipoGrafico('lineas')}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${tipoGrafico === 'lineas' ? 'bg-white text-tec-primary shadow-sm' : 'text-slate-600 hover:text-tec-text'}`}
+                    aria-label="Tipo de gráfico: líneas"
+                    aria-pressed={tipoGrafico === 'lineas'}
                   >
                     Líneas
                   </button>
                   <button
                     onClick={() => setTipoGrafico('velas')}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${tipoGrafico === 'velas' ? 'bg-white text-tec-primary shadow-sm' : 'text-slate-600 hover:text-tec-text'}`}
+                    aria-label="Tipo de gráfico: velas"
+                    aria-pressed={tipoGrafico === 'velas'}
                   >
                     Velas
                   </button>
                   <button
                     onClick={() => setTipoGrafico('puntos')}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${tipoGrafico === 'puntos' ? 'bg-white text-tec-primary shadow-sm' : 'text-slate-600 hover:text-tec-text'}`}
+                    aria-label="Tipo de gráfico: puntos"
+                    aria-pressed={tipoGrafico === 'puntos'}
                   >
                     Puntos
                   </button>
@@ -184,6 +191,8 @@ export default function DetalleActivo() {
                       key={r}
                       onClick={() => setRangoTemporal(r)}
                       className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${rangoTemporal === r ? 'bg-white text-tec-primary shadow-sm' : 'text-slate-600 hover:text-tec-text'}`}
+                      aria-label={`Rango temporal: ${r}`}
+                      aria-pressed={rangoTemporal === r}
                     >
                       {r}
                     </button>
@@ -203,7 +212,14 @@ export default function DetalleActivo() {
               </div>
 
               <div className="flex-1 flex items-end pt-6 pb-2">
-                <svg className="w-full h-full overflow-visible" viewBox="0 0 500 150" preserveAspectRatio="none">
+                <svg
+                  className="w-full h-full overflow-visible"
+                  viewBox="0 0 500 150"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label={`Gráfico de ${activo.simbolo} en modo ${tipoGrafico} (${rangoTemporal})`}
+                >
+                  <title>Gráfico de precios de {activo.simbolo}</title>
                   <defs>
                     <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
                       <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.4" />

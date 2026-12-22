@@ -63,6 +63,8 @@ export default function Mercado() {
                 ? 'bg-tec-primary text-white shadow-blue-500/20'
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-tec-primary'
             }`}
+            aria-label={`Categoría: ${cat}`}
+            aria-pressed={categoriaSeleccionada === cat}
           >
             {cat}
           </button>
@@ -89,6 +91,7 @@ export default function Mercado() {
             <select
               value={categoriaSeleccionada}
               onChange={(e) => setCategoriaSeleccionada(e.target.value)}
+              aria-label="Filtrar por categoría"
               className="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white font-medium text-slate-700 outline-none"
             >
               {categorias.map(cat => <option key={cat} value={cat}>{cat}</option>)}
@@ -100,12 +103,12 @@ export default function Mercado() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200">
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Símbolo</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Nombre</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio (USD)</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Variación 24h</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Fuente API</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Estado</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Símbolo</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Nombre</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio (USD)</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Variación 24h</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Fuente API</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -126,7 +129,7 @@ export default function Mercado() {
                     <td className="py-3.5 text-sm text-tec-muted font-medium">{a.nombre}</td>
                     <td className="py-3.5 text-sm text-right text-tec-text font-mono font-bold">{a.precio}</td>
                     <td className="py-3.5 text-sm text-right font-bold">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs ${a.up ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs ${a.up ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'}`} aria-label={a.up ? 'Precio al alza' : 'Precio a la baja'}>
                         {a.up ? <TrendingUp size={14} /> : <TrendingDown size={14} />} {a.cambio}
                       </span>
                     </td>

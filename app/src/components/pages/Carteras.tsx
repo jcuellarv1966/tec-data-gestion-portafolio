@@ -40,15 +40,25 @@ export default function Carteras() {
             <div
               key={c.nombre}
               onClick={() => setFiltroCartera(isSelected ? 'Todas' : c.nombre)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setFiltroCartera(isSelected ? 'Todas' : c.nombre);
+                }
+              }}
+              role="button"
+              tabIndex={0}
               className={`card p-6 cursor-pointer transition-all border-2 ${
                 isSelected ? 'border-tec-primary bg-blue-50/20 shadow-md' : 'border-slate-200 hover:border-slate-300'
               }`}
+              aria-label={`Cartera ${c.nombre}, rentabilidad ${c.rentabilidad}, valor ${c.valor}`}
+              aria-pressed={isSelected}
             >
               <div className="flex justify-between items-start mb-3">
                 <h3 className="text-base font-bold text-tec-text">{c.nombre}</h3>
                 <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg ${
                   c.rentabilidad.startsWith('+') ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
-                }`}>
+                }`} aria-label={c.rentabilidad.startsWith('+') ? 'Rentabilidad al alza' : 'Rentabilidad a la baja'}>
                   {c.rentabilidad.startsWith('+') ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
                   {c.rentabilidad}
                 </span>
@@ -109,7 +119,7 @@ export default function Carteras() {
             {filtroCartera !== 'Todas' && (
               <span className="text-xs bg-blue-100 text-blue-800 font-semibold px-2.5 py-1 rounded-lg">
                 Cartera: {filtroCartera}
-                <button onClick={() => setFiltroCartera('Todas')} className="ml-2 font-bold hover:text-red-600">×</button>
+                <button onClick={() => setFiltroCartera('Todas')} className="ml-2 font-bold hover:text-red-600" aria-label="Quitar filtro de cartera">×</button>
               </span>
             )}
             <button className="bg-white text-tec-text border border-slate-200 font-bold px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors text-xs flex items-center gap-1.5 shadow-sm">
@@ -122,12 +132,12 @@ export default function Carteras() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200">
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Activo</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Medio (USD)</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Último</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Valor Total</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">P&L</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Activo</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Medio (USD)</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Último</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Valor Total</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">P&L</th>
               </tr>
             </thead>
             <tbody>
@@ -145,7 +155,7 @@ export default function Carteras() {
                   <td className="py-3.5 text-sm text-right">
                     <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
                       p.up ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
-                    }`}>
+                    }`} aria-label={p.up ? 'Ganancia' : 'Pérdida'}>
                       {p.up ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {p.pnl}
                     </span>
                   </td>

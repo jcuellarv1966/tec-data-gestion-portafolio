@@ -7,7 +7,7 @@ export default function Preferencias() {
           <p className="text-tec-muted text-sm">Configurar perfil, seguridad, umbrales y apariencia</p>
         </div>
         <div className="flex gap-2">
-          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Guardar cambios">
             Guardar cambios
           </button>
         </div>
@@ -30,14 +30,14 @@ export default function Preferencias() {
                 </div>
                 <div className="flex flex-col">
                   <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Idioma</label>
-                  <select className="mt-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none">
+                  <select className="mt-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Idioma">
                     <option>Español (es-ES)</option>
                     <option>Inglés</option>
                   </select>
                 </div>
                 <div className="flex flex-col">
                   <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Moneda de presentación</label>
-                  <select className="mt-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none">
+                  <select className="mt-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Moneda de presentación">
                     <option>USD</option>
                     <option>EUR</option>
                     <option>CRC</option>
@@ -45,7 +45,7 @@ export default function Preferencias() {
                 </div>
                 <div className="flex flex-col">
                   <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Tema de interfaz</label>
-                  <select className="mt-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none">
+                  <select className="mt-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Tema de interfaz">
                     <option>Claro</option>
                     <option>Oscuro</option>
                   </select>
@@ -95,7 +95,7 @@ export default function Preferencias() {
             <div className="p-6 bg-amber-50 border border-amber-200 rounded-xl">
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-xs font-bold">⚠</span>
+                  <span className="text-white text-xs font-bold" aria-label="Advertencia">⚠</span>
                 </div>
                 <div className="flex-1">
                   <h3 className="text-sm font-bold text-amber-800">Aviso de riesgo</h3>

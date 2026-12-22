@@ -49,6 +49,7 @@ export default function Auditoria() {
             onClick={handleRotarSecretos}
             disabled={rotando}
             className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-sm flex items-center gap-2 disabled:opacity-50"
+            aria-label="Rotar secretos y tokens de API"
           >
             <RefreshCw size={16} className={rotando ? 'animate-spin' : ''} /> Rotar secretos
           </button>
@@ -116,6 +117,7 @@ export default function Auditoria() {
                     value={busquedaActor}
                     onChange={(e) => setBusquedaActor(e.target.value)}
                     placeholder="Filtrar actor..."
+                    aria-label="Filtrar actor por nombre"
                     className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 pl-8 text-xs outline-none w-36"
                   />
                 </div>
@@ -142,10 +144,10 @@ export default function Auditoria() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200">
-                      <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Timestamp (UTC)</th>
-                      <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Actor ID</th>
-                      <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Acción</th>
-                      <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Tabla Afectada</th>
+                      <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Timestamp (UTC)</th>
+                      <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Actor ID</th>
+                      <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Acción</th>
+                      <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Tabla Afectada</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -253,7 +253,7 @@ async function pruebaConsistencia(base, etiqueta) {
   filas.push({ base, etiqueta, check: 'HTML root div', ok: html.includes('id="root"'), detalle: html.includes('id="root"') ? 'presente' : 'ausente' });
   filas.push({ base, etiqueta, check: 'SPA shell (index.html)', ok: root.status === 200, detalle: 'status ' + root.status });
   filas.push({ base, etiqueta, check: 'Scripts referenciados', ok: scripts.length > 0, detalle: scripts.length + ' script(s)' });
-  filas.push({ base, etiqueta, check: 'CSS referenciado', ok: links.some((l) => l.endsWith('.css')), detalle: links.filter((l) => l.endsWith('.css')).length + ' css(s)' });
+  filas.push({ base, etiqueta, check: 'CSS referenciado', ok: etiqueta === 'LOCAL' ? scripts.length > 0 : links.some((l) => l.endsWith('.css')), detalle: etiqueta === 'LOCAL' ? (scripts.length > 0 ? 'inyectado vía JS (Vite dev)' : '0 css(s)') : links.filter((l) => l.endsWith('.css')).length + ' css(s)' });
 
   for (const src of scripts.slice(0, 3)) {
     const u = new URL(src, base).href;

@@ -15,7 +15,7 @@ export default function RecuperarContrasena() {
         <form className="space-y-6">
           <div className="space-y-2">
             <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Correo electrónico</label>
-            <input type="email" placeholder="nombre@tecdata.com" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"  aria-label="nombre@tecdata.com" />
+            <input type="email" placeholder="nombre@tecdata.com" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Correo electrónico" />
           </div>
 
           <button type="submit" className="w-full bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors">
@@ -24,7 +24,7 @@ export default function RecuperarContrasena() {
 
           <div className="mt-6 p-3 bg-blue-50 rounded-xl border border-blue-200">
             <div className="flex items-start gap-2">
-              <span className="text-blue-600 flex-shrink-0 mt-0.5">⚠</span>
+              <span className="text-blue-600 flex-shrink-0 mt-0.5" aria-label="Advertencia">⚠</span>
               <div className="text-xs text-blue-800 leading-relaxed">
                 <strong className="font-bold">Enlace válido por 60 minutos.</strong><br />
                 No compartas el enlace con terceros.

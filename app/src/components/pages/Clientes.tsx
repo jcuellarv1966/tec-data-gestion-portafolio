@@ -15,7 +15,7 @@ export default function Clientes() {
           <p className="text-tec-muted text-sm">Localizar fichas, revisar KYC y perfil de riesgo</p>
         </div>
         <div className="flex gap-2">
-          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Nuevo cliente">
             Nuevo cliente
           </button>
         </div>
@@ -35,12 +35,12 @@ export default function Clientes() {
           <table className="w-full text-left border-collapse">
             <thead className="border-b border-slate-200">
               <tr>
-                <th className="pb-3 text-xs font-semibold text-tec-muted">Cliente</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Documento</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Perfil</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">KYC</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Estado</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Último contacto</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted">Cliente</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Documento</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Perfil</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">KYC</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Estado</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Último contacto</th>
               </tr>
             </thead>
             <tbody>

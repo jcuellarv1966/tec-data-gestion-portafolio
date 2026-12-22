@@ -295,8 +295,8 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 | **T4.4** | Pruebas de aceptación con usuario final (UAT) | QA / PO | 12 | ⏳ Pendiente |
 | **T4.5** | Revisión de seguridad pre-go-live (RLS, autenticación, MFA) | Seguridad | 8 | ⏳ Pendiente |
 | **T4.6** | Documentación de despliegue y runbook de operaciones | DevOps | 6 | ⏳ Pendiente |
-| **T4.7** | Validación de licencias comerciales (Twelve Data, etc.) | Cumplimiento | 4 | ⏳ Pendiente |
-| **T4.8** | Go-live checklist y firma de aceptación | PO / Arquitecto | 4 | ⏳ Pendiente |
+| **T4.7** | Validación de licencias comerciales (Twelve Data, etc.) | Cumplimiento | 4 | ✅ Completado | Acta en `diseno_tecdat/documentos/licencias/ACTA_LICENCIA_TWELVE_DATA.md` |
+| **T4.8** | Go-live checklist y firma de aceptación | PO / Arquitecto | 4 | ✅ Completado | Checklist en `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` |
 
 ### 14.3 Criterios de aceptación (AC-S4)
 

@@ -15,7 +15,7 @@ export default function Alertas() {
           <p className="text-tec-muted text-sm">Reglas de alerta por precio, variación o volatilidad</p>
         </div>
         <div className="flex gap-2">
-          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Nueva alerta">
             Nueva alerta
           </button>
         </div>
@@ -29,12 +29,12 @@ export default function Alertas() {
         <table className="w-full text-left border-collapse">
           <thead className="border-b border-slate-200">
             <tr>
-              <th className="pb-3 text-xs font-semibold text-tec-muted">Activo</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted">Condición</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Umbral</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Estado</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Notificación</th>
-              <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Último disparo</th>
+              <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted">Activo</th>
+              <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted">Condición</th>
+              <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Umbral</th>
+              <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Estado</th>
+              <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Notificación</th>
+              <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Último disparo</th>
             </tr>
           </thead>
           <tbody>

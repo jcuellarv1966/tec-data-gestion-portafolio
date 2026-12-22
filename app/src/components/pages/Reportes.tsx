@@ -14,7 +14,7 @@ export default function Reportes() {
           <p className="text-tec-muted text-sm">Generación de reportes PDF y CSV</p>
         </div>
         <div className="flex gap-2">
-          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Generar reporte">
             Generar reporte
           </button>
         </div>
@@ -26,13 +26,13 @@ export default function Reportes() {
             <div className="p-6">
               <h3 className="text-sm font-semibold text-tec-muted uppercase tracking-wider">Tipo de reporte</h3>
               <div className="flex gap-3 mt-4">
-                <button className="px-4 py-2 text-sm font-medium text-tec-primary border border-tec-primary rounded-xl bg-tec-primary-l">
+                <button className="px-4 py-2 text-sm font-medium text-tec-primary border border-tec-primary rounded-xl bg-tec-primary-l" aria-label="Estado de cartera · PDF" aria-pressed="true">
                   Estado de cartera · PDF
                 </button>
-                <button className="px-4 py-2 text-sm font-medium text-tec-text border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">
+                <button className="px-4 py-2 text-sm font-medium text-tec-text border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors" aria-label="Movimientos · CSV" aria-pressed="false">
                   Movimientos · CSV
                 </button>
-                <button className="px-4 py-2 text-sm font-medium text-tec-text border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">
+                <button className="px-4 py-2 text-sm font-medium text-tec-text border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors" aria-label="Auditoría · PDF" aria-pressed="false">
                   Auditoría · PDF
                 </button>
               </div>
@@ -43,7 +43,7 @@ export default function Reportes() {
                   <input type="date" className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Fecha hasta" />
                 </div>
               </div>
-              <button className="mt-4 w-full bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors">
+              <button className="mt-4 w-full bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Generar reporte">
                 Generar reporte
               </button>
             </div>
@@ -63,7 +63,9 @@ export default function Reportes() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className={`text-xs font-bold ${r.estado === 'Listo' ? 'text-tec-success' : 'text-tec-danger'}`}>{r.estado}</span>
-                      <button className="text-tec-primary text-sm font-medium underline underline-offset-4 hover:text-tec-primary">Descargar</button>
+                      <button className="text-tec-primary text-sm font-medium underline underline-offset-4 hover:text-tec-primary" aria-label="Descargar {r.nombre}">
+                        Descargar
+                      </button>
                     </div>
                   </div>
                 ))}

@@ -9,7 +9,7 @@ export default function Dashboard() {
           <p className="text-tec-muted text-sm">14 activos en tiempo real · 19 de diciembre de 2026</p>
         </div>
         <div className="flex gap-2">
-          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Nuevo activo">
             Nuevo
           </button>
         </div>
@@ -38,12 +38,13 @@ export default function Dashboard() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
+              <caption className="sr-only">Tabla de cotizaciones de activos</caption>
             <thead className="border-b border-slate-200">
               <tr>
-                <th className="pb-3 text-xs font-semibold text-tec-muted">Símbolo</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Precio</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Variación 24h</th>
-                <th className="pb-3 text-xs font-semibold text-tec-muted text-right">Estado</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted">Símbolo</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Precio</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Variación 24h</th>
+                <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted text-right">Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -52,7 +53,7 @@ export default function Dashboard() {
                   <td className="py-3 text-sm font-medium text-tec-text">{a.simbolo}</td>
                   <td className="py-3 text-sm text-right text-tec-text">{a.precio}</td>
                   <td className={`py-3 text-sm text-right font-bold ${a.up ? 'text-tec-success' : 'text-tec-danger'}`}>
-                    {a.up ? '▲' : '▼'} {a.cambio}
+                    {a.up ? <span aria-label="Subida">▲</span> : <span aria-label="Bajada">▼</span>} {a.cambio}
                   </td>
                   <td className="py-3 text-sm text-right text-tec-muted">{a.estado}</td>
                 </tr>
@@ -61,7 +62,7 @@ export default function Dashboard() {
           </table>
         </div>
         <div className="mt-4 flex justify-between items-center">
-          <span className="text-xs text-tec-warning">⚠ Modo simulación activado — datos de referencia, no precio vigente.</span>
+          <span className="text-xs text-tec-warning"><span aria-label="Advertencia">⚠</span> Modo simulación activado — datos de referencia, no precio vigente.</span>
           <span className="text-xs text-tec-muted">Actualizado hace 2 min</span>
         </div>
       </div>

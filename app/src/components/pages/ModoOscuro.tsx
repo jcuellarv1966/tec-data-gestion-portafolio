@@ -8,7 +8,7 @@ export default function ModoOscuro() {
             <p className="text-sm text-slate-400">Vista de la interfaz en tema oscuro con variantes dark de las clases Tailwind</p>
           </div>
           <div className="flex gap-2">
-            <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors">
+            <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Aplicar tema oscuro">
               Aplicar tema
             </button>
           </div>
