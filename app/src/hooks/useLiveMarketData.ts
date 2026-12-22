@@ -135,7 +135,7 @@ export function useLiveMarketData() {
 
       // Gold API (oro, plata, cobre)
       if (proveedor === 'gold') {
-        const res = await fetch(`https://api.gold-api.com/price/${s.replace('/', '')}`, {
+        const res = await fetch(`https://api.gold-api.com/price/${s}`, {
           signal: AbortSignal.timeout(8000),
         });
         if (res.ok) {
