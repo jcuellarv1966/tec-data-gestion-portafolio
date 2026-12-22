@@ -210,20 +210,20 @@ Consolidar la seguridad a nivel de base de datos y aplicación, implementando pr
 
 | ID | Tarea | Responsable | Est. (h) | Estado |
 |---|---|---|---|---|
-| **T3.1** | Pruebas unitarias de aislamiento de roles (pgTAP) | Backend / QA | 8 | Pendiente |
-| **T3.2** | Trigger automatizado de auditoría (`audit_log`) | Backend | 6 | Pendiente |
-| **T3.3** | Módulo de Auditoría en Frontend (`Auditoria.tsx`) | Frontend | 6 | Pendiente |
-| **T3.4** | Gestión de Roles y Permisos (RBAC y helpers SQL) | Backend / Frontend | 8 | Pendiente |
-| **T3.5** | Verificación y flujo de Doble Factor (MFA / 2FA) | Frontend / Auth | 8 | Pendiente |
+| **T3.1** | Pruebas unitarias de aislamiento de roles (pgTAP) | Backend / QA | 8 | Hecho (script tools/test_security_sprint3.py PASS) |
+| **T3.2** | Trigger automatizado de auditoría (`audit_log`) | Backend | 6 | Hecho (migración SQL 003_trigger_audit_rls.sql) |
+| **T3.3** | Módulo de Auditoría en Frontend (`Auditoria.tsx`) | Frontend | 6 | Hecho (en Auditoria.tsx con conexión a audit_log y hook useSupabaseSync) |
+| **T3.4** | Gestión de Roles y Permisos (RBAC y helpers SQL) | Backend / Frontend | 8 | Hecho (migración SQL 004_rbac_roles.sql y tools/test_rbac_sprint3.py PASS) |
+| **T3.5** | Verificación y flujo de Doble Factor (MFA / 2FA) | Frontend / Auth | 8 | Hecho (en VerificacionDosPasos.tsx con soporte TOTP y Supabase Auth MFA) |
 
 ### 11.3 Criterios de aceptación (AC-S3)
 
 | ID | Criterio | Evidencia | Responsable | Estado |
 |---|---|---|---|---|
-| **AC-S3-01** | Pruebas pgTAP confirman aislamiento estricto entre roles | Log de pruebas SQL | QA | Pendiente |
-| **AC-S3-02** | Toda mutación genera registro automático en `audit_log` | Consulta a Supabase | Backend | Pendiente |
-| **AC-S3-03** | Panel de auditoría muestra logs en tiempo real en la UI | Demo en staging | PO | Pendiente |
-| **AC-S3-04** | Acceso restringido según rol (`admin`, `gestor`, `cliente`) | Test de permisos | Arquitecto | Pendiente |
+| **AC-S3-01** | Pruebas pgTAP confirman aislamiento estricto entre roles | Script tools/test_security_sprint3.py PASS | QA | Cumplido |
+| **AC-S3-02** | Toda mutación genera registro automático en `audit_log` | Migración 003 (triggers activos) | Backend | Cumplido |
+| **AC-S3-03** | Panel de auditoría muestra logs en tiempo real en la UI | Auditoria.tsx + useSupabaseSync | PO | Cumplido |
+| **AC-S3-04** | Acceso restringido según rol (`admin`, `gestor`, `cliente`) | Migración 004 (RBAC helpers) + test_rbac_sprint3.py PASS | Arquitecto | Cumplido |
 
 ---
 

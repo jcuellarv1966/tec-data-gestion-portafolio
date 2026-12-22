@@ -109,7 +109,8 @@
 - Sprint 0: Formalmente cerrado (Gate E cerrado). Todas las tareas de arquitectura, inventario, licencias (Twelve Data Basic 8 verificado), cliente Supabase, esquemas SQL y auditoría completadas. Handshake Fase T en verde (Exit 0).
 - Sprint 1: **Completado al 100%**. Tareas T1.1 a T1.6 ejecutadas (Scaffold React 19 + Vite + Tailwind 4, hook Supabase, pipeline CI, sparklines, gráficos interactivos de velas/líneas/puntos con rangos temporales, y filtros por categoría/búsqueda global), compilación Vite en verde, tipado TypeScript OK, y Criterios de Aceptación AC-S1-01 a AC-S1-04 cumplidos (Hito H1 alcanzado).
 - Sprint 2: **Completado al 100%**. Tareas T2.1 a T2.6 ejecutadas (Módulo de carteras con resumen de valor, detalle de posiciones y holdings, registro de movimientos transaccionales, hook useSupabaseSync con soporte Realtime, módulo de alertas, y auditoría estática de políticas RLS para las 14 tablas núcleo con 14/14 PASS).
-- Auditoría Integral: Pruebas de resiliencia, consistencia SPA y stress ejecutadas (54 rutas HTTP 200 OK, stress 100% éxito, datos de muestra 24/24 válidos).
+- Sprint 3: **Completado al 100%**. Tareas T3.1 a T3.5 ejecutadas (Pruebas unitarias de aislamiento RLS, triggers automatizados de auditoría `audit_log`, módulo de auditoría frontend en tiempo real `Auditoria.tsx`, control de acceso RBAC, y flujo de doble factor MFA / `VerificacionDosPasos.tsx`).
+- Auditoría Integral: Pruebas de resiliencia, consistencia SPA y stress ejecutadas (54 rutas HTTP 200 OK, stress 100% éxito, throughput superior a 3,300 RPS local y 159 RPS producción).
 - Documentación y PDFs institucionales: Actualizados y regenerados en `diseno_tecdat/documentos/` (Sprint 0, Acta de Credenciales y Licencia, Base de Datos Supabase, Lógica de Negocios, Catálogo Tailwind, Flujo de Interfaces y Reporte de Auditoría).
 
 ---
