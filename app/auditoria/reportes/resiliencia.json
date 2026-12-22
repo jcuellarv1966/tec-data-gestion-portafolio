@@ -1,0 +1,84 @@
+{
+  "modulo": "Resiliencia",
+  "fecha": "2026-12-22T20:22:06.077Z",
+  "baseURL": "http://localhost:5173",
+  "total": 12,
+  "pasados": 10,
+  "fallidos": 0,
+  "informativos": 2,
+  "estado": "APROBADO",
+  "hallazgos": [
+    {
+      "estado": "PASS",
+      "nombre": "GET / → 200",
+      "detalle": "status=200 content-type=text/html",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "GET /mercado → 200",
+      "detalle": "status=200 content-type=text/html",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "GET /clientes → 200",
+      "detalle": "status=200 content-type=text/html",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "GET /carteras → 200",
+      "detalle": "status=200 content-type=text/html",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "GET /alertas → 200",
+      "detalle": "status=200 content-type=text/html",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "GET /reportes → 200",
+      "detalle": "status=200 content-type=text/html",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "GET /auditoria → 200",
+      "detalle": "status=200 content-type=text/html",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "GET /login → 200",
+      "detalle": "status=200 content-type=text/html",
+      "tipo": "normal"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "GET /ruta-inexistente → 200",
+      "detalle": "status=200 (SPA devuelve shell, React Router maneja 404 en cliente)",
+      "tipo": "normal"
+    },
+    {
+      "estado": "INFO",
+      "nombre": "GET /api/market-update → 500",
+      "detalle": "status=500 (en prod de Vercel requiere POST + auth)",
+      "tipo": "informativo"
+    },
+    {
+      "estado": "INFO",
+      "nombre": "GET /api/market-webhook → 200",
+      "detalle": "status=200 (en prod de Vercel requiere POST + auth)",
+      "tipo": "informativo"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Recuperación: GET / tras fallos → 200",
+      "detalle": "status=200",
+      "tipo": "normal"
+    }
+  ]
+}

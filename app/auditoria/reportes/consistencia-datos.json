@@ -1,0 +1,100 @@
+{
+  "modulo": "Consistencia de Datos",
+  "fecha": "2026-12-22T20:18:43.255Z",
+  "totalChecks": 18,
+  "checksPasados": 18,
+  "checksFallidos": 0,
+  "estado": "APROBADO",
+  "hallazgos": [
+    {
+      "estado": "PASS",
+      "nombre": "Esquema ACTIVOS (14 registros)",
+      "detalle": "[]"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Esquema CARTERAS (3 registros)",
+      "detalle": "[]"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Esquema POSICIONES (5 registros)",
+      "detalle": "[]"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Esquema MOVIMIENTOS (6 registros)",
+      "detalle": "[]"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Esquema ALERTAS (5 registros)",
+      "detalle": "[]"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Esquema CLIENTES (5 registros)",
+      "detalle": "[]"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Esquema INTEGRACIONES (6 registros)",
+      "detalle": "[]"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Esquema LEADS (4 registros)",
+      "detalle": "[]"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Todas las POSICIONes reference un ACTIVO existente",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Todos los MOVIMIENTOS reference un ACTIVO existente",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Todas las ALERTAS reference un ACTIVO existente",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Nombres de CARTERAS son únicos",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Todos los ACTIVOS tienen precio numérico > 0",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Todas las POSICIONes tienen valor numérico >= 0",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "PnL de POSICIONes es coherente con (último - medio) * cantidad",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Tipo de MOVIMIENTO es Compra o Venta",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Símbolos de ACTIVOS no duplicados",
+      "detalle": "OK"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Correos de CLIENTES no duplicados",
+      "detalle": "OK"
+    }
+  ]
+}

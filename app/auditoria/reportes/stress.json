@@ -1,0 +1,151 @@
+{
+  "modulo": "Stress",
+  "fecha": "2026-12-22T20:22:20.268Z",
+  "baseURL": "http://localhost:5173",
+  "totalPeticiones": 1350,
+  "totalExitos": 1350,
+  "totalFallos": 0,
+  "tasaGlobal": "100.0",
+  "peorP95": 8,
+  "mejorThroughput": "7142.86",
+  "totalChecks": 12,
+  "pasados": 12,
+  "fallidos": 0,
+  "estado": "APROBADO",
+  "rondas": [
+    {
+      "nombre": "Carga ligera",
+      "peticiones": 50,
+      "exitos": 50,
+      "fallos": 0,
+      "duracionTotal": 0.039,
+      "throughput": "1282.05",
+      "rt": {
+        "min": 1,
+        "max": 23,
+        "prom": 3.9,
+        "p95": 8
+      },
+      "estados": {
+        "200": 50
+      },
+      "tasaExito": 100
+    },
+    {
+      "nombre": "Carga media",
+      "peticiones": 250,
+      "exitos": 250,
+      "fallos": 0,
+      "duracionTotal": 0.052,
+      "throughput": "4807.69",
+      "rt": {
+        "min": 1,
+        "max": 6,
+        "prom": 3.67,
+        "p95": 5
+      },
+      "estados": {
+        "200": 250
+      },
+      "tasaExito": 100
+    },
+    {
+      "nombre": "Carga alta",
+      "peticiones": 1000,
+      "exitos": 1000,
+      "fallos": 0,
+      "duracionTotal": 0.157,
+      "throughput": "6369.43",
+      "rt": {
+        "min": 1,
+        "max": 9,
+        "prom": 5.77,
+        "p95": 8
+      },
+      "estados": {
+        "200": 1000
+      },
+      "tasaExito": 100
+    },
+    {
+      "nombre": "Ruta inexistente (x50 concurrentes)",
+      "peticiones": 50,
+      "exitos": 50,
+      "fallos": 0,
+      "duracionTotal": 0.007,
+      "throughput": "7142.86",
+      "rt": {
+        "min": 4,
+        "max": 7,
+        "prom": 5.74,
+        "p95": 7
+      },
+      "estados": {
+        "200": 50
+      },
+      "tasaExito": 100
+    }
+  ],
+  "hallazgos": [
+    {
+      "estado": "PASS",
+      "nombre": "Carga ligera — tasa de éxito >= 95%",
+      "detalle": "100.0%"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Carga ligera — p95 <= 2000ms",
+      "detalle": "8ms"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Carga ligera — solo status 200 o 404",
+      "detalle": "{\"200\":50}"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Carga media — tasa de éxito >= 95%",
+      "detalle": "100.0%"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Carga media — p95 <= 2000ms",
+      "detalle": "5ms"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Carga media — solo status 200 o 404",
+      "detalle": "{\"200\":250}"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Carga alta — tasa de éxito >= 95%",
+      "detalle": "100.0%"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Carga alta — p95 <= 2000ms",
+      "detalle": "8ms"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Carga alta — solo status 200 o 404",
+      "detalle": "{\"200\":1000}"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Ruta inexistente (x50 concurrentes) — tasa de éxito >= 95%",
+      "detalle": "100.0%"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Ruta inexistente (x50 concurrentes) — p95 <= 2000ms",
+      "detalle": "7ms"
+    },
+    {
+      "estado": "PASS",
+      "nombre": "Ruta inexistente (x50 concurrentes) — solo status 200 o 404",
+      "detalle": "{\"200\":50}"
+    }
+  ]
+}
