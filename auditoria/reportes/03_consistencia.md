@@ -16,7 +16,7 @@
 | 8 | `SPA shell (index.html)` | PRODUCCIÓN | ✅ PASS | status 200 |
 | 9 | `Scripts referenciados` | PRODUCCIÓN | ✅ PASS | 1 script(s) |
 | 10 | `CSS referenciado` | PRODUCCIÓN | ✅ PASS | 1 css(s) |
-| 11 | `Asset JS: index-6vkHXld9.js` | PRODUCCIÓN | ✅ PASS | status 200, 0 bytes |
+| 11 | `Asset JS: index-D1djnhv0.js` | PRODUCCIÓN | ✅ PASS | status 200, 0 bytes |
 
 ## Observaciones
 
