@@ -228,3 +228,52 @@ Consolidar la seguridad a nivel de base de datos y aplicación, implementando pr
 ---
 
 ## 12. Historial de cambios del plano
+
+| Fecha | Cambio | Nivel |
+|-------|--------|-------|
+| 2026-12-19 | Creación inicial del plano y de los 4 archivos de memoria | 🟢 |
+| 2026-12-19 | Ratificación y enmienda de esquemas a v1.1.0 en `gemini.md` | 🔴 Autorizado |
+| 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
+| 2026-12-22 | Incorporación de Fase de validación post-Sprint 3 (Auditoría, Pruebas E2E/DOM, integración Finnhub) como extensión de la Fase A2 | 🟢 |
+
+## 13. Fase de validación post-Sprint 3 (extensión de Fase A2)
+
+**Objetivo:** Validar la calidad, resiliencia y conectividad del producto construido en los Sprints 0-3 antes del go-live definitivo, ejecutando pruebas automatizadas de auditoría, documentación de evidencias y sincronización de credenciales de producción.
+
+### 13.1 Tareas ejecutadas
+
+| ID | Tarea | Responsable | Estado | Evidencia |
+|----|-------|-------------|--------|-----------|
+| T3.6 | Auditoría de resiliencia, disponibilidad y consistencia (54 rutas, Local + Producción) | QA / Auditoría | ✅ Completado | `auditoria/reportes/02_disponibilidad_resiliencia.md` |
+| T3.7 | Pruebas de stress y carga (150 peticiones, 25 concurrencia, 100% éxito) | QA / Auditoría | ✅ Completado | `auditoria/reportes/04_stress_carga.md` |
+| T3.8 | Validación de datos de muestra (mockData, 24/24 verificaciones) | QA / Auditoría | ✅ Completado | `auditoria/reportes/05_datos_muestra.md` |
+| T3.9 | Verificación de conectividad real a Supabase (REST API, HTTP 200) | Backend / Auditoría | ✅ Completado | `auditoria/reportes/06_supabase.md` |
+| T3.10 | Pruebas de renderizado DOM con vitest (4 pruebas pasando) | Frontend / QA | ✅ Completado | `auditoria/reportes/07_pruebas_dom.md` |
+| T3.11 | Pruebas E2E con Playwright/Chromium (5 pruebas pasando) | Frontend / QA | ✅ Completado | `auditoria/reportes/08_pruebas_e2e.md` |
+| T3.12 | Corrección de endpoint Gold API (XAU/USD con slash, eliminación de errores 404) | Frontend | ✅ Completado | `app/src/hooks/useLiveMarketData.ts` |
+| T3.13 | Integración de Finnhub para precios reales de acciones e índices | Frontend | ✅ Completado | `app/src/hooks/useLiveMarketData.ts`, `app/.env`, `app/src/env.d.ts` |
+| T3.14 | Corrección de DetalleActivo para guardar precio en vivo en estado local | Frontend | ✅ Completado | `app/src/components/pages/DetalleActivo.tsx` |
+| T3.15 | Regeneración de PDF de auditoría institucional | Documentación | ✅ Completado | `diseno_tecdat/documentos/Auditoria_Resiliencia_Stress_TecData.pdf` |
+
+### 13.2 Criterios de aceptación (AC-A2-EXT)
+
+| ID | Criterio | Evidencia | Estado |
+|-----|----------|-----------|--------|
+| AC-A2-EXT-01 | Todas las 27 rutas auditadas retornan HTTP 200 en Local y Producción | `02_disponibilidad_resiliencia.md` | ✅ Cumplido |
+| AC-A2-EXT-02 | Stress test: 150 peticiones, 25 concurrentes, 100% éxito, 0 fallos | `04_stress_carga.md` | ✅ Cumplido |
+| AC-A2-EXT-03 | Datos de muestra válidos: 24/24 verificaciones | `05_datos_muestra.md` | ✅ Cumplido |
+| AC-A2-EXT-04 | Supabase conectado: 4/4 verificaciones (URL, Anon Key, cliente, conectividad REST) | `06_supabase.md` | ✅ Cumplido |
+| AC-A2-EXT-05 | Pruebas de renderizado DOM: 4/4 pruebas vitest pasando | `07_pruebas_dom.md` | ✅ Cumplido |
+| AC-A2-EXT-06 | Pruebas E2E en navegador real: 5/5 pruebas Playwright pasando | `08_pruebas_e2e.md` | ✅ Cumplido |
+| AC-A2-EXT-07 | Sin errores de CORS ni 404 en llamadas a APIs de mercado (Gold API, Binance, Finnhub) | Consola del navegador limpia | ✅ Cumplido |
+
+### 13.3 Estado de despliegue en Producción (Vercel)
+
+| Elemento | Estado | URL / Evidencia |
+|----------|--------|-----------------|
+| Despliegue en Vercel | ✅ Activo | `https://tec-data-gestion-portafolio-r1ym.vercel.app/` |
+| Variables de entorno configuradas | ✅ Production | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_FINNHUB_API_KEY` |
+| Build de producción | ✅ Verde | `npm run build` exitoso |
+| Rutas verificadas | ✅ 27/27 HTTP 200 | `auditoria/reportes/02_disponibilidad_resiliencia.md` |
+
+---
