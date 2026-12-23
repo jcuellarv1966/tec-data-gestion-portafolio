@@ -46,6 +46,10 @@ export default function Carteras() {
   const [portfolios, setPortfolios] = useState<PortfolioRow[]>([]);
   const [holdings, setHoldings] = useState<HoldingRow[]>([]);
   const [esReal, setEsReal] = useState(false);
+  const [exportandoCSV, setExportandoCSV] = useState(false);
+  const [filtroFechaDesde, setFiltroFechaDesde] = useState<string>('');
+  const [filtroFechaHasta, setFiltroFechaHasta] = useState<string>('');
+  const [filtroTipoMovimiento, setFiltroTipoMovimiento] = useState<'todos' | 'compra' | 'venta' | 'dividendo' | 'comision'>('todos');
 
   useEffect(() => {
     let activo = true;
@@ -144,6 +148,83 @@ export default function Carteras() {
     const promedio = portfolios.reduce((acc, c) => acc + (Number(c.rentabilidad) || 0), 0) / portfolios.length;
     return `${promedio >= 0 ? '+' : ''}${promedio.toFixed(2).replace('.', ',')}%`;
   }, [esReal, portfolios]);
+
+  const exportarMovimientosCSV = async () => {
+    setExportandoCSV(true);
+    try {
+      let consulta = supabase
+        .from('transactions')
+        .select('id, portfolio_id, asset_id, tipo, cantidad, precio, valor, estado, fecha')
+        .order('fecha', { ascending: false });
+
+      if (filtroFechaDesde) {
+        consulta = consulta.gte('fecha', `${filtroFechaDesde}T00:00:00.000Z`);
+      }
+      if (filtroFechaHasta) {
+        consulta = consulta.lte('fecha', `${filtroFechaHasta}T23:59:59.999Z`);
+      }
+      if (filtroTipoMovimiento !== 'todos') {
+        consulta = consulta.eq('tipo', filtroTipoMovimiento);
+      }
+
+      const { data, error } = await consulta;
+      if (error) throw error;
+
+      const filas = (data || []).map((f) => ({
+        id: f.id,
+        portfolio_id: f.portfolio_id,
+        asset_id: f.asset_id,
+        tipo: f.tipo,
+        cantidad: f.cantidad,
+        precio: f.precio,
+        valor: f.valor,
+        estado: f.estado,
+        fecha: f.fecha,
+      }));
+
+      if (filas.length === 0) {
+        alert('No se encontraron movimientos con los filtros seleccionados.');
+        return;
+      }
+
+      const encabezados = Object.keys(filas[0]);
+      const lineasCSV = [
+        encabezados.join(','),
+        ...filas.map((fila) =>
+          encabezados
+            .map((h) => {
+              const texto = String((fila as Record<string, any>)[h] ?? '');
+              return texto.includes(',') || texto.includes('"') || texto.includes('\n')
+                ? `"${texto.replace(/"/g, '""')}"`
+                : texto;
+            })
+            .join(',')
+        ),
+      ];
+
+      const contenido = lineasCSV.join('\n');
+      const hoy = new Date().toLocaleDateString('es-ES', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+      const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const enlace = document.createElement('a');
+      enlace.setAttribute('href', url);
+      enlace.setAttribute('download', `movimientos-${hoy}.csv`);
+      enlace.style.visibility = 'hidden';
+      document.body.appendChild(enlace);
+      enlace.click();
+      document.body.removeChild(enlace);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      alert(`Error exportando movimientos: ${err.message || 'Error desconocido'}`);
+    } finally {
+      setExportandoCSV(false);
+    }
+  };
 
   const tarjetas = esReal && portfolios.length > 0
     ? portfolios.map((p) => ({
@@ -279,16 +360,52 @@ export default function Carteras() {
             <h3 className="text-base font-bold text-tec-text">Posiciones en Cartera</h3>
             <p className="text-xs text-tec-muted">Desglose de activos y valoración {esReal ? 'en tiempo real' : 'de referencia'}</p>
           </div>
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2 items-center flex-wrap">
             {filtroCartera !== 'Todas' && (
               <span className="text-xs bg-blue-100 text-blue-800 font-semibold px-2.5 py-1 rounded-lg">
                 Cartera: {filtroCartera}
                 <button onClick={() => setFiltroCartera('Todas')} className="ml-2 font-bold hover:text-red-600" aria-label="Quitar filtro de cartera">×</button>
               </span>
             )}
-            <button className="bg-white text-tec-text border border-slate-200 font-bold px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors text-xs flex items-center gap-1.5 shadow-sm">
-              <Download size={14} /> Exportar CSV
-            </button>
+            <div className="flex gap-2 items-center">
+              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider hidden sm:block">Tipo</label>
+              <select
+                value={filtroTipoMovimiento}
+                onChange={(e) => setFiltroTipoMovimiento(e.target.value as any)}
+                aria-label="Filtrar movimientos por tipo"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+              >
+                <option value="todos">Todos</option>
+                <option value="compra">Compra</option>
+                <option value="venta">Venta</option>
+                <option value="dividendo">Dividendo</option>
+                <option value="comision">Comisión</option>
+              </select>
+              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider hidden sm:block">Desde</label>
+              <input
+                type="date"
+                value={filtroFechaDesde}
+                onChange={(e) => setFiltroFechaDesde(e.target.value)}
+                aria-label="Fecha desde"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+              />
+              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider hidden sm:block">Hasta</label>
+              <input
+                type="date"
+                value={filtroFechaHasta}
+                onChange={(e) => setFiltroFechaHasta(e.target.value)}
+                aria-label="Fecha hasta"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+              />
+              <button
+                onClick={exportarMovimientosCSV}
+                disabled={exportandoCSV}
+                className={`bg-tec-primary text-white font-bold px-3 py-2 rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed`}
+              >
+                <Download size={12} />
+                {exportandoCSV ? 'Exportando…' : 'Exportar CSV'}
+              </button>
+            </div>
           </div>
         </div>
 

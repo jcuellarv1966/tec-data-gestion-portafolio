@@ -1,14 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ACTIVOS as MOCK_ACTIVOS } from '../../data/mockData';
 import { useLiveMarketData, type ActivoReal } from '../../hooks/useLiveMarketData';
+import {
+  generarSerieHistorica,
+  obtenerExtremos,
+} from '../../hooks/useHistoricalData';
 import { ArrowLeft, TrendingUp, TrendingDown, Bell, Shield, RefreshCw } from 'lucide-react';
 
 export default function DetalleActivo() {
   const { symbol } = useParams<{ symbol: string }>();
   const [tipoGrafico, setTipoGrafico] = useState<'velas' | 'lineas' | 'puntos'>('lineas');
-  const [rangoTemporal, setRangoTemporal] = useState<'1D' | '1S' | '1M' | '1A'>('1S');
-  const [precioActualizado, setPrecioActualizado] = useState<number>(0); // contador para forzar re-render del gráfico SVG
+  const [rangoTemporal, setRangoTemporal] = useState<'1D' | '1S' | '1M' | '1A' | '5A'>('1S');
   const [activoEnVivoLocal, setActivoEnVivoLocal] = useState<ActivoReal | null>(null); // precio en vivo del símbolo seleccionado
 
   const { activos, loading, error, fetchPrecioSimbolo } = useLiveMarketData();
@@ -19,7 +22,16 @@ export default function DetalleActivo() {
   const mockActivo = MOCK_ACTIVOS.find(a => a.simbolo === simboloURL) || MOCK_ACTIVOS[0];
 
   // Prioridad: 1) precio en vivo obtenido por fetchPrecioSimbolo, 2) activo del estado global, 3) mock
-  const activo = activoEnVivoLocal ?? activoEnVivo ?? mockActivo;
+  const activoBase = activoEnVivoLocal ?? activoEnVivo ?? mockActivo;
+
+  // Serie histórica determinística para el rango seleccionado (RF-02)
+  const serieHistorica = useMemo(() => {
+    try {
+      return generarSerieHistorica(simboloURL, rangoTemporal);
+    } catch {
+      return null;
+    }
+  }, [simboloURL, rangoTemporal]);
 
   // Cargar precio en vivo al montar o al cambiar el símbolo (FORZAR llamada real)
   useEffect(() => {
@@ -30,7 +42,6 @@ export default function DetalleActivo() {
         if (!cancelado && actualizado && actualizado.proveedor.includes('(Live)')) {
           // Solo guardar si es realmente datos en vivo, no mock
           setActivoEnVivoLocal(actualizado);
-          setPrecioActualizado(p => p + 1); // forzar re-render del gráfico SVG
         }
       } catch {
         // silencioso
@@ -47,38 +58,45 @@ export default function DetalleActivo() {
       const coincide = activos.find(a => a.simbolo === simboloURL);
       if (coincide && coincide.proveedor.includes('(Live)')) {
         setActivoEnVivoLocal(coincide);
-        setPrecioActualizado(p => p + 1);
       }
     }
   }, [activos, simboloURL]);
 
-  const rangoDia = activo.rangoDia || { min: '0,00', max: '0,00' };
+  // El rangoDia para la tabla OHLC se toma de la serie histórica si existe
+  const rangoDia = serieHistorica
+    ? {
+        min: serieHistorica.puntos[0].precio.toLocaleString('es-ES', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }),
+        max: serieHistorica.puntos[serieHistorica.puntos.length - 1].precio.toLocaleString('es-ES', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }),
+      }
+    : activoBase.rangoDia || { min: '0,00', max: '0,00' };
 
-  // Generar puntos del gráfico dinámicamente basados en el precio actual y el tipo/rango seleccionado
-  const generarPuntosGrafico = () => {
-    const precioNum = parseFloat(activo.precio.replace(/[^0-9.,-]/g, '').replace(',', '.')) || 100;
-    const puntos: { x: number; y: number }[] = [];
-    const totalPuntos = 8;
+  // Escalado de puntos del gráfico basado en la serie histórica real (RF-02)
+  const puntosGrafico = useMemo(() => {
+    if (!serieHistorica) return [];
+    const { min, max } = obtenerExtremos(serieHistorica);
+    const rango = max - min || 1;
     const ancho = 500;
     const alto = 150;
+    const pasoX = ancho / (serieHistorica.puntos.length - 1 || 1);
 
-    for (let i = 0; i <= totalPuntos; i++) {
-      const x = (ancho / totalPuntos) * i;
-      // Variación simulada alrededor del precio real basada en el tipo de gráfico
-      const variacion = Math.sin(i * 0.8 + precioActualizado) * 15;
-      const tipoFactor = tipoGrafico === 'velas' ? 1 : tipoGrafico === 'puntos' ? 0.8 : 1;
-      const y = alto - 40 - (variacion * tipoFactor) - (precioNum % 100) * 0.5;
-      puntos.push({ x, y: Math.max(20, Math.min(alto - 30, y)) });
-    }
-    return puntos;
-  };
+    return serieHistorica.puntos.map((p, i) => {
+      const x = pasoX * i;
+      const y = alto - 40 - ((p.precio - min) / rango) * (alto - 60) - 3;
+      return { x, y: Math.max(20, Math.min(alto - 30, y)), precio: p.precio, fecha: p.fecha };
+    });
+  }, [serieHistorica]);
 
   const pathLinea = () => {
-    const puntos = generarPuntosGrafico();
-    if (puntos.length === 0) return '';
-    let d = `M ${puntos[0].x},${puntos[0].y}`;
-    for (let i = 1; i < puntos.length; i++) {
-      d += ` Q ${(puntos[i-1].x + puntos[i].x) / 2},${puntos[i-1].y} ${puntos[i].x},${puntos[i].y}`;
+    if (puntosGrafico.length === 0) return '';
+    let d = `M ${puntosGrafico[0].x},${puntosGrafico[0].y}`;
+    for (let i = 1; i < puntosGrafico.length; i++) {
+      d += ` Q ${(puntosGrafico[i-1].x + puntosGrafico[i].x) / 2},${puntosGrafico[i-1].y} ${puntosGrafico[i].x},${puntosGrafico[i].y}`;
     }
     return d;
   };
@@ -91,10 +109,10 @@ export default function DetalleActivo() {
             <Link to="/mercado" className="text-tec-muted hover:text-tec-primary transition-colors">
               <ArrowLeft size={20} />
             </Link>
-            <h1 className="text-2xl font-bold text-tec-text">{activo.simbolo} · {activo.nombre}</h1>
+            <h1 className="text-2xl font-bold text-tec-text">{activoBase.simbolo} · {activoBase.nombre}</h1>
           </div>
           <p className="text-tec-muted text-sm">
-            Cotización en vivo · Gráfico de velas, líneas y puntos (RF-02) · Fuente: {activo.proveedor}
+            Cotización en vivo · Gráfico de velas, líneas y puntos (RF-02) · Fuente: {activoBase.proveedor}
           </p>
         </div>
         <div className="flex gap-2">
@@ -104,10 +122,10 @@ export default function DetalleActivo() {
             </button>
           ) : (
             <>
-              <button className="bg-tec-success text-white font-bold px-4 py-2 rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label="Comprar {activo.simbolo}">
+              <button className="bg-tec-success text-white font-bold px-4 py-2 rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label="Comprar {activoBase.simbolo}">
                 Comprar
               </button>
-              <button className="bg-tec-danger text-white font-bold px-4 py-2 rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label="Vender {activo.simbolo}">
+              <button className="bg-tec-danger text-white font-bold px-4 py-2 rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label="Vender {activoBase.simbolo}">
                 Vender
               </button>
             </>
@@ -116,7 +134,6 @@ export default function DetalleActivo() {
             onClick={() => fetchPrecioSimbolo(simboloURL, true).then((actualizado) => {
               if (actualizado) {
                 setActivoEnVivoLocal(actualizado);
-                setPrecioActualizado(p => p + 1);
               }
             })}
             className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-tec-600 transition-colors shadow-sm flex items-center gap-2"
@@ -142,15 +159,15 @@ export default function DetalleActivo() {
                   <span className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Precio actual</span>
                   <span className="bg-tec-success-l text-tec-success font-bold px-2 py-0.5 rounded-full text-xs flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-tec-success animate-pulse"></span>
-                    En vivo ({activo.proveedor})
+                    En vivo ({activoBase.proveedor})
                   </span>
                 </div>
-                <p className="text-3xl font-extrabold text-tec-text mt-1">USD {activo.precio}</p>
+                <p className="text-3xl font-extrabold text-tec-text mt-1">USD {activoBase.precio}</p>
                 <p className="text-sm text-tec-muted mt-1 flex items-center gap-2">
                   <span>Variación 24h:</span>
-                  <span className={`font-bold flex items-center gap-1 ${activo.up ? 'text-tec-success' : 'text-tec-danger'}`}>
-                    {activo.up ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
-                    {activo.cambio}
+                  <span className={`font-bold flex items-center gap-1 ${activoBase.up ? 'text-tec-success' : 'text-tec-danger'}`}>
+                    {activoBase.up ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
+                    {activoBase.cambio}
                   </span>
                   <span>&nbsp;|&nbsp; Máx: {rangoDia.max} &nbsp;|&nbsp; Mín: {rangoDia.min}</span>
                 </p>
@@ -186,7 +203,7 @@ export default function DetalleActivo() {
                 </div>
 
                 <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-                  {(['1D', '1S', '1M', '1A'] as const).map((r) => (
+                  {(['1D', '1S', '1M', '1A', '5A'] as const).map((r) => (
                     <button
                       key={r}
                       onClick={() => setRangoTemporal(r)}
@@ -208,7 +225,7 @@ export default function DetalleActivo() {
                 Modo: <span className="text-white uppercase font-bold">{tipoGrafico}</span> ({rangoTemporal})
               </div>
               <div className="absolute top-3 right-4 text-xs font-mono text-slate-400">
-                USD {activo.precio}
+                USD {activoBase.precio}
               </div>
 
               <div className="flex-1 flex items-end pt-6 pb-2">
@@ -217,9 +234,9 @@ export default function DetalleActivo() {
                   viewBox="0 0 500 150"
                   preserveAspectRatio="none"
                   role="img"
-                  aria-label={`Gráfico de ${activo.simbolo} en modo ${tipoGrafico} (${rangoTemporal})`}
+                  aria-label={`Gráfico de ${activoBase.simbolo} en modo ${tipoGrafico} (${rangoTemporal})`}
                 >
-                  <title>Gráfico de precios de {activo.simbolo}</title>
+                  <title>Gráfico de precios de {activoBase.simbolo}</title>
                   <defs>
                     <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
                       <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.4" />
@@ -235,14 +252,14 @@ export default function DetalleActivo() {
                   {tipoGrafico === 'puntos' && (
                     <g>
                       <path d={pathLinea()} fill="none" stroke="#60a5fa" strokeWidth="1.5" strokeDasharray="4 4" />
-                      {generarPuntosGrafico().map((p, i) => (
-                        <circle key={i} cx={p.x} cy={p.y} r={i === generarPuntosGrafico().length - 1 ? 6 : 4} fill="#3b82f6" />
+                      {puntosGrafico.map((p, i) => (
+                        <circle key={i} cx={p.x} cy={p.y} r={i === puntosGrafico.length - 1 ? 6 : 4} fill="#3b82f6" />
                       ))}
                     </g>
                   )}
                   {tipoGrafico === 'velas' && (
                     <g strokeWidth="2">
-                      {generarPuntosGrafico().map((p, i) => {
+                      {puntosGrafico.map((p, i) => {
                         const esAlcista = i % 2 === 0;
                         const color = esAlcista ? '#10b981' : '#ef4444';
                         const altoVela = 20 + (i * 5);
@@ -279,15 +296,15 @@ export default function DetalleActivo() {
                   <tr><td className="text-tec-muted text-left py-1">Apertura</td><td className="text-tec-text font-mono font-medium">{rangoDia.min}</td></tr>
                   <tr><td className="text-tec-muted text-left py-1">Máximo</td><td className="text-tec-text font-mono font-medium">{rangoDia.max}</td></tr>
                   <tr><td className="text-tec-muted text-left py-1">Mínimo</td><td className="text-tec-text font-mono font-medium">{rangoDia.min}</td></tr>
-                  <tr><td className="text-tec-muted text-left py-1">Cierre</td><td className="text-tec-text font-mono font-medium">{activo.precio}</td></tr>
+                  <tr><td className="text-tec-muted text-left py-1">Cierre</td><td className="text-tec-text font-mono font-medium">{activoBase.precio}</td></tr>
                 </tbody>
               </table>
             </div>
             <div className="card p-4">
               <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Fuente de datos</h3>
-              <p className="text-sm font-bold text-tec-primary mt-1">{activo.proveedor}</p>
+              <p className="text-sm font-bold text-tec-primary mt-1">{activoBase.proveedor}</p>
               <p className="text-xs text-tec-success font-semibold mt-0.5 flex items-center gap-1">
-                <Shield size={12} /> {activo.estado === 'live' ? 'Datos en vivo' : 'Datos de referencia'}
+                <Shield size={12} /> {activoBase.estado === 'live' ? 'Datos en vivo' : 'Datos de referencia'}
               </p>
             </div>
           </div>
@@ -297,7 +314,7 @@ export default function DetalleActivo() {
       <div className="card">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-tec-text flex items-center gap-2">
-            <Bell size={16} className="text-tec-primary" /> Alertas relacionadas para {activo.simbolo}
+            <Bell size={16} className="text-tec-primary" /> Alertas relacionadas para {activoBase.simbolo}
           </h3>
           <button className="bg-tec-primary text-white font-bold px-3 py-1.5 rounded-xl text-xs hover:bg-blue-700 transition-colors">
             Nueva alerta

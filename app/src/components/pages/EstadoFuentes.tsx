@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../lib/supabase.js';
+import { Bell } from 'lucide-react';
 
 interface Fuente {
   nombre: string;
@@ -30,8 +31,10 @@ async function medir(url: string, options?: RequestInit): Promise<{ ok: boolean;
 
 export default function EstadoFuentes() {
   const [fuentes, setFuentes] = useState<Fuente[]>([]);
+  const [fuentesPrevias, setFuentesPrevias] = useState<Fuente[]>([]);
   const [loading, setLoading] = useState(false);
   const [ultimaSync, setUltimaSync] = useState<string>('—');
+  const [alertasCaida, setAlertasCaida] = useState<{ nombre: string; hora: string }[]>([]);
 
   const verificar = useCallback(async () => {
     setLoading(true);
@@ -54,7 +57,7 @@ export default function EstadoFuentes() {
 
     const resultados = await Promise.all(Object.values(checks));
 
-    setFuentes(FUENTES_BASE.map((f, i) => {
+    const nuevasFuentes = FUENTES_BASE.map((f, i) => {
       const r = resultados[i];
       if (!r) return { ...f, estado: 'Sin credenciales', latencia: '—', ms: null };
       return {
@@ -63,10 +66,34 @@ export default function EstadoFuentes() {
         latencia: `${r.ms} ms`,
         ms: r.ms,
       };
-    }));
+    });
+
+    // Detectar caídas: proveedor que estaba Operativa y ahora es No disponible
+    const nuevasAlertas: { nombre: string; hora: string }[] = [];
+    const ahora = new Date().toLocaleTimeString('es-ES');
+
+    if (fuentesPrevias.length > 0) {
+      nuevasFuentes.forEach((nueva) => {
+        const previa = fuentesPrevias.find((f) => f.nombre === nueva.nombre);
+        if (
+          previa &&
+          previa.estado === 'Operativa' &&
+          nueva.estado === 'No disponible'
+        ) {
+          nuevasAlertas.push({ nombre: nueva.nombre, hora: ahora });
+        }
+      });
+    }
+
+    if (nuevasAlertas.length > 0) {
+      setAlertasCaida((previas) => [...nuevasAlertas, ...previas].slice(0, 10));
+    }
+
+    setFuentesPrevias(nuevasFuentes as Fuente[]);
+    setFuentes(nuevasFuentes as Fuente[]);
     setUltimaSync(new Date().toLocaleTimeString('es-ES'));
     setLoading(false);
-  }, []);
+  }, [fuentesPrevias]);
 
   useEffect(() => { verificar(); }, [verificar]);
 
@@ -98,6 +125,39 @@ export default function EstadoFuentes() {
           </div>
           <span className="text-xs text-tec-muted">Última sincronización: {ultimaSync}</span>
         </div>
+        {/* Alertas de caída de proveedores (T6.8) */}
+        {alertasCaida.length > 0 && (
+          <div className="card p-4 border border-tec-danger/20 bg-tec-danger/5">
+            <div className="flex items-start gap-3 mb-3">
+              <Bell size={18} className="text-tec-danger mt-0.5" />
+              <div>
+                <h4 className="text-sm font-bold text-tec-danger">Alerta: proveedor caído</h4>
+                <p className="text-xs text-tec-muted">
+                  Un proveedor de mercado ha dejado de estar operativo. Revise la conexión y las credenciales de API.
+                </p>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead className="border-b border-tec-danger/30">
+                  <tr>
+                    <th className="pb-2 text-xs font-bold text-tec-muted uppercase">Proveedor</th>
+                    <th className="pb-2 text-xs font-bold text-tec-muted uppercase text-right">Hora de detección</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {alertasCaida.map((a) => (
+                    <tr key={a.nombre + a.hora} className="border-b border-tec-danger/10">
+                      <td className="py-2 text-tec-text font-medium">{a.nombre}</td>
+                      <td className="py-2 text-right text-tec-muted font-mono">{a.hora}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
