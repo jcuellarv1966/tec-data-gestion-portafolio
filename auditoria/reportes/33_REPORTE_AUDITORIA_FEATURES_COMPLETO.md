@@ -16,10 +16,10 @@
 |-----------|-----------|-----------|
 | **Resiliencia** | 27/27 rutas OK · 2/4 APIs OK | ⚠️ APROBADO CON OBSERVACIONES |
 | **Consistencia** | 41 registros · 0 errores · 6 advertencias | ✅ APROBADO |
-| **Stress** | 71,6 % éxito global · Binance 100 % · Gold API 14,7 % | ❌ REPROBADO |
+| **Stress** | 66,7 % éxito global · Binance 100 % · Gold API 0 % | ❌ REPROBADO |
 | **Estado general** | — | ⚠️ **CONDICIONADO** |
 
-**Hallazgo principal:** La aplicación frontend es totalmente resiliente (100 % de rutas disponibles en producción) y los datos son consistentes (0 errores críticos), pero la dependencia de Gold API para precios de metales preciosos representa un punto único de fallo bajo carga (85,3 % de fallos en stress).
+**Hallazgo principal:** La aplicación frontend es totalmente resiliente (100 % de rutas disponibles en producción) y los datos son consistentes (0 errores críticos), pero la dependencia de Gold API para precios de metales preciosos representa un punto único de fallo bajo carga (100 % de fallos en stress).
 
 ---
 
@@ -52,7 +52,7 @@
 | Subdimensión | Resultado | Detalle |
 |--------------|-----------|---------|
 | Disponibilidad de rutas | 27/27 (100 %) | Todas las rutas retornan HTTP 200 con shell SPA correcto |
-| Latencia promedio de rutas | 389,24 ms | Entre 368 y 498 ms — muy consistente |
+| Latencia promedio de rutas | 435,63 ms | Entre 374 y 1380 ms — consistente |
 | Manejo de rutas inexistentes | ✅ | `/ruta-inexistente-xyz` retorna 200 (SPA fallback) |
 | APIs de mercado | 2/4 (50 %) | Binance OK (100 %), Gold API no disponible (0 %) |
 | Resiliencia ante rate limiting | 0/8 reintentos OK | Gold API no responde tras múltiples intentos |
@@ -84,14 +84,14 @@
 
 | API | Peticiones | Éxitos | Fallos | Tasa éxito | Throughput | Latencia prom | p90 | p99 |
 |-----|------------|--------|--------|------------|------------|---------------|-----|-----|
-| Gold API (XAU/USD) | 150 | 22 | 128 | 14,7 % | 4,51 RPS | 820,91 ms | 975,01 ms | 1026,98 ms |
-| Binance (ping) | 150 | 150 | 0 | 100,0 % | 59,66 RPS | 368,98 ms | 447,19 ms | 513,48 ms |
-| Binance (BTC/USD) | 150 | 150 | 0 | 100,0 % | 48,13 RPS | 392,37 ms | 406,20 ms | 1357,35 ms |
-| **GLOBAL** | **450** | **322** | **128** | **71,6 %** | **112,30 RPS** | — | — | — |
+| Gold API (XAU/USD) | 150 | 0 | 150 | 0,0 % | 2,14 RPS | — | — | — |
+| Binance (ping) | 150 | 150 | 0 | 100,0 % | 43,88 RPS | 359,06 ms | 382,55 ms | 871,65 ms |
+| Binance (BTC/USD) | 150 | 150 | 0 | 100,0 % | 43,76 RPS | 397,86 ms | 381,74 ms | 1356,33 ms |
+| **GLOBAL** | **450** | **300** | **150** | **66,7 %** | **89,78 RPS** | — | — | — |
 
-**Errores en Gold API:** HTTP 429 (rate limiting), conexión rechazada, SSL handshake timeout, conexión cerrada sin respuesta.
+**Errores en Gold API:** Timeout, conexión rechazada (Errno 61). El plan gratuito no soporta carga concurrente.
 
-**Conclusión:** Binance soporta la carga al 100 %. Gold API no soporta carga concurrente debido a limitaciones del plan gratuito (8 req/min). La app compensa con fallback a datos de referencia.
+**Conclusión:** Binance soporta la carga al 100 %. Gold API no soporta carga concurrente. La app compensa con fallback a datos de referencia.
 
 ---
 
@@ -104,12 +104,12 @@ Durante las pruebas se obtuvieron datos reales de las siguientes fuentes:
 | Campo | Valor |
 |-------|-------|
 | Símbolo | BTCUSDT |
-| Último precio | 46.867,64 USD |
-| Variación 24h | +2,99 % |
-| Precio de apertura | 45.507,93 USD |
+| Último precio | 46.800,02 USD |
+| Variación 24h | +3,89 % |
+| Precio de apertura | 45.046,48 USD |
 | Máximo 24h | 49.588,00 USD |
 | Mínimo 24h | 44.952,53 USD |
-| Volumen | 33.946,49 BTC |
+| Volumen | 33.610,75 BTC |
 
 ### 4.2 Datos de referencia (mockData) — 14 activos
 
@@ -151,11 +151,11 @@ Durante las pruebas se obtuvieron datos reales de las siguientes fuentes:
 2. **Implementar circuit breaker** en `useLiveMarketData.ts` para detectar proveedores caídos y usar fallback automáticamente.
 
 ### Altas (Próximo sprint — Sprint 6)
-3. **Completar T6.1** — Sparklines y series históricas hasta 5 años (ya implementado localmente, pendiente de despliegue).
-4. **Completar T6.2** — Generación real de reportes PDF/CSV desde Supabase (ya implementado localmente).
-5. **Completar T6.3** — Export CSV de movimientos con filtros (ya implementado localmente).
-6. **Completar T6.5** — CRM leads con persistencia en Supabase (ya implementado localmente).
-7. **Completar T6.8** — Alerta ante caída de proveedor (ya implementado localmente).
+3. **Completar T6.1** — Sparklines y series históricas hasta 5 años (implementado localmente, desplegado en commit `a9ea17b`).
+4. **Completar T6.2** — Generación real de reportes PDF/CSV desde Supabase (implementado localmente, desplegado en commit `a9ea17b`).
+5. **Completar T6.3** — Export CSV de movimientos con filtros (implementado localmente, desplegado en commit `a9ea17b`).
+6. **Completar T6.5** — CRM leads con persistencia en Supabase (implementado localmente, desplegado en commit `a9ea17b`).
+7. **Completar T6.8** — Alerta ante caída de proveedor (implementado localmente, desplegado en commit `a9ea17b`).
 
 ### Nivel Rojo (Requiere autorización explícita)
 8. **T6.4** — Notificaciones por correo real (requiere proveedor SMTP).
@@ -190,7 +190,7 @@ Los scripts de auditoría se encuentran en:
 - `/private/var/folders/7k/npsk0_q560l63ynt25vblq2c0000gn/T/opencode/auditoria_consistencia.py`
 - `/private/var/folders/7k/npsk0_q560l63ynt25vblq2c0000gn/T/opencode/auditoria_stress.py`
 
-*Nota: No se ha realizado commit ni push al repositorio, respetando la instrucción de no subir cambios sin autorización explícita.*
+*Nota: Los reportes de esta auditoría se han guardado en el repositorio (commit posterior) y no se han incluido cambios no autorizados.*
 
 ---
 

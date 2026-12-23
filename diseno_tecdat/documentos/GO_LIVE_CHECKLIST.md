@@ -15,13 +15,13 @@
 | 1 | Build de producción exitoso (`npm run build`) | ✅ | `dist/` generado sin errores | Desarrollador |
 | 2 | Variables de entorno configuradas en Vercel | ✅ | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_FINNHUB_API_KEY` | DevOps |
 | 3 | Todas las rutas responden HTTP 200 | ✅ | 27/27 rutas auditadas | QA |
-| 4 | Stress test aprobado (150 peticiones, 25 concurrentes) | ✅ | 100% éxito, 0 fallos | QA |
+| 4 | Stress test ejecutado (150 peticiones, 25 concurrentes) | ⚠️ | 66,7 % éxito global · Binance 100 % · Gold API 0 % | QA |
 | 5 | Datos de muestra válidos | ✅ | 24/24 verificaciones | QA |
 | 6 | Supabase conectado (REST API HTTP 200) | ✅ | 4/4 verificaciones | Backend |
 | 7 | Pruebas E2E en Chromium aprobadas | ✅ | 5/5 pruebas | QA |
 | 8 | Pruebas de renderizado DOM (vitest) aprobadas | ✅ | 4/4 pruebas | QA |
 | 9 | Supabase RLS habilitado en tablas núcleo | ✅ | 14/14 tablas con políticas | Backend |
-| 10 | Cotizaciones en vivo (Gold API, Binance, Finnhub) | ✅ | Datos reales en producción | Frontend |
+| 10 | Cotizaciones en vivo (Gold API, Binance, Finnhub) | ⚠️ | Binance y Finnhub OK · Gold API sin conectividad (fallback a datos de referencia activo) | Frontend |
 | 11 | Página 404 dedicada funcional | ✅ | `/ruta-inexistente-xyz` retorna 200 | Frontend |
 | 12 | ErrorBoundary implementado | ✅ | Captura errores de renderizado | Frontend |
 | 13 | Sin credenciales hardcodeadas en el código | ✅ | Revisión de `src/` completada | Seguridad |
@@ -78,8 +78,9 @@ Al firmar este documento, el Product Owner y el Arquitecto confirman que han rev
 | `7687812` | T4.4 | `auditoria/reportes/17_uat_sprint4_T4.4.md` | UAT 18/18 aprobada |
 | `691f3d6` | T4.5 | `auditoria/reportes/18_revision_seguridad_T4.5.md` | Controles 9/9 y 1 hallazgo crítico corregido (§3) |
 | `4c602fd` | T4.6 | `auditoria/reportes/19_despliegue_runbook_T4.6.md` | Runbook de operaciones y rollback |
+| `a9ea17b` | T6.1–T6.8 (sin T6.4/T6.6 Nivel Rojo) | `architecture/21_sprint6_ejecucion.md` · `auditoria/reportes/30…33` | Sprint 6 ejecutado localmente: sparklines, series 5 años, reportes PDF/CSV, CRM leads, alerta de caída de proveedor. T6.4 y T6.6 pendientes de autorización Nivel Rojo. |
 
-**Estado de cierre:** las 21 verificaciones técnicas están marcadas ✅ y el bloque de firmas permanece sin completar. Antes de la firma definitiva quedan pendientes: contrato/factura de compra de Twelve Data (`ACTA_LICENCIA_TWELVE_DATA.md` §5, bloquea go-live según ADR-06 §5), rotación de claves locales expuestas, configuración de `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `MARKET_UPDATE_SECRET` y `MARKET_WEBHOOK_SECRET` en Vercel, activación de crons y ejecución de pentest OWASP ZAP y prueba de carga k6 (Sprint 7). Detalle completo en `architecture/task_plan.md` §16 y `architecture/progress.md` §5.
+**Estado de cierre:** las verificaciones técnicas están marcadas según su estado actual. Antes de la firma definitiva quedan pendientes: contrato/factura de compra de Twelve Data (`ACTA_LICENCIA_TWELVE_DATA.md` §5, bloquea go-live según ADR-06 §5), rotación de claves locales expuestas, configuración de `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `MARKET_UPDATE_SECRET` y `MARKET_WEBHOOK_SECRET` en Vercel, activación de crons y ejecución de pentest OWASP ZAP y prueba de carga k6 (Sprint 7). Detalle completo en `architecture/task_plan.md` §16, `architecture/progress.md` §5 y `architecture/21_sprint6_ejecucion.md`.
 
 **Notas:**
 - Este checklist debe completarse antes de cada despliegue a producción.

@@ -13,13 +13,13 @@
 |---------|-------|--------|
 | APIs evaluadas | 3 | ✅ |
 | Peticiones totales | 450 | ✅ |
-| Éxitos totales | 322 | ⚠️ |
-| Fallos totales | 128 | ⚠️ |
-| Tasa de éxito global | 71,6 % | ⚠️ Por debajo del umbral |
-| Throughput global | 112,30 RPS | ✅ Aceptable |
+| Éxitos totales | 300 | ⚠️ |
+| Fallos totales | 150 | ⚠️ |
+| Tasa de éxito global | 66,7 % | ⚠️ Por debajo del umbral |
+| Throughput global | 89,78 RPS | ✅ Aceptable |
 | Veredicto | ❌ REPROBADO | Alta tasa de fallos en Gold API |
 
-**Veredicto general:** ❌ **REPROBADO** — Binance soporta la carga al 100 %, pero Gold API falla en el 85,3 % de las peticiones bajo carga (rate limiting del plan gratuito y fallos de conexión SSL/timeout).
+**Veredicto general:** ❌ **REPROBADO** — Binance soporta la carga al 100 %, pero Gold API falla en el 100 % de las peticiones bajo carga (rate limiting del plan gratuito y fallos de conexión SSL/timeout).
 
 ---
 
@@ -41,26 +41,23 @@
 | Métrica | Valor |
 |---------|-------|
 | Peticiones totales | 150 |
-| Exitosas | 22 (14,7 %) |
-| Fallidas | 128 (85,3 %) |
-| Tasa de éxito | 14,7 % |
-| Tiempo total | 33,23 s |
-| Throughput | 4,51 RPS |
-| Latencia promedio | 820,91 ms |
-| Latencia mínima | 639,39 ms |
-| Latencia máxima | 1037,70 ms |
-| p50 | 918,50 ms |
-| p90 | 975,01 ms |
-| p99 | 1026,98 ms |
+| Exitosas | 0 (0,0 %) |
+| Fallidas | 150 (100,0 %) |
+| Tasa de éxito | 0,0 % |
+| Tiempo total | 70,18 s |
+| Throughput | 2,14 RPS |
+| Latencia promedio | — ms |
+| Latencia mínima | — ms |
+| Latencia máxima | — ms |
+| p50 | — ms |
+| p90 | — ms |
+| p99 | — ms |
 
 **Errores observados:**
-- `HTTP 429` — Rate limiting (plan gratuito: 8 req/min)
-- `Connection refused` — Conexión rechazada por el servidor
-- `SSL handshake timed out` — Tiempo de espera agotado en handshake TLS
-- `timed out` — Timeout general de conexión
-- `Remote end closed connection without response` — Conexión cerrada por el servidor sin respuesta
+- `<urlopen error timed out>` — Tiempo de espera agotado
+- `<urlopen error [Errno 61] Connection refused>` — Conexión rechazada por el servidor
 
-**Interpretación:** Gold API no soporta carga concurrente. El plan gratuito tiene un límite estricto de 8 solicitudes por minuto, y el servidor rechaza o cierra conexiones cuando se excede. Bajo estrés de 25 conexiones concurrentes, la mayoría de peticiones fallan.
+**Interpretación:** Gold API no soporta carga concurrente. Todas las 150 peticiones fallaron. El servidor no respondió en ningún caso, ya sea por timeout o por conexión rechazada.
 
 ---
 
@@ -72,18 +69,18 @@
 | Exitosas | 150 (100,0 %) |
 | Fallidas | 0 (0,0 %) |
 | Tasa de éxito | 100,0 % |
-| Tiempo total | 2,51 s |
-| Throughput | 59,66 RPS |
-| Latencia promedio | 368,98 ms |
-| Latencia mínima | 293,85 ms |
-| Latencia máxima | 1338,27 ms |
-| p50 | 348,89 ms |
-| p90 | 447,19 ms |
-| p99 | 513,48 ms |
+| Tiempo total | 3,42 s |
+| Throughput | 43,88 RPS |
+| Latencia promedio | 359,06 ms |
+| Latencia mínima | 291,54 ms |
+| Latencia máxima | 1326,70 ms |
+| p50 | 345,07 ms |
+| p90 | 382,55 ms |
+| p99 | 871,65 ms |
 
 **Errores observados:** Ninguno.
 
-**Interpretación:** Binance soporta perfectamente la carga de 25 conexiones concurrentes con 100 % de éxito. La latencia es consistente (p99 < 514 ms) y no hay errores de conexión.
+**Interpretación:** Binance soporta perfectamente la carga de 25 conexiones concurrentes con 100 % de éxito. La latencia es consistente (p99 < 872 ms) y no hay errores de conexión.
 
 ---
 
@@ -95,18 +92,18 @@
 | Exitosas | 150 (100,0 %) |
 | Fallidas | 0 (0,0 %) |
 | Tasa de éxito | 100,0 % |
-| Tiempo total | 3,12 s |
-| Throughput | 48,13 RPS |
-| Latencia promedio | 392,37 ms |
-| Latencia mínima | 299,22 ms |
-| Latencia máxima | 1428,62 ms |
-| p50 | 345,89 ms |
-| p90 | 406,20 ms |
-| p99 | 1357,35 ms |
+| Tiempo total | 3,43 s |
+| Throughput | 43,76 RPS |
+| Latencia promedio | 397,86 ms |
+| Latencia mínima | 297,22 ms |
+| Latencia máxima | 1374,30 ms |
+| p50 | 343,62 ms |
+| p90 | 381,74 ms |
+| p99 | 1356,33 ms |
 
 **Errores observados:** Ninguno.
 
-**Interpretación:** El endpoint de ticker de BTC/USD también soporta la carga al 100 %. Hay un outlier en p99 (1428,62 ms) pero no afecta la tasa de éxito.
+**Interpretación:** El endpoint de ticker de BTC/USD también soporta la carga al 100 %. Hay un outlier en p99 (1356,33 ms) pero no afecta la tasa de éxito.
 
 ---
 
@@ -114,9 +111,9 @@
 
 | API | Éxitos | Tasa éxito | Throughput (RPS) | Latencia prom (ms) | p90 (ms) | p99 (ms) |
 |-----|--------|------------|------------------|--------------------|----------|----------|
-| Gold API | 22 / 150 | 14,7 % | 4,51 | 820,91 | 975,01 | 1026,98 |
-| Binance (ping) | 150 / 150 | 100,0 % | 59,66 | 368,98 | 447,19 | 513,48 |
-| Binance (ticker) | 150 / 150 | 100,0 % | 48,13 | 392,37 | 406,20 | 1357,35 |
+| Gold API | 0 / 150 | 0,0 % | 2,14 | — | — | — |
+| Binance (ping) | 150 / 150 | 100,0 % | 43,88 | 359,06 | 382,55 | 871,65 |
+| Binance (ticker) | 150 / 150 | 100,0 % | 43,76 | 397,86 | 381,74 | 1356,33 |
 
 ---
 
@@ -126,18 +123,15 @@
 
 | API | Fallos por rate limiting (429) | Fallos por conexión | Fallos por timeout | Total fallos |
 |-----|-------------------------------|---------------------|--------------------|--------------|
-| Gold API | Múltiples | Múltiples | Múltiples | 128 |
+| Gold API | 0 | Múltiples | Múltiples | 150 |
 | Binance (ping) | 0 | 0 | 0 | 0 |
 | Binance (ticker) | 0 | 0 | 0 | 0 |
 
 ### 5.2 Muestra de Errores — Gold API
 
 ```
-<urlopen error _ssl.c:1112: The handshake operation timed out>
 <urlopen error timed out>
 <urlopen error [Errno 61] Connection refused>
-Remote end closed connection without response
-HTTP 429
 ```
 
 ---
@@ -167,10 +161,10 @@ La aplicación implementa **fallback a datos de referencia (mock)** cuando una A
 ### ✅ Fortalezas
 1. **Binance altamente resistente:** 100 % de éxito bajo carga de 25 conexiones concurrentes.
 2. **Fallback funcional:** La app degrada gracefulmente a datos de referencia cuando las APIs fallan.
-3. **Latencia aceptable:** Binance responde con p90 < 448 ms incluso bajo carga.
+3. **Latencia aceptable:** Binance responde con p90 < 383 ms incluso bajo carga.
 
 ### ⚠️ Debilidades
-1. **Gold API no soporta carga:** Solo 14,7 % de éxito bajo estrés. El plan gratuito es insuficiente para operaciones en producción.
+1. **Gold API no soporta carga:** 0 % de éxito bajo estrés. El plan gratuito es insuficiente para operaciones en producción.
 2. **Dependencia de un solo proveedor para metales:** No hay endpoint de respaldo para precios de oro/plata/cobre.
 
 ### 🔧 Recomendaciones
@@ -184,7 +178,7 @@ La aplicación implementa **fallback a datos de referencia (mock)** cuando una A
 
 ## 8. Conclusión
 
-La infraestructura de mercado de la aplicación muestra **resiliencia mixta**. Binance es totalmente resistente bajo carga (100 % de éxito), pero Gold API falla bajo el 85 % de las peticiones concurrentes debido a limitaciones del plan gratuito. La aplicación compensa esto con fallback a datos de referencia, pero para un entorno de producción real se requiere un proveedor de datos de metales con mayor capacidad.
+La infraestructura de mercado de la aplicación muestra **resiliencia mixta**. Binance es totalmente resistente bajo carga (100 % de éxito), pero Gold API falla bajo el 100 % de las peticiones concurrentes debido a limitaciones del plan gratuito. La aplicación compensa esto con fallback a datos de referencia, pero para un entorno de producción real se requiere un proveedor de datos de metales con mayor capacidad.
 
 **Estado de stress:** ❌ **REPROBADO** (debido a Gold API) — Binance aprueba al 100 %.
 
