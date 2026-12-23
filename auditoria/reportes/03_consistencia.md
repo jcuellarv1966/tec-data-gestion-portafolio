@@ -10,8 +10,8 @@
 | 2 | `SPA shell (index.html)` | LOCAL | ✅ PASS | status 200 |
 | 3 | `Scripts referenciados` | LOCAL | ✅ PASS | 2 script(s) |
 | 4 | `CSS referenciado` | LOCAL | ✅ PASS | inyectado vía JS (Vite dev) |
-| 5 | `Asset JS: client` | LOCAL | ✅ PASS | status 200, 179008 bytes |
-| 6 | `Asset JS: main.tsx?t=1797951743806` | LOCAL | ✅ PASS | status 200, 2698 bytes |
+| 5 | `Asset JS: client` | LOCAL | ✅ PASS | status 200, 178928 bytes |
+| 6 | `Asset JS: main.tsx?t=1797974120752` | LOCAL | ✅ PASS | status 200, 3096 bytes |
 | 7 | `HTML root div` | PRODUCCIÓN | ✅ PASS | presente |
 | 8 | `SPA shell (index.html)` | PRODUCCIÓN | ✅ PASS | status 200 |
 | 9 | `Scripts referenciados` | PRODUCCIÓN | ✅ PASS | 1 script(s) |
