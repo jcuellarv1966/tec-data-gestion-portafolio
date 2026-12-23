@@ -511,4 +511,67 @@ Cerrar el entregable P0 del plan canónico — **carteras, holdings, transaccion
 
 ---
 
-*Actualizado: 2026-12-23 · Commit de validación `2ae3b0b` · Sprint 5 planificado en §18*
+*Actualizado: 2026-12-23 · Commit de validación `2ae3b0b` · Sprint 5 planificado en §18 · Sprint 6 planificado en §19*
+
+---
+
+## 19. Sprint 6 — Reportes, Alertas, CRM y Visualización de Mercado
+
+**Sprint:** S6 · Semanas 13–14 · **18 puntos** · **Numeración canónica** (Plan §9.2)  
+**Origen:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §9.2, §9.4 (P1/P2) · `auditoria/reportes/20_validacion_requisitos_plan_T4.md` §6  
+**Estado:** 📋 PLANIFICADO (pendiente de ejecución tras Sprint 5)  
+**Nivel de autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para envío de comunicaciones reales y Meta Graph API
+
+### 19.1 Objetivo del sprint
+
+Cerrar los entregables de reportes, notificaciones, CRM y visualización de mercado del plan canónico: generación real de PDF/CSV, envío de notificaciones y bandeja en app, registro de leads con persistencia, programación de publicaciones, y completar RF-01/RF-02 (tarjetas con sparkline y series históricas hasta 5 años).
+
+### 19.2 Tareas
+
+| ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado |
+|----|-------|----------|-------------|----------|--------|--------|
+| **T6.1** | Tarjetas de cotización con sparkline para los 14 activos (RF-01) y series históricas con rangos Día–5 años en `DetalleActivo.tsx` (RF-02) | RF-01 · RF-02 | Frontend / Backend | 12 | 3 | ⏳ Pendiente |
+| **T6.2** | Generación real de reportes PDF y CSV desde datos Supabase + descarga efectiva | RF-14 | Frontend / Backend | 10 | 3 | ⏳ Pendiente |
+| **T6.3** | Exportación funcional de movimientos a CSV con filtros por fecha y tipo | RF-15 | Frontend / Backend | 6 | 2 | ⏳ Pendiente |
+| **T6.4** | Envío de notificaciones por correo (SMTP/Edge Function) y bandeja real en app alimentada por `notification_queue` | RF-13 | Backend / Frontend | 10 | 3 | ⏳ Pendiente |
+| **T6.5** | Registro de interacciones y leads de clientes con persistencia en Supabase (CRM) | RF-16 | Frontend / Backend | 8 | 2 | ⏳ Pendiente |
+| **T6.6** | Programación de publicaciones con integración a Meta Graph API (**Nivel Rojo**: requiere autorización y credenciales) | RF-17 | Backend / DevOps | 8 | 2 | ⏳ Pendiente (autorización 🔴) |
+| **T6.7** | Pruebas unitarias y E2E de reportes, exportación, notificaciones y CRM | RNF-04 | QA | 8 | 2 | ⏳ Pendiente |
+| **T6.8** | Verificación de state de fuentes con alerta ante caída de proveedor (continuación T5.6) | RF-11 | Frontend | 3 | 1 | ⏳ Pendiente |
+
+**Total:** 65 h · **18 puntos**
+
+### 19.3 Dependencias
+
+| Prerrequisito | Bloquea a | Estado |
+|---------------|-----------|--------|
+| Sprint 5 completado (carteras, valoración y auth reales) | T6.2, T6.3, T6.4 | ⏳ En ejecución |
+| `MARKET_UPDATE_SECRET` / `MARKET_WEBHOOK_SECRET` y crons en Vercel | T6.1 (series), T6.4 | ⏳ Nivel Rojo autorizado, pendiente consola |
+| Autorización explícita y token de Meta Graph API | T6.6 | 🔴 Requiere Nivel Rojo |
+| Proveedor de correo transaccional configurado | T6.4 | 🔴 Requiere Nivel Rojo |
+
+### 19.4 Criterios de aceptación (AC-S6)
+
+| ID | Criterio | Evidencia esperada | Responsable |
+|----|----------|--------------------|-------------|
+| **AC-S6-01** | 14 tarjetas con sparkline y gráfico con velas/líneas/puntos y rangos hasta 5 años | Demo + captura | PO |
+| **AC-S6-02** | Reportes PDF y CSV generados desde datos reales y descargables | Archivo generado + prueba E2E | QA |
+| **AC-S6-03** | Exportación de movimientos con filtros por fecha y tipo produce CSV válido | Archivo CSV + test | QA |
+| **AC-S6-04** | Alerta disparada genera correo y registro en `notification_queue` visible en app | Registro en Supabase + bandeja | Backend |
+| **AC-S6-05** | Leads se registran y persisten; estados gestionables | Registro en Supabase | PO |
+| **AC-S6-06** | Publicaciones programadas se envían a Meta Graph API (si autorizado) | Log de API | DevOps |
+| **AC-S6-07** | Pruebas E2E y cobertura de los nuevos flujos en verde | Reporte `vitest --coverage` + Playwright | QA |
+
+### 19.5 Requisitos que cierra
+
+| Requisito | Estado antes (S6) | Estado objetivo tras S6 |
+|-----------|-------------------|-------------------------|
+| RF-01 | ⚠️ Parcial | ✅ Cumplimentado |
+| RF-02 | ⚠️ Parcial | ✅ Cumplimentado |
+| RF-13 | ❌ Pendiente | ✅ Cumplimentado |
+| RF-14 | ⚠️ Parcial | ✅ Cumplimentado |
+| RF-15 | ❌ Pendiente | ✅ Cumplimentado |
+| RF-16 | ⚠️ Parcial | ✅ Cumplimentado |
+| RF-17 | ❌ Pendiente | ✅ Cumplimentado (si Nivel Rojo autorizado) |
+
+**Proyección tras Sprint 6:** ≈ 23–24/38 requisitos cumplidos · 4–5 parciales · 9–11 pendientes (hardening y go-live en S7).
