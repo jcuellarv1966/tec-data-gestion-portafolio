@@ -29,7 +29,7 @@ Este documento describe el procedimiento de despliegue y operaciones de la aplic
 |----------|-------------|---------|
 | `VITE_SUPABASE_URL` | URL del proyecto Supabase | `https://xxx.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | Clave anónima de Supabase | `sb_publishable_...` |
-| `VITE_FINNHUB_API_KEY` | Clave de API de Finnhub (acciones/índices) | `cgpirk9r...` |
+| `VITE_FINNHUB_API_KEY` | Clave de API de Finnhub (acciones/índices) | `***REDACTED*** (configurar en Vercel)` |
 
 ### 3.2 Variables Opcionales
 
