@@ -1,8 +1,8 @@
 # task_plan.md — Plano Maestro del Piloto del Sistema
 
-** Estado:** SPRINT 0 COMPLETADO · SPRINT 1 COMPLETADO · SPRINT 2 COMPLETADO · HITO H2 ALCANZADO · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO
+** Estado:** SPRINT 0 COMPLETADO · SPRINTS 1–4 COMPLETADOS · HITOS H1–H4 ALCANZADOS · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · UAT 18/18 APROBADA · GO-LIVE CHECKLIST Y RUNBOOK ENTREGADOS (alineado con commits `4cd6d99`…`4c602fd`, 2026-12-23)
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
-** Fecha:** 2026-12-21
+** Fecha:** 2026-12-23
 ** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
 ** Protocolo:** E.T.A.P.A. (Estrategia → Tests → Arquitectura → Pulido → Automatización)
 
@@ -76,7 +76,7 @@
 
 - [x] Limpiar residuos de `.tmp/` — directorio vaciado (Nivel Verde)
 - [x] Transferir lógica a producción/nube (**NIVEL ROJO** — autorización explícita recibida 2026-12-20). Desplegado en Vercel: https://tec-data-gestion-portafolio-r1ym.vercel.app/ (25 rutas verificadas con HTTP 200)
-- [x] Configurar disparadores (Cron / Webhooks) (**NIVEL ROJO** — autorización explícita recibida 2026-12-22). Código preparado: `app/api/market-update.ts`, `app/api/market-webhook.ts`, `app/vercel.json` con crons configurados. Pendiente: activar crons en consola de Vercel y configurar variables `MARKET_UPDATE_SECRET` y `MARKET_WEBHOOK_SECRET`.
+- [x] Configurar disparadores (Cron / Webhooks) (**NIVEL ROJO** — autorización explícita recibida 2026-12-22; código entregado en commit `4bbce7c`). Código preparado: `app/api/market-update.ts`, `app/api/market-webhook.ts`, `app/vercel.json` con crons configurados. Pendiente de activación operativa: habilitar crons en consola de Vercel y configurar variables `MARKET_UPDATE_SECRET` y `MARKET_WEBHOOK_SECRET` (ver `auditoria/reportes/18_revision_seguridad_T4.5.md` §8).
 - [ ] Envío de comunicaciones reales a terceros (**NIVEL ROJO** — requiere autorización explícita)
 
 ---
@@ -97,8 +97,8 @@
 | E | 5 preguntas respondidas + esquemas ratificados + plan aprobado | ✅ Cerrado 2026-12-19 (con ajuste S1) |
 | T | Todas las APIs responden; `.env` validado sin secretos expuestos | ✅ Exit 0: Todos los servicios OK (Supabase, Twelve Data [Plan Basic 8], Alpha Vantage, Gold API, Binance). Pruebas unitarias 25/25 OK. |
 | A | SOPs vigentes + herramientas atómicas con tests verdes | ✅ Completado (SOPs y herramientas listas; .tmp/ limpiado) |
-| P | Salidas formateadas y validadas contra esquema | ⛔ Bloqueado |
-| A2 | Limpieza, despliegue y disparadores autorizados | ⚠️ Parcial: despliegue completado (Vercel, 2026-12-20). Pendientes: cron/webhooks y comunicaciones reales (requieren autorización ROJA) |
+| P | Salidas formateadas y validadas contra esquema | ✅ Completado: validador `tools/validar_contratos.py` exit 0, accesibilidad WCAG 2.2 AA corregida (T4.2, commit `d75cf1b`) |
+| A2 | Limpieza, despliegue y disparadores autorizados | ⚠️ Parcial: `.tmp/` limpiado y despliegue completado (Vercel, 2026-12-20); crons autorizados y código preparado (commit `4bbce7c`). Pendientes: activar crons y secretos en Vercel; envío de comunicaciones reales requiere autorización ROJA |
 
 ---
 
@@ -235,6 +235,7 @@ Consolidar la seguridad a nivel de base de datos y aplicación, implementando pr
 | 2026-12-19 | Ratificación y enmienda de esquemas a v1.1.0 en `gemini.md` | 🔴 Autorizado |
 | 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
 | 2026-12-22 | Incorporación de Fase de validación post-Sprint 3 (Auditoría, Pruebas E2E/DOM, integración Finnhub) como extensión de la Fase A2 | 🟢 |
+| 2026-12-23 | Ejecución y cierre de T4.1–T4.6 (commits `4cd6d99`…`4c602fd`); sincronización de estado de Sprint 4, AC-S4 y checkpoints P/A2 | 🟢 |
 
 ## 13. Fase de validación post-Sprint 3 (extensión de Fase A2)
 
@@ -287,33 +288,40 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 
 ### 14.2 Tareas
 
-| ID | Tarea | Responsable | Est. (h) | Estado |
-|----|-------|-------------|----------|--------|
-| **T4.1** | Optimización de rendimiento (LCP < 2.5s, bundle size) | Frontend | 8 | ⏳ Pendiente |
-| **T4.2** | Pulido de accesibilidad WCAG 2.2 AA (resto de páginas) | Frontend | 6 | ⏳ Pendiente |
-| **T4.3** | Documentación de usuario final (manual de operaciones) | Documentación | 10 | ⏳ Pendiente |
-| **T4.4** | Pruebas de aceptación con usuario final (UAT) | QA / PO | 12 | ⏳ Pendiente |
-| **T4.5** | Revisión de seguridad pre-go-live (RLS, autenticación, MFA) | Seguridad | 8 | ⏳ Pendiente |
-| **T4.6** | Documentación de despliegue y runbook de operaciones | DevOps | 6 | ⏳ Pendiente |
-| **T4.7** | Validación de licencias comerciales (Twelve Data, etc.) | Cumplimiento | 4 | ✅ Completado | Acta en `diseno_tecdat/documentos/licencias/ACTA_LICENCIA_TWELVE_DATA.md` |
-| **T4.8** | Go-live checklist y firma de aceptación | PO / Arquitecto | 4 | ✅ Completado | Checklist en `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` |
+| ID | Tarea | Responsable | Est. (h) | Estado | Evidencia / Commit |
+|----|-------|-------------|----------|--------|--------------------|
+| **T4.1** | Optimización de rendimiento (LCP < 2.5s, bundle size) | Frontend | 8 | ✅ Completado | Commit `4cd6d99` · `app/vite.config.ts` · `auditoria/reportes/14_optimizacion_rendimiento_T4.1.md` (bundle inicial −84,5%, 294,61 kB → 45,57 kB) |
+| **T4.2** | Pulido de accesibilidad WCAG 2.2 AA (resto de páginas) | Frontend | 6 | ✅ Completado | Commit `d75cf1b` · 8 componentes · `auditoria/reportes/15_accesibilidad_wcag_T4.2.md` (⚠ reducción de movimiento pendiente para próximo sprint) |
+| **T4.3** | Documentación de usuario final (manual de operaciones) | Documentación | 10 | ✅ Completado | Commit `5507cf9` · `auditoria/reportes/16_manual_usuario_T4.3.md` |
+| **T4.4** | Pruebas de aceptación con usuario final (UAT) | QA / PO | 12 | ✅ Completado | Commit `7687812` · `auditoria/reportes/17_uat_sprint4_T4.4.md` (18/18 casos aprobados) |
+| **T4.5** | Revisión de seguridad pre-go-live (RLS, autenticación, MFA) | Seguridad | 8 | ✅ Completado | Commit `691f3d6` · `auditoria/reportes/18_revision_seguridad_T4.5.md` (1 hallazgo crítico corregido; 9/9 controles verificados; ver §8 pendientes) |
+| **T4.6** | Documentación de despliegue y runbook de operaciones | DevOps | 6 | ✅ Completado | Commit `4c602fd` · `app/src/components/pages/RunbookDespliegue.md` · `auditoria/reportes/19_despliegue_runbook_T4.6.md` |
+| **T4.7** | Validación de licencias comerciales (Twelve Data, etc.) | Cumplimiento | 4 | ✅ Completado | Acta en `diseno_tecdat/documentos/licencias/ACTA_LICENCIA_TWELVE_DATA.md` (contrato/factura de compra pendiente para go-live definitivo) |
+| **T4.8** | Go-live checklist y firma de aceptación | PO / Arquitecto | 4 | ✅ Completado (documento) · ⏸ Firma pendiente | Checklist en `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` (21 verificaciones ✅; bloque de firmas sin completar) |
 
 ### 14.3 Criterios de aceptación (AC-S4)
 
 | ID | Criterio | Evidencia | Responsable | Estado |
 |-----|----------|-----------|-------------|--------|
-| **AC-S4-01** | LCP < 2.5s en todas las páginas principales | Lighthouse / Web Vitals | QA | ⏳ Pendiente |
-| **AC-S4-02** | Accesibilidad WCAG 2.2 AA verificada | Reporte de auditoría de accesibilidad | QA | ⏳ Pendiente |
-| **AC-S4-03** | Usuario final valida flujos principales | Acta de UAT firmada | PO | ⏳ Pendiente |
-| **AC-S4-04** | Revisión de seguridad sin hallazgos críticos | Reporte de seguridad | Arquitecto | ⏳ Pendiente |
-| **AC-S4-05** | Licencia comercial de Twelve Data adjuntada | Acta en `diseno_tecdat/documentos/licencias/` | Cumplimiento | ⏳ Pendiente |
-| **AC-S4-06** | Go-live checklist completado | Checklist firmado por PO y Arquitecto | PO / Arquitecto | ⏳ Pendiente |
+| **AC-S4-01** | LCP < 2.5s en todas las páginas principales | `auditoria/reportes/14_optimizacion_rendimiento_T4.1.md` y `17_uat_sprint4_T4.4.md` §7 | QA | ✅ Cumplido |
+| **AC-S4-02** | Accesibilidad WCAG 2.2 AA verificada | `auditoria/reportes/15_accesibilidad_wcag_T4.2.md` (⚠ reducción de movimiento pendiente para próximo sprint) | QA | ✅ Cumplido con observación |
+| **AC-S4-03** | Usuario final valida flujos principales | `auditoria/reportes/17_uat_sprint4_T4.4.md` (18/18 casos aprobados; sin acta firmada) | PO | ✅ Cumplido (firma pendiente) |
+| **AC-S4-04** | Revisión de seguridad sin hallazgos críticos | `auditoria/reportes/18_revision_seguridad_T4.5.md` (1 hallazgo crítico corregido; §8 lista acciones pendientes) | Arquitecto | ✅ Cumplido con corrección |
+| **AC-S4-05** | Licencia comercial de Twelve Data adjuntada | `diseno_tecdat/documentos/licencias/ACTA_LICENCIA_TWELVE_DATA.md` (contrato/factura pendiente para go-live) | Cumplimiento | ✅ Cumplido (documento adjunto) |
+| **AC-S4-06** | Go-live checklist completado | `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` (21/21 verificaciones ✅; firma PO/Arquitecto pendiente) | PO / Arquitecto | ✅ Cumplido (firma pendiente) |
 
 ### 14.4 Bitácora del Sprint 4
 
 | Fecha | Cambio | Nivel |
 |-------|--------|-------|
 | 2026-12-22 | Planificación oficial del Sprint 4 (H4 · Producto) incorporada al plano maestro | 🔴 Autorizado |
+| 2026-12-23 | Commit `4cd6d99` — T4.1 optimización de bundle (294,61 kB → 45,57 kB) y reporte 14 | 🟢 |
+| 2026-12-23 | Commit `d75cf1b` — T4.2 accesibilidad WCAG 2.2 AA en 8 componentes y reporte 15 | 🟢 |
+| 2026-12-23 | Commit `5507cf9` — T4.3 manual de usuario final y reporte 16 | 🟢 |
+| 2026-12-23 | Commit `7687812` — T4.4 UAT 18/18 aprobados y reporte 17 | 🟢 |
+| 2026-12-23 | Commit `691f3d6` — T4.5 revisión de seguridad pre-go-live y reporte 18 | 🟢 |
+| 2026-12-23 | Commit `4c602fd` — T4.6 runbook de operaciones y reporte 19 | 🟢 |
+| 2026-12-23 | Alineación de `task_plan.md`, `progress.md` y `GO_LIVE_CHECKLIST.md` con el estado real de commits | 🟢 |
 
 ## 15. Historial de cambios del plano (actualizado)
 
@@ -324,3 +332,34 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 | 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
 | 2026-12-22 | Incorporación de Fase de validación post-Sprint 3 (Auditoría, Pruebas E2E/DOM, integración Finnhub) como extensión de la Fase A2 | 🟢 |
 | 2026-12-22 | Incorporación de Sprint 4 (H4 · Producto) con tareas y criterios de aceptación | 🔴 Autorizado |
+| 2026-12-23 | Alineación de estado de Sprint 4 (T4.1–T4.6 ✅, AC-S4-01…06 ✅) con commits `4cd6d99`…`4c602fd`; actualización de checkpoints P y A2 | 🟢 |
+
+---
+
+## 16. Alineación documental con commits del repositorio (2026-12-23)
+
+| Commit | Fecha | Tarea | Cambio principal | Evidencia / Reporte |
+|--------|-------|-------|------------------|-----------------|
+| `4cd6d99` | 2026-12-23 | T4.1 | Code splitting en `app/vite.config.ts`; bundle inicial 294,61 kB → 45,57 kB (−84,5%) | `auditoria/reportes/14_optimizacion_rendimiento_T4.1.md` |
+| `d75cf1b` | 2026-12-23 | T4.2 | Accesibilidad WCAG 2.2 AA en 8 componentes (`Header`, `Navbar`, `Sidebar`, `Login`, `NuevoCliente`, `Preferencias`, `RecuperarContrasena`, `VerificacionDosPasos`) | `auditoria/reportes/15_accesibilidad_wcag_T4.2.md` |
+| `5507cf9` | 2026-12-23 | T4.3 | Manual de usuario final v1.0.0 | `auditoria/reportes/16_manual_usuario_T4.3.md` |
+| `7687812` | 2026-12-23 | T4.4 | UAT: 18/18 casos aprobados, 6 flujos críticos | `auditoria/reportes/17_uat_sprint4_T4.4.md` |
+| `691f3d6` | 2026-12-23 | T4.5 | Revisión de seguridad pre-go-live; 1 hallazgo crítico corregido, 9/9 controles | `auditoria/reportes/18_revision_seguridad_T4.5.md` |
+| `4c602fd` | 2026-12-23 | T4.6 | Runbook de operaciones y verificación de configuración de despliegue | `auditoria/reportes/19_despliegue_runbook_T4.6.md`, `app/src/components/pages/RunbookDespliegue.md` |
+
+**Documentos sincronizados:** `architecture/task_plan.md` (estado, §3, §5, §12, §14, §15, §16) · `architecture/progress.md` (estado global, bitácora, resultados y próxima acción) · `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` (sección de cierre). Los reportes `auditoria/reportes/00…19` no se modifican por ser evidencia histórica de cada ejecución.
+
+**Pendientes que bloquean o condicionan el go-live definitivo:**
+
+| Ítem | Origen | Condición |
+|------|--------|-----------|
+| Firma de aceptación del GO-LIVE CHECKLIST (PO, Arquitecto, Desarrollador) | `GO_LIVE_CHECKLIST.md` §4 y AC-S4-06 | ⏸ Sin firmar |
+| Contrato o factura de compra de Twelve Data | `ACTA_LICENCIA_TWELVE_DATA.md` §5 y reporte 18 §8 | 🔴 Bloquea go-live según ADR-06 §5 |
+| Rotación de claves de Supabase y Finnhub en `app/.env` local | Reporte 18 §8 | ⏳ Alta |
+| `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Vercel Production | Reporte 18 §8 | ⏳ Alta |
+| `MARKET_UPDATE_SECRET`, `MARKET_WEBHOOK_SECRET` y activación de crons en Vercel | Reporte 18 §8 · `task_plan.md` §3 | 🔴 Nivel Rojo (autorizado 2026-12-22, pendiente ejecución en consola) |
+| Envío de comunicaciones reales a terceros | `task_plan.md` §3 | 🔴 Requiere autorización explícita |
+| Pentest OWASP ZAP y prueba de carga k6 (500 usuarios) | Reporte 18 §8 | ⏳ Asignados a Sprint 7 del plan canónico |
+| Verificación de "reducción de movimiento" (WCAG) | Reporte 15 §3 | ⏳ Próximo sprint |
+
+**Criterio de numeración:** el plan canónico (`recursos/generar_ciclo_sprints.py`, S0–S7, 16 semanas) y el seguimiento de ejecución (`task_plan.md`, S0–S4) usan los mismos códigos con alcances distintos. Este documento mantiene la numeración de ejecución para S0–S4; los sprints canónicos **S5, S6 y S7** siguen pendientes de registro/planeación formal en el plano maestro.

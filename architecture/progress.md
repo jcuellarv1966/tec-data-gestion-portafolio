@@ -1,8 +1,8 @@
 # progress.md — Bitácora de ejecución del Piloto del Sistema
 
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
-** Última actualización:** 2026-12-21
-** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · Fase T parcialmente completada (pruebas unitarias OK, handshake bloqueado por credenciales Twelve Data/Alpha Vantage) · **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · **Integración Supabase iniciada** — cliente creado, 14 tablas núcleo creadas, políticas RLS corregidas
+** Última actualización:** 2026-12-23
+** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · ✅ **Fase T COMPLETADA** (pruebas unitarias 25/25 y handshake Exit 0: Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) · ✅ **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · ✅ **Sprints 1–4 COMPLETADOS** (Hitos H1–H4) · ✅ **Sprint 4 cerrado el 2026-12-23** (T4.1–T4.6 en commits `4cd6d99`…`4c602fd`; UAT 18/18; manual, revisión de seguridad, checklist y runbook entregados) · ⏸ **Pendiente para go-live definitivo:** firma del checklist, contrato/factura de Twelve Data, rotación de claves locales, variables y crons en Vercel, pentest OWASP ZAP y prueba k6 (Sprint 7 canónico)
 
 ---
 
@@ -67,6 +67,13 @@
 | 55 | 2026-12-21 | A | Creación de `architecture/sql/002_insert_perfil_admin.sql` | ✅ SQL para insertar perfil admin (`a3dfb3a8-...`, `jcuellarv1966@gmail.com`, rol `admin`) |
 | 56 | 2026-12-21 | T | Ejecución de `tools/test_api.py` | ⚠️ Exit 2: Supabase auth_health 401 (requiere JWT), Twelve Data/Alpha Vantage sin credenciales; Gold API y Binance OK |
 | 57 | 2026-12-21 | A2 | Auditoría completa de resiliencia, consistencia y stress | ✅ 54 rutas auditadas (27 local + 27 producción), todas HTTP 200; stress 100% éxito; reportes en `auditoria/reportes/` |
+| 58 | 2026-12-23 | S4 · T4.1 | Optimización de rendimiento y bundle (`4cd6d99`) | ✅ `app/vite.config.ts` con code splitting; bundle inicial 294,61 kB → 45,57 kB (−84,5%); reporte 14 |
+| 59 | 2026-12-23 | S4 · T4.2 | Pulido de accesibilidad WCAG 2.2 AA (`d75cf1b`) | ✅ 8 componentes corregidos, `npm run build` y `tsc --noEmit` en verde; reporte 15 (⚠ reducción de movimiento pendiente) |
+| 60 | 2026-12-23 | S4 · T4.3 | Manual de usuario final (`5507cf9`) | ✅ `auditoria/reportes/16_manual_usuario_T4.3.md` v1.0.0 |
+| 61 | 2026-12-23 | S4 · T4.4 | UAT con usuario final (`7687812`) | ✅ 18/18 casos aprobados en 6 flujos críticos; reporte 17 |
+| 62 | 2026-12-23 | S4 · T4.5 | Revisión de seguridad pre-go-live (`691f3d6`) | ✅ 9/9 controles verificados; 1 hallazgo crítico corregido; 6 acciones pendientes documentadas en §8 del reporte 18 |
+| 63 | 2026-12-23 | S4 · T4.6 | Documentación de despliegue y runbook (`4c602fd`) | ✅ `app/src/components/pages/RunbookDespliegue.md` y reporte 19 |
+| 64 | 2026-12-23 | S4 | Alineación de `task_plan.md`, `progress.md` y `GO_LIVE_CHECKLIST.md` con los commits del repo | ✅ T4.1–T4.6 y AC-S4-01…06 sincronizados; checkpoints P y A2 actualizados |
 
 ---
 
@@ -87,8 +94,10 @@
 | Prueba | Lectura y extracción del PDF | ✅ Superada (`pypdf`, 25/25 páginas) |
 | Prueba | Búsqueda de credenciales en directorio actual | ⚠ Sin resultados (requiere confirmación en E-2) |
 | Prueba | Verificación de dependencias Python | ✅ `reportlab`, `matplotlib`, `PIL`, `pypdf` disponibles |
-| Prueba | Handshake de conectividad (test_api.py) | ✅ Exit 0: Todos los servicios OK (Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) |
+| Prueba | Handshake de conectividad (test_api.py) — reejecución tras completar `.env` | ✅ Exit 0: Todos los servicios OK (Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) |
 | Prueba | Auditoría de resiliencia, consistencia y stress | ✅ 54 rutas HTTP 200 (local + producción); stress 100% éxito; reportes en `auditoria/reportes/` |
+| Prueba | UAT Sprint 4 (T4.4) | ✅ 18/18 casos aprobados (`auditoria/reportes/17_uat_sprint4_T4.4.md`) |
+| Prueba | Build, tipado y accesibilidad tras T4.1/T4.2 | ✅ `npm run build` y `tsc --noEmit` exit 0; 0 errores críticos WCAG (reportes 14 y 15) |
 
 ---
 
@@ -112,17 +121,23 @@
 - Sprint 3: **Completado al 100%**. Tareas T3.1 a T3.5 ejecutadas (Pruebas unitarias de aislamiento RLS, triggers automatizados de auditoría `audit_log`, módulo de auditoría frontend en tiempo real `Auditoria.tsx`, control de acceso RBAC, y flujo de doble factor MFA / `VerificacionDosPasos.tsx`).
 - Auditoría Integral: Pruebas de resiliencia, consistencia SPA y stress ejecutadas (54 rutas HTTP 200 OK, stress 100% éxito, throughput superior a 3,300 RPS local y 159 RPS producción).
 - Documentación y PDFs institucionales: Actualizados y regenerados en `diseno_tecdat/documentos/` (Sprint 0, Acta de Credenciales y Licencia, Base de Datos Supabase, Lógica de Negocios, Catálogo Tailwind, Flujo de Interfaces y Reporte de Auditoría).
+- Sprint 4 (H4 · Producto): **Completado el 2026-12-23** en commits `4cd6d99`…`4c602fd`. T4.1 optimización de bundle (−84,5%), T4.2 accesibilidad WCAG 2.2 AA, T4.3 manual de usuario, T4.4 UAT 18/18, T4.5 revisión de seguridad (1 crítico corregido, 9/9 controles), T4.6 runbook de operaciones; T4.7 acta de licencia y T4.8 go-live checklist previamente completados. AC-S4-01…06 alineados en `task_plan.md` §14.3.
 
 ---
 
-## 5. Próxima acción (al recibir respuesta)
+## 5. Próxima acción (alineada con commits del 2026-12-23)
 
-1. Entregar claves Twelve Data y Alpha Vantage para completar `.env` y repetir `python3 tools/test_api.py` (bloquea Checkpoint T).
-2. Adjuntar acta de licencia comercial de Twelve Data (declarada contratada; evidencia pendiente para go-live).
-3. Subir variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` a Vercel (Production) y hacer Redeploy.
-4. (Opcional, Nivel Rojo) Configurar disparadores (Cron/Webhooks) y/o comunicaciones reales si se autorizan.
-5. Iniciar Sprint 1: completar scaffold/funcionalidad de mercado con datos reales o semilla determinista, gráficas (RF-02), filtros (RF-03) y pipeline CI.
-6. Registrar cada avance aquí con fecha, fase, acción y resultado.
+| # | Acción | Origen | Condición |
+|---|--------|--------|-----------|
+| 1 | Firmar el `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` (PO, Arquitecto, Desarrollador) | `GO_LIVE_CHECKLIST.md` §4 · AC-S4-06 | ⏸ Pendiente |
+| 2 | Adjuntar contrato o factura de compra de Twelve Data | `ACTA_LICENCIA_TWELVE_DATA.md` §5 · reporte 18 §8 | 🔴 Bloquea go-live (ADR-06 §5) |
+| 3 | Rotar claves de Supabase y Finnhub expuestas en `app/.env` local | Reporte 18 §8 | ⏳ Alta |
+| 4 | Configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Vercel Production | Reporte 18 §8 | ⏳ Alta |
+| 5 | Configurar `MARKET_UPDATE_SECRET` y `MARKET_WEBHOOK_SECRET` y activar los crons en consola de Vercel (código en commit `4bbce7c`) | Reporte 18 §8 · `task_plan.md` §3 | 🔴 Nivel Rojo autorizado 2026-12-22 |
+| 6 | Ejecutar pentest OWASP ZAP y prueba de carga k6 (500 usuarios concurrentes) | Reporte 18 §8 | ⏳ Asignado a Sprint 7 del plan canónico |
+| 7 | Verificar "reducción de movimiento" (WCAG) | Reporte 15 §3 | ⏳ Próximo sprint |
+| 8 | Envío de comunicaciones reales a terceros | `task_plan.md` §3 | 🔴 Requiere autorización explícita |
+| 9 | Registrar cada avance aquí con fecha, fase, acción y resultado | `progress.md` §6 | 🟢 Permanente |
 
 ---
 

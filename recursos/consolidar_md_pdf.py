@@ -25,9 +25,9 @@ from reportlab.platypus import (
 from reportlab.platypus.tableofcontents import TableOfContents
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIGDIR = os.path.join(ROOT, "recursos", "consolidacion")
+FIGDIR = os.path.join(ROOT, ".tmp", "compendio_figs")
 os.makedirs(FIGDIR, exist_ok=True)
-OUT = os.path.join(ROOT, "Compendio_Memoria_TecData_Etapa.pdf")
+OUT = os.path.join(ROOT, "diseno_tecdat", "documentos", "Compendio_Memoria_TecData_Etapa.pdf")
 
 NAVY = colors.HexColor("#111827")
 NAVY2 = colors.HexColor("#1F2937")
@@ -45,10 +45,10 @@ MW = 2.1 * cm
 CW = W - 2 * MW
 
 FILES = [
-    ("gemini.md", "Constitución del Proyecto"),
-    ("task_plan.md", "Plano Maestro del Piloto del Sistema"),
-    ("findings.md", "Investigación, descubrimientos y restricciones"),
-    ("progress.md", "Bitácora de ejecución"),
+    ("architecture/gemini.md", "Constitución del Proyecto"),
+    ("architecture/task_plan.md", "Plano Maestro del Piloto del Sistema"),
+    ("architecture/findings.md", "Investigación, descubrimientos y restricciones"),
+    ("architecture/progress.md", "Bitácora de ejecución"),
     ("architecture/T_handshake.md", "SOP de Handshake de conectividad"),
 ]
 
@@ -151,16 +151,16 @@ savefig(fig, "fig_archivos.png")
 # fig 4 · checklists completadas vs pendientes (datos reales)
 sections = {}
 current = None
-for line in texts["task_plan.md"].splitlines():
+for line in texts["architecture/task_plan.md"].splitlines():
     m = re.match(r"^###\s+(.*)$", line)
     if m:
         current = m.group(1).strip(); sections[current] = [0, 0]
         continue
     if current and "- [x]" in line: sections[current][0] += 1
     if current and "- [ ]" in line: sections[current][1] += 1
-labels = list(sections.keys())
-done = [v[0] for v in sections.values()]
-pend = [v[1] for v in sections.values()]
+labels = [k for k, v in sections.items() if sum(v) > 0]
+done = [sections[k][0] for k in labels]
+pend = [sections[k][1] for k in labels]
 fig, ax = plt.subplots(figsize=(9.2, 3.8))
 y = np.arange(len(labels))
 ax.barh(y, done, color="#0F766E", label="Completadas")
@@ -190,7 +190,8 @@ for bar, s, v in zip(bars, st, lat):
             ("OK " if s == "ok" else "SIN CLAVE ") + (f"{v} ms" if v else "-"),
             ha="center", fontsize=7.8, color="#111827")
 ax.set_ylabel("Latencia (ms)")
-ax.set_title("Figura 5 · Handshake de conectividad — Fase T (exit code 2)", fontsize=11, fontweight="bold")
+ax.set_title(f"Figura 5 · Handshake de conectividad — Fase T (exit code {art['exit_code']}; "
+             f"{sum(1 for s in st if s == 'ok')}/{len(st)} servicios OK)", fontsize=11, fontweight="bold")
 ax.set_ylim(0, max(lat or [1]) * 1.35 + 40)
 ax.grid(axis="y", color="#E5E7EB", lw=0.7); ax.set_axisbelow(True)
 for s in ("top", "right"): ax.spines[s].set_visible(False)
@@ -218,14 +219,16 @@ savefig(fig, "fig_semiforo.png")
 
 # fig 7 · línea de tiempo de bitácora
 phase_count = {}
-for line in texts["progress.md"].splitlines():
-    m = re.search(r"\|\s*\d+\s*\|\s*\d\d:\d\d\s*\|\s*([0ETAP]+)\s*\|", line)
+for line in texts["architecture/progress.md"].splitlines():
+    m = re.search(r"\|\s*\d+\s*\|\s*(?:\d\d:\d\d|2026-\d\d-\d\d)\s*\|\s*([0ETAPS0-9.]+)\s*\|", line)
     if m:
-        phase_count[m.group(1)] = phase_count.get(m.group(1), 0) + 1
-order = ["0", "E", "T"]
+        key = m.group(1).split(" · ")[0]
+        phase_count[key] = phase_count.get(key, 0) + 1
+order = sorted(phase_count.keys(), key=lambda k: (k not in "0ETAP", k))
 vals = [phase_count.get(k, 0) for k in order]
-fig, ax = plt.subplots(figsize=(8.2, 2.8))
-bars = ax.bar(order, vals, color=["#6B7280", "#111827", "#C08A1E"])
+palette = ["#6B7280", "#111827", "#C08A1E", "#0F766E", "#111827", "#C08A1E", "#0F766E"]
+fig, ax = plt.subplots(figsize=(9.2, 2.8))
+bars = ax.bar(order, vals, color=[palette[i % len(palette)] for i in range(len(order))])
 for bar, v in zip(bars, vals):
     ax.text(bar.get_x() + bar.get_width()/2, v + 0.12, str(v), ha="center", fontsize=9)
 ax.set_xlabel("Fase")
@@ -520,7 +523,7 @@ cover_tbl.setStyle(TableStyle([
 story.append(cover_tbl)
 story.append(Spacer(1, 0.9*cm))
 story.append(Paragraph("Estilo: elegante y minimalista · Contenidos íntegros de cinco archivos Markdown "
-                       "· Fuentes oficiales consultadas el 19/12/2026", S["Small"]))
+                       "de architecture/ · Sincronizado con los MD vigentes al 23/12/2026", S["Small"]))
 story.append(NextPageTemplate("Body"))
 story.append(PageBreak())
 
@@ -541,6 +544,13 @@ story.append(para("Nota editorial: `progress.md` conserva secciones que reflejan
                   "proceso; la tabla de su sección 1 es la bitácora vigente y prevalece sobre las "
                   "secciones 2 a 5. Los hechos se registran tal como fueron escritos en los archivos "
                   "originales, sin correcciones silenciosas."))
+story.append(para("<b>Actualización al 23/12/2026:</b> Fase T cerrada con handshake Exit 0 (5/5 servicios OK), "
+                  "acta de licencia comercial de Twelve Data emitida el 22/12 y Sprint 4 (T4.1–T4.6) completado "
+                  "el 23/12 en commits <b>4cd6d99…4c602fd</b>. Para el estado vigente y la trazabilidad con "
+                  "los commits, véanse <b>task_plan.md §14–16</b> y <b>progress.md §5</b>; el detalle de cierre "
+                  "de H4 se publica en <b>Sprint4_Ejecucion_y_Cierre_H4.pdf</b>. "
+                  "Las secciones históricas de `findings.md` §12 y `Sprint0_Acta_Execucion.md` conservan el "
+                  "estado del 19/12/2026 y no se reescriben."))
 story.append(figure("fig_mapa.png", "Figura 8 · Relación entre los documentos que forman la memoria del proyecto."))
 story.append(figure("fig_archivos.png", "Figura 9 · Volumen de palabras de cada archivo Markdown (dato calculado de los originales)."))
 story.append(figure("fig_linea_tiempo.png", "Figura 10 · Entradas de bitácora por fase, derivadas de progress.md."))

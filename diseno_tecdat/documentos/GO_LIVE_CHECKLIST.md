@@ -3,7 +3,7 @@
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
 **Entorno:** Producción (Vercel)  
 **URL:** https://tec-data-gestion-portafolio-r1ym.vercel.app/  
-**Fecha de go-live planificada:** 22 de diciembre de 2026  
+**Fecha de go-live planificada:** 23 de diciembre de 2026 (checklist técnico completado; go-live definitivo condicionado a firma y contrato/factura de Twelve Data)  
 **Responsable:** Product Owner / Arquitecto
 
 ---
@@ -67,6 +67,19 @@ Al firmar este documento, el Product Owner y el Arquitecto confirman que han rev
 **URL de producción:** https://tec-data-gestion-portafolio-r1ym.vercel.app/
 
 ---
+
+## 5. Alineación con commits del repositorio (2026-12-23)
+
+| Commit | Tarea | Evidencia | Impacto en este checklist |
+|--------|-------|-----------|---------------------------|
+| `4cd6d99` | T4.1 | `auditoria/reportes/14_optimizacion_rendimiento_T4.1.md` | Build optimizado (verificación 1) |
+| `d75cf1b` | T4.2 | `auditoria/reportes/15_accesibilidad_wcag_T4.2.md` | Accesibilidad corregida (verificación 2 y §3) |
+| `5507cf9` | T4.3 | `auditoria/reportes/16_manual_usuario_T4.3.md` | Documentación de usuario final |
+| `7687812` | T4.4 | `auditoria/reportes/17_uat_sprint4_T4.4.md` | UAT 18/18 aprobada |
+| `691f3d6` | T4.5 | `auditoria/reportes/18_revision_seguridad_T4.5.md` | Controles 9/9 y 1 hallazgo crítico corregido (§3) |
+| `4c602fd` | T4.6 | `auditoria/reportes/19_despliegue_runbook_T4.6.md` | Runbook de operaciones y rollback |
+
+**Estado de cierre:** las 21 verificaciones técnicas están marcadas ✅ y el bloque de firmas permanece sin completar. Antes de la firma definitiva quedan pendientes: contrato/factura de compra de Twelve Data (`ACTA_LICENCIA_TWELVE_DATA.md` §5, bloquea go-live según ADR-06 §5), rotación de claves locales expuestas, configuración de `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `MARKET_UPDATE_SECRET` y `MARKET_WEBHOOK_SECRET` en Vercel, activación de crons y ejecución de pentest OWASP ZAP y prueba de carga k6 (Sprint 7). Detalle completo en `architecture/task_plan.md` §16 y `architecture/progress.md` §5.
 
 **Notas:**
 - Este checklist debe completarse antes de cada despliegue a producción.
