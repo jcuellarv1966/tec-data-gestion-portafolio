@@ -6,7 +6,7 @@ export default function RecuperarContrasena() {
       <div className="w-full max-w-md p-8 bg-white border border-slate-200 rounded-2xl shadow-sm">
         <div className="text-center mb-8">
           <div className="w-12 h-12 bg-tec-primary rounded-lg flex items-center justify-center mx-auto mb-4">
-            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           </div>
           <h2 className="text-2xl font-bold text-tec-text">Recuperar contraseña</h2>
           <p className="text-sm text-tec-muted mt-2">Ingresa tu correo electrónico para restablecer el acceso</p>
@@ -24,7 +24,8 @@ export default function RecuperarContrasena() {
 
           <div className="mt-6 p-3 bg-blue-50 rounded-xl border border-blue-200">
             <div className="flex items-start gap-2">
-              <span className="text-blue-600 flex-shrink-0 mt-0.5" aria-label="Advertencia">⚠</span>
+              <span className="text-blue-600 flex-shrink-0 mt-0.5" aria-hidden="true">⚠</span>
+              <span className="sr-only">Advertencia</span>
               <div className="text-xs text-blue-800 leading-relaxed">
                 <strong className="font-bold">Enlace válido por 60 minutos.</strong><br />
                 No compartas el enlace con terceros.

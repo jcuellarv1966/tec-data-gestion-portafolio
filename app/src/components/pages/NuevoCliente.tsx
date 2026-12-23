@@ -40,7 +40,7 @@ export default function NuevoCliente() {
             </div>
             <div className="space-y-2">
               <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Perfil de riesgo</label>
-              <select className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none">
+              <select className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Perfil de riesgo">
                 <option>Conservador</option>
                 <option>Moderado</option>
                 <option>Agresivo</option>
@@ -52,7 +52,7 @@ export default function NuevoCliente() {
             </div>
             <div className="space-y-2">
               <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">País de residencia</label>
-              <select className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none">
+              <select className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="País de residencia">
                 <option>Costa Rica</option>
                 <option>México</option>
                 <option>Colombia</option>
@@ -66,11 +66,11 @@ export default function NuevoCliente() {
             <h3 className="text-xs font-semibold text-tec-muted uppercase tracking-wider mb-4">Documentos KYC</h3>
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div className="aspect-square bg-slate-100 border border-slate-200 rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-tec-primary transition-colors">
-                <div className="w-10 h-10 text-tec-muted">📄</div>
+                <div className="w-10 h-10 text-tec-muted" aria-hidden="true">📄</div>
                 <p className="text-xs text-tec-muted">Identificación oficial</p>
               </div>
               <div className="aspect-square bg-slate-100 border border-slate-200 rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-tec-primary transition-colors">
-                <div className="w-10 h-10 text-tec-muted">📄</div>
+                <div className="w-10 h-10 text-tec-muted" aria-hidden="true">📄</div>
                 <p className="text-xs text-tec-muted">Comprobante de domicilio</p>
               </div>
             </div>

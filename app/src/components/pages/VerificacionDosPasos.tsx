@@ -77,8 +77,8 @@ export default function VerificacionDosPasos() {
     <div className="flex h-screen items-center justify-center bg-slate-50">
       <div className="w-full max-w-md p-8 bg-white border border-slate-200 rounded-3xl shadow-lg">
         <div className="text-center mb-8">
-          <div className="w-14 h-14 bg-tec-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-blue-500/20">
-            <Shield className="w-7 h-7 text-white" />
+          <div className="w-14 h-14 bg-tec-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-blue-500/20" aria-label="Icono de seguridad">
+            <Shield className="w-7 h-7 text-white" aria-hidden="true" />
           </div>
           <h2 className="text-2xl font-bold text-tec-text">Verificación en Dos Pasos (MFA)</h2>
           <p className="text-sm text-tec-muted mt-2">Ingresa el código TOTP de 6 dígitos para acceder al sistema (T3.5)</p>
@@ -86,7 +86,7 @@ export default function VerificacionDosPasos() {
 
         {exito ? (
           <div className="py-8 text-center space-y-4">
-            <CheckCircle2 size={54} className="text-tec-success mx-auto animate-bounce" />
+            <CheckCircle2 size={54} className="text-tec-success mx-auto animate-bounce" aria-hidden="true" />
             <h3 className="text-xl font-bold text-tec-text">¡Verificación Exitosa!</h3>
             <p className="text-sm text-tec-muted">Estableciendo sesión segura con Supabase Auth...</p>
           </div>
@@ -94,7 +94,7 @@ export default function VerificacionDosPasos() {
           <form onSubmit={handleVerify} className="space-y-6">
             {errorMsg && (
               <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
-                <AlertCircle size={18} /> {errorMsg}
+                <AlertCircle size={18} aria-hidden="true" /> {errorMsg}
               </div>
             )}
 
@@ -121,7 +121,7 @@ export default function VerificacionDosPasos() {
                 disabled={reenviando}
                 className="text-xs text-tec-primary font-semibold hover:underline inline-flex items-center gap-1.5"
               >
-                <RefreshCw size={12} className={reenviando ? 'animate-spin' : ''} /> ¿No recibiste el código? Reenviar código
+                <RefreshCw size={12} className={reenviando ? 'animate-spin' : ''} aria-hidden="true" /> ¿No recibiste el código? Reenviar código
               </button>
             </div>
 

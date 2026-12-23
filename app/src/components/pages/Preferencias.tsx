@@ -95,7 +95,8 @@ export default function Preferencias() {
             <div className="p-6 bg-amber-50 border border-amber-200 rounded-xl">
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center">
-                  <span className="text-white text-xs font-bold" aria-label="Advertencia">⚠</span>
+                  <span className="text-white text-xs font-bold" aria-hidden="true">⚠</span>
+                  <span className="sr-only">Advertencia</span>
                 </div>
                 <div className="flex-1">
                   <h3 className="text-sm font-bold text-amber-800">Aviso de riesgo</h3>

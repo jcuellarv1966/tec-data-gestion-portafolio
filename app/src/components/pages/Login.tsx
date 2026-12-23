@@ -59,13 +59,14 @@ export default function Login() {
           </div>
 
           <button type="button" className="w-full bg-white text-tec-text border border-slate-200 font-bold px-4 py-3 rounded-xl hover:bg-slate-50 transition-colors mt-2" aria-label="Iniciar sesión con Google Workspace">
-            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.19-2.25H12v4.26h5.19c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.76 3.28-7.94zm-8.43-2.25c-.28-.12-.56-.18-.85-.18-1.13 0-2.05.68-2.36 1.64-1.14-1.25-2.84-2-4.8-2-2.95 0-4.97 2.04-4.97 4.54 0 .57.12 1.06.31 1.48-1.54-.11-2.73-1.14-2.73-2.47 0-1.69.94-3.14 2.38-3.96 1.58-.87 3.52-.97 5.69-.97 4.73 0 5.82 3.86 5.82 7.09 0 .43-.02.85-.05 1.26h-2.02c-.18-1.29-.84-2.25-2.08-2.79v-.01zm-11.26 2.25c-.28-.12-.56-.18-.85-.18-1.13 0-2.05.68-2.36 1.64-1.14-1.25-2.84-2-4.8-2-2.95 0-4.97 2.04-4.97 4.54 0 .57.12 1.06.31 1.48-1.54-.11-2.73-1.14-2.73-2.47 0-1.69.94-3.14 2.38-3.96 1.58-.87 3.52-.97 5.69-.97 4.73 0 5.82 3.86 5.82 7.09 0 .43-.02.85-.05 1.26h-2.02c-.18-1.29-.84-2.25-2.08-2.79v-.01z"/></svg>
+            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.19-2.25H12v4.26h5.19c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.76 3.28-7.94zm-8.43-2.25c-.28-.12-.56-.18-.85-.18-1.13 0-2.05.68-2.36 1.64-1.14-1.25-2.84-2-4.8-2-2.95 0-4.97 2.04-4.97 4.54 0 .57.12 1.06.31 1.48-1.54-.11-2.73-1.14-2.73-2.47 0-1.69.94-3.14 2.38-3.96 1.58-.87 3.52-.97 5.69-.97 4.73 0 5.82 3.86 5.82 7.09 0 .43-.02.85-.05 1.26h-2.02c-.18-1.29-.84-2.25-2.08-2.79v-.01zm-11.26 2.25c-.28-.12-.56-.18-.85-.18-1.13 0-2.05.68-2.36 1.64-1.14-1.25-2.84-2-4.8-2-2.95 0-4.97 2.04-4.97 4.54 0 .57.12 1.06.31 1.48-1.54-.11-2.73-1.14-2.73-2.47 0-1.69.94-3.14 2.38-3.96 1.58-.87 3.52-.97 5.69-.97 4.73 0 5.82 3.86 5.82 7.09 0 .43-.02.85-.05 1.26h-2.02c-.18-1.29-.84-2.25-2.08-2.79v-.01z"/></svg>
             Google Workspace
           </button>
 
           <div className="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
             <div className="flex items-start gap-2">
-              <span className="text-amber-600 flex-shrink-0 mt-0.5" aria-label="Advertencia">⚠</span>
+              <span className="text-amber-600 flex-shrink-0 mt-0.5" aria-hidden="true">⚠</span>
+              <span className="sr-only">Advertencia</span>
               <div className="text-xs text-amber-800 leading-relaxed">
                 <strong className="font-bold">Sin licencia comercial vigente</strong><br />
                 Los datos de mercado se mostrarán en modo simulación.
