@@ -8,7 +8,7 @@
 |---|--------------|-----------|---------|
 | 1 | `Archivo de configuración vitest.config.ts` | ✅ PASS | vitest.config.ts presente |
 | 2 | `Archivo de pruebas de renderizado DOM` | ✅ PASS | pages.test.tsx presente |
-| 3 | `Ejecución de pruebas de renderizado DOM (vitest)` | ✅ PASS | 4 pruebas pasadas, 0 fallidas |
+| 3 | `Ejecución de pruebas de renderizado DOM (vitest)` | ✅ PASS | 8 pruebas pasadas, 0 fallidas |
 
 ## Conclusión
 

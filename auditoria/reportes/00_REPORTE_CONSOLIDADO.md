@@ -1,6 +1,6 @@
 # 📑 AUDITORÍA COMPLETA — TEC DATA APP
 
-Generado: 2026-12-23T06:01:34.830Z
+Generado: 2026-12-23T14:47:44.622Z
 
 ## Secciones
 1. [Resumen ejecutivo](./01_resumen_ejecutivo.md)

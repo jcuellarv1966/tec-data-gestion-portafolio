@@ -10,6 +10,9 @@
 /dist-ssr
 *.local
 
+# Cobertura de pruebas
+/coverage
+
 # Variables de entorno
 .env
 .env.local

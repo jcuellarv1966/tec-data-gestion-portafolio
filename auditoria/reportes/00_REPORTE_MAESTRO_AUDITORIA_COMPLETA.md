@@ -2,8 +2,8 @@
 
 ## Sistema de Gestión Integral de Activos Financieros
 
-- **Fecha de auditoría:** 23/12/2026, 1:10:32 a. m.
-- **Fecha UTC:** 2026-12-23T06:10:32.685Z
+- **Fecha de auditoría:** 23/12/2026, 9:47:53 a. m.
+- **Fecha UTC:** 2026-12-23T14:47:53.601Z
 - **App:** Tec Data · SPA React 19 + Vite 7 + Tailwind CSS 4
 - **Producción:** https://tec-data-gestion-portafolio-r1ym.vercel.app (Vercel)
 - **Local:** http://127.0.0.1:5173 (Vite dev server)
@@ -28,9 +28,9 @@
 | Proveedores de mercado real | 5 / 5 | ✅ |
 | Consistencia de precios reales | 6 / 6 | ✅ |
 | Pruebas de resiliencia proveedores | 4 / 4 | ✅ |
-| Stress Local (RPS) | 3072.67 | ✅ |
-| Stress Producción (RPS) | 125.25 | ✅ |
-| Stress /mercado (RPS) | 73.72 | ✅ |
+| Stress Local (RPS) | 3219.49 | ✅ |
+| Stress Producción (RPS) | 166.14 | ✅ |
+| Stress /mercado (RPS) | 86.24 | ✅ |
 
 ### Veredicto general
 
@@ -49,11 +49,11 @@ Los precios siguientes se obtuvieron en tiempo real de proveedores públicos **s
 
 | Activo | Símbolo | Precio (USD) | Cambio 24h | Proveedor | Estado | Respuesta (ms) |
 |--------|---------|--------------|------------|-----------|--------|----------------|
-| XAU/USD | XAU/USD | 3592,80 | +0,00% | Gold API | OK | 608.2815 |
-| XAG/USD | XAG/USD | 41,03 | +0,00% | Gold API | OK | 573.534416 |
-| HG/USD | HG/USD | 5,36 | +0,00% | Gold API | OK | 187.627791 |
-| BTC/USD | BTC/USD | 47.143,04 | +5,22% | Binance | OK | 645.596334 |
-| ETH/USD | ETH/USD | 1521,70 | +4,09% | Binance | OK | 275.247292 |
+| XAU/USD | XAU/USD | 3587,02 | +0,00% | Gold API | OK | 536.095167 |
+| XAG/USD | XAG/USD | 41,24 | +0,00% | Gold API | OK | 469.267708 |
+| HG/USD | HG/USD | 5,36 | +0,00% | Gold API | OK | 178.800709 |
+| BTC/USD | BTC/USD | 46.570,61 | +2,60% | Binance | OK | 309.457709 |
+| ETH/USD | ETH/USD | 1495,44 | +1,46% | Binance | OK | 262.808084 |
 
 > **Nota:** Twelve Data y Finnhub requieren clave de API (`VITE_TWELVE_DATA_API_KEY`, `VITE_FINNHUB_API_KEY`) que no está configurada en el entorno actual. Las acciones (AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA) y el petróleo (WTI/USD) usan fallback a mockData cuando no hay clave configurada.
 
@@ -83,7 +83,7 @@ Se verificó que el shell de la SPA es consistente (HTML válido, `id="root"`, a
 | Scripts referenciados | ✅ | ✅ |
 | CSS referenciado | ✅ | ✅ |
 | Asset JS: client | ✅ | — |
-| Asset JS: main.tsx?t=1797974120752 | ✅ | — |
+| Asset JS: main.tsx?t=1798036964104 | ✅ | — |
 | Asset JS: index-ro0IlpGb.js | — | ✅ |
 
 ### Consistencia de precios reales del mercado
@@ -92,11 +92,11 @@ Se verificó que los precios reales obtenidos de proveedores coincidan con los s
 
 | Activo | Símbolo | Proveedor esperado | Proveedor real | Precio real | Consistente |
 |--------|---------|--------------------|----------------|-------------|-------------|
-| Oro | XAU/USD | Gold API | Gold API | 3592,80 | ✅ |
-| Plata | XAG/USD | Gold API | Gold API | 41,03 | ✅ |
+| Oro | XAU/USD | Gold API | Gold API | 3587,02 | ✅ |
+| Plata | XAG/USD | Gold API | Gold API | 41,24 | ✅ |
 | Cobre | HG/USD | Gold API | Gold API | 5,36 | ✅ |
-| Bitcoin | BTC/USD | Binance | Binance | 47.143,04 | ✅ |
-| Ethereum | ETH/USD | Binance | Binance | 1521,70 | ✅ |
+| Bitcoin | BTC/USD | Binance | Binance | 46.570,61 | ✅ |
+| Ethereum | ETH/USD | Binance | Binance | 1495,44 | ✅ |
 
 > **Formato de precios:** Todos los precios reales respetan el formato es-ES (separador de miles con punto, decimales con coma).
 
@@ -110,9 +110,9 @@ Se verificó que los precios reales obtenidos de proveedores coincidan con los s
 | Concurrencia | 25 | 25 |
 | Éxitos (HTTP 200) | 150 | 150 |
 | Fallos | 0 | 0 |
-| Throughput (RPS) | 3072.67 | 125.25 |
-| Tiempo promedio (ms) | 7.5 | 161.05 |
-| Tiempo p95/p99 (ms) | 13.81 / 24.78 | 312.35 / 378.95 |
+| Throughput (RPS) | 3219.49 | 166.14 |
+| Tiempo promedio (ms) | 7.22 | 137.08 |
+| Tiempo p95/p99 (ms) | 12.89 / 15.19 | 292.34 / 309.65 |
 | Tasa de éxito | 100 % | 100 % |
 
 ### Stress de mercado — ruta `/mercado` (producción)
@@ -123,9 +123,9 @@ Se verificó que los precios reales obtenidos de proveedores coincidan con los s
 | Concurrencia | 15 |
 | Éxitos (HTTP 200) | 60 |
 | Fallos | 0 |
-| Throughput (RPS) | 73.72 |
-| Tiempo promedio (ms) | 180.61 |
-| Tiempo p90/p99 (ms) | 317.010375 / 379.669541 |
+| Throughput (RPS) | 86.24 |
+| Tiempo promedio (ms) | 157.8 |
+| Tiempo p90/p99 (ms) | 300.77425 / 315.297791 |
 | Tasa de éxito | 100 % |
 
 > **Veredicto:** La aplicación soporta la carga de prueba sin fallos significativos en todos los entornos testeados.
@@ -149,7 +149,7 @@ Se verificó que los precios reales obtenidos de proveedores coincidan con los s
 |---|--------------|-----------|---------|
 | 1 | Archivo de configuración vitest.config.ts | ✅ PASS | vitest.config.ts presente |
 | 2 | Archivo de pruebas de renderizado DOM | ✅ PASS | pages.test.tsx presente |
-| 3 | Ejecución de pruebas de renderizado DOM (vitest) | ✅ PASS | 4 pruebas pasadas, 0 fallidas |
+| 3 | Ejecución de pruebas de renderizado DOM (vitest) | ✅ PASS | 8 pruebas pasadas, 0 fallidas |
 
 ### Pruebas E2E (Playwright, navegador real)
 
@@ -157,7 +157,7 @@ Se verificó que los precios reales obtenidos de proveedores coincidan con los s
 |---|--------------|-----------|---------|
 | 1 | Archivo de configuración playwright.config.ts | ✅ PASS | playwright.config.ts presente |
 | 2 | Archivo de pruebas E2E (Playwright) | ✅ PASS | app.e2e.ts presente |
-| 3 | Ejecución de pruebas E2E (Playwright) | ✅ PASS | 5 pruebas pasadas, 0 fallidas |
+| 3 | Ejecución de pruebas E2E (Playwright) | ✅ PASS | 8 pruebas pasadas, 0 fallidas |
 
 ## 8. Resiliencia ante Fallos de Proveedores de Mercado
 
@@ -217,5 +217,5 @@ No se detectaron errores durante la auditoría.
 
 ---
 
-*Reporte generado automáticamente el 23/12/2026, 1:10:32 a. m. (2026-12-23T06:10:32.685Z).*
+*Reporte generado automáticamente el 23/12/2026, 9:47:53 a. m. (2026-12-23T14:47:53.601Z).*
 *Scripts de auditoría: `auditoria/scripts/auditoria_app.mjs`, `auditoria/scripts/auditoria_mercado_real.mjs`, `auditoria/scripts/generar_reporte_maestro.mjs`*

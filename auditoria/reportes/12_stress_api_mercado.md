@@ -6,8 +6,8 @@
 
 | Endpoint | Método | Sin autenticación | Status | Estado | Detalle | Tiempo (ms) |
 | --- | --- | --- | --- | --- | --- | --- |
-| /api/market-update | POST | true | 405 | HTTP 405 | Respuesta inesperada | 315.757542 |
-| /api/market-webhook | POST | true | 405 | HTTP 405 | Respuesta inesperada | 332.372417 |
+| /api/market-update | POST | true | 405 | HTTP 405 | Respuesta inesperada | 292.250083 |
+| /api/market-webhook | POST | true | 405 | HTTP 405 | Respuesta inesperada | 292.194708 |
 
 ## Stress contra ruta /mercado (producción)
 
@@ -18,14 +18,14 @@
 | Concurrencia | 15 |
 | Éxitos (HTTP 200) | 60 |
 | Fallos | 0 |
-| Throughput (RPS) | 73.72 |
-| Tiempo total (ms) | 813.87 |
-| Tiempo promedio (ms) | 180.61 |
-| Tiempo mínimo (ms) | 97.973292 |
-| Tiempo máximo (ms) | 379.669541 |
-| p50 (ms) | 124.400375 |
-| p90 (ms) | 317.010375 |
-| p99 (ms) | 379.669541 |
+| Throughput (RPS) | 86.24 |
+| Tiempo total (ms) | 695.7 |
+| Tiempo promedio (ms) | 157.8 |
+| Tiempo mínimo (ms) | 90.358666 |
+| Tiempo máximo (ms) | 315.297791 |
+| p50 (ms) | 99.589917 |
+| p90 (ms) | 300.77425 |
+| p99 (ms) | 315.297791 |
 | Tasa de éxito | 100 % |
 
 ## Veredicto

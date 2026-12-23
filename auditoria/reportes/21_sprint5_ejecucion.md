@@ -61,7 +61,7 @@ Se ejecutaron las 7 tareas planificadas (T5.1–T5.7), cerrando los bloqueos de 
 | `python3 tools/test_rls.py` | ✅ 14/14 tablas con RLS activo |
 | `python3 tools/test_security_sprint3.py` | ✅ Triggers y `SECURITY DEFINER` PASS |
 
-> **Nota RNF-04:** Se intentó `npx vitest run --coverage` pero el paquete `@vitest/coverage-v8` no está instalado. La generación del reporte de cobertura ≥ 85 % queda pendiente de instalar esa dependencia.
+> **Nota RNF-04:** Se instaló `@vitest/coverage-v8@3.2.7` y se generó el reporte de cobertura (`auditoria/reportes/22_cobertura_pruebas_RNF04.md`). La medición real es **12,69 % global** (72–100 % en los 7 archivos con pruebas unitarias), por debajo de la meta ≥ 85 % de lógica crítica. RNF-04 permanece parcial hasta ampliar las pruebas.
 
 ---
 

@@ -8,7 +8,7 @@
 |---|--------------|-----------|---------|
 | 1 | `Archivo de configuración playwright.config.ts` | ✅ PASS | playwright.config.ts presente |
 | 2 | `Archivo de pruebas E2E (Playwright)` | ✅ PASS | app.e2e.ts presente |
-| 3 | `Ejecución de pruebas E2E (Playwright)` | ✅ PASS | 5 pruebas pasadas, 0 fallidas |
+| 3 | `Ejecución de pruebas E2E (Playwright)` | ✅ PASS | 8 pruebas pasadas, 0 fallidas |
 
 ## Conclusión
 

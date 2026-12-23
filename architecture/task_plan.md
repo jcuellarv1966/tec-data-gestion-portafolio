@@ -418,7 +418,7 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 | RNF-01 | Disponibilidad 99,5 % mensual | ❌ | Sin monitor continuo de uptime |
 | RNF-02 | LCP < 2,5 s en 4G | ✅* | `4cd6d99` bundle −84,5 %; rutas 321–457 ms; sin Lighthouse/RUM 4G |
 | RNF-03 | Cotizaciones < 5 s | ✅ | Latencias reales 188–646 ms (`09_datos_mercado_real.md`) |
-| RNF-04 | Cobertura pruebas ≥ 85 % | ⚠️ Parcial | 8 pruebas Vitest + 8 E2E; falta instalar `@vitest/coverage-v8` para reporte de cobertura |
+| RNF-04 | Cobertura pruebas ≥ 85 % | ⚠️ Parcial | `@vitest/coverage-v8@3.2.7` instalado y medición ejecutada: **12,69 % global** (72–100 % en 7 archivos con pruebas); meta ≥ 85 % aún no alcanzada (reporte 22) |
 | RNF-05 | MFA y RLS en todas las tablas | ✅* | `test_rls.py` 14/14 + `test_security_sprint3.py` PASS; MFA en modo simulación |
 | RNF-06 | Trazabilidad 100 % en `audit_log` | ✅ | `003_trigger_audit_rls.sql` |
 | RNF-07 | Accesibilidad WCAG 2.2 AA | ✅* | `d75cf1b` 8 componentes; sin axe; `prefers-reduced-motion` pendiente |
@@ -482,12 +482,12 @@ Cerrar el entregable P0 del plan canónico — **carteras, holdings, transaccion
 
 ### 18.5 Definition of Done (DoD)
 
-- [ ] Código revisado y compilando (`npm run build` + `npx tsc --noEmit` en verde)
-- [ ] Pruebas Vitest y Playwright en verde (incluyendo nuevos flujos T5.1–T5.6)
-- [ ] Cobertura de lógica crítica reportada (`vitest --coverage`; avance hacia RNF-04 ≥ 85 %)
-- [ ] Sin secretos versionados ni en bundle (`.env` en `.gitignore`, `***REDACTED***` en docs)
-- [ ] Políticas RLS verificadas en todas las tablas tocadas
-- [ ] Reporte de avance y trazabilidad RF/RNF actualizado en `progress.md` y §17
+- [x] Código revisado y compilando (`npm run build` + `npx tsc --noEmit` en verde)
+- [x] Pruebas Vitest y Playwright en verde (incluyendo nuevos flujos T5.1–T5.6: 8/8 y 8/8)
+- [ ] Cobertura de lógica crítica ≥ 85 % (`vitest --coverage` habilitado; medición real 12,69 % global → ⚠️ pendiente de ampliar pruebas; ver reporte 22)
+- [x] Sin secretos versionados ni en bundle (`.env` en `.gitignore`, `***REDACTED***` en docs)
+- [x] Políticas RLS verificadas en todas las tablas tocadas (`tools/test_rls.py` 14/14 PASS)
+- [x] Reporte de avance y trazabilidad RF/RNF actualizado en `progress.md` y §17
 
 ### 18.6 Requisitos que cierra o avanza
 
@@ -501,18 +501,18 @@ Cerrar el entregable P0 del plan canónico — **carteras, holdings, transaccion
 | RF-11 | ⚠️ Parcial | ✅ Cumplimentado |
 | RNF-04 | ❌ Pendiente | ⚠️ Parcial (reporte de cobertura) |
 
-**Proyección tras Sprint 5:** ≈ 17/38 requisitos cumplidos · 10 parciales · 11 pendientes.
+**Estado verificado tras Sprint 5:** **17/38 requisitos cumplidos · 9 parciales · 12 pendientes** (RNF-04 pasó a parcial al medir 12,69 % de cobertura global; reporte 22).
 
-### 18.7 Sprints siguientes (plan canónico, pendientes de planificación formal)
+### 18.7 Sprints siguientes (plan canónico)
 
-| Sprint | Semanas | Puntos | Enfoque previsto |
-|--------|---------|--------|------------------|
-| **S6** | 13–14 | 18 | RF-01 tarjetas/sparkline, RF-02 series 5 años, RF-13 notificaciones, RF-14/15 reportes y exportación, RF-16/17 CRM y Meta Graph API |
-| **S7** | 15–16 | 17 | RF-18 filtro fecha, RF-19 panel secretos, RF-22 footer, RF-24 persistencia, RNF-01/04/08/09/10/13/14 (uptime, cobertura, navegadores, backup, Sentry, k6 500 usuarios, deuda) + go-live |
+| Sprint | Semanas | Puntos | Enfoque | Estado |
+|--------|---------|--------|---------|--------|
+| **S6** | 13–14 | 18 | RF-01 tarjetas/sparkline, RF-02 series 5 años, RF-13 notificaciones, RF-14/15 reportes y exportación, RF-16/17 CRM y Meta Graph API | 📋 Planificado en §19 |
+| **S7** | 15–16 | 17 | RF-18 filtro fecha, RF-19 panel secretos, RF-22 footer, RF-24 persistencia, RNF-01/04/08/09/10/13/14 (uptime, cobertura ≥ 85 %, navegadores, backup, Sentry, k6 500 usuarios, deuda) + go-live | ⏳ Pendiente de planificación formal |
 
 ---
 
-*Actualizado: 2026-12-23 · Commit de validación `2ae3b0b` · Sprint 5 planificado en §18 · Sprint 6 planificado en §19*
+*Actualizado: 2026-12-23 · Validación `2ae3b0b` · Sprint 5 completado (`85d52fa`, reporte 21) · Sprint 6 planificado (§19, `91edbfc`) · Cobertura medida (reporte 22). Cambios locales pendientes de autorización para subir.*
 
 ---
 

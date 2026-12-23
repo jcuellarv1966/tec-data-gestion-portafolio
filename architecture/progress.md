@@ -2,7 +2,7 @@
 
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
 ** Última actualización:** 2026-12-23
-** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · ✅ **Fase T COMPLETADA** (pruebas unitarias 25/25 y handshake Exit 0: Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) · ✅ **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · ✅ **Sprints 1–4 COMPLETADOS** (Hitos H1–H4) · ✅ **Sprint 4 cerrado el 2026-12-23** (T4.1–T4.6 en commits `4cd6d99`…`4c602fd`; UAT 18/18; manual, revisión de seguridad, checklist y runbook entregados) · ⏸ **Pendiente para go-live definitivo:** firma del checklist, contrato/factura de Twelve Data, rotación de claves locales, variables y crons en Vercel, pentest OWASP ZAP y prueba k6 (Sprint 7 canónico)
+** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · ✅ **Fase T COMPLETADA** (pruebas unitarias 25/25 y handshake Exit 0: Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) · ✅ **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · ✅ **Sprints 1–4 COMPLETADOS** (Hitos H1–H4) · ✅ **Sprint 4 cerrado el 2026-12-23** (T4.1–T4.6 en commits `4cd6d99`…`4c602fd`; UAT 18/18; manual, revisión de seguridad, checklist y runbook entregados) · ✅ **Validación RF/RNF ejecutada (`2ae3b0b`)**: 11/38 cumplidos · 14 parciales · 13 pendientes · ✅ **Sprint 6 planificado (`91edbfc`)** · ✅ **Sprint 5 completado (`85d52fa`)**: 17/38 cumplidos · 9 parciales · 12 pendientes; 8/8 Vitest + 8/8 E2E + cobertura medidas (12,69 % global) · ⏸ **Pendiente para go-live definitivo:** firma del checklist, contrato/factura de Twelve Data (RNF-11 bloqueante), rotación de claves locales, variables y crons en Vercel, cobertura ≥ 85 % de lógica crítica, pentest OWASP ZAP y prueba k6 (Sprint 7 canónico)
 
 ---
 
@@ -74,6 +74,11 @@
 | 62 | 2026-12-23 | S4 · T4.5 | Revisión de seguridad pre-go-live (`691f3d6`) | ✅ 9/9 controles verificados; 1 hallazgo crítico corregido; 6 acciones pendientes documentadas en §8 del reporte 18 |
 | 63 | 2026-12-23 | S4 · T4.6 | Documentación de despliegue y runbook (`4c602fd`) | ✅ `app/src/components/pages/RunbookDespliegue.md` y reporte 19 |
 | 64 | 2026-12-23 | S4 | Alineación de `task_plan.md`, `progress.md` y `GO_LIVE_CHECKLIST.md` con los commits del repo | ✅ T4.1–T4.6 y AC-S4-01…06 sincronizados; checkpoints P y A2 actualizados |
+| 65 | 2026-12-23 | Validación | Validación de 24 RF y 14 RNF contra 48 commits (`2ae3b0b`) | ✅ 11 cumplidos · 14 parciales · 13 pendientes; reporte 20 |
+| 66 | 2026-12-23 | Plan | Actualización de `task_plan.md` con trazabilidad RF/RNF y planificación de Sprint 5 (`3002edd`) | ✅ §17 trazabilidad + §18 Sprint 5 (15 puntos) |
+| 67 | 2026-12-23 | Plan | Planificación de Sprint 6 (`91edbfc`) | ✅ §19: reportes, alertas, CRM y mercado (18 puntos) |
+| 68 | 2026-12-23 | S5 · T5.1–T5.7 | Ejecución del Sprint 5 (`85d52fa`) | ✅ Auth real, alta de carteras con benchmark/horizonte, valoración desde Supabase, KYC persistente, estado real de fuentes; 8/8 Vitest + 8/8 E2E; reporte 21 |
+| 69 | 2026-12-23 | S5 · RNF-04 | Instalación de `@vitest/coverage-v8@3.2.7` y generación de reporte de cobertura (local, sin subir) | ⚠️ 12,69 % global (72–100 % en 7 archivos con pruebas); umbral ≥ 85 % pendiente; reporte 22 |
 
 ---
 
@@ -98,6 +103,8 @@
 | Prueba | Auditoría de resiliencia, consistencia y stress | ✅ 54 rutas HTTP 200 (local + producción); stress 100% éxito; reportes en `auditoria/reportes/` |
 | Prueba | UAT Sprint 4 (T4.4) | ✅ 18/18 casos aprobados (`auditoria/reportes/17_uat_sprint4_T4.4.md`) |
 | Prueba | Build, tipado y accesibilidad tras T4.1/T4.2 | ✅ `npm run build` y `tsc --noEmit` exit 0; 0 errores críticos WCAG (reportes 14 y 15) |
+| Prueba | Sprint 5: Vitest, Playwright, RLS y seguridad | ✅ 8/8 Vitest · 8/8 E2E · `test_rls.py` 14/14 · `test_security_sprint3.py` PASS |
+| Prueba | Cobertura de código (`vitest --coverage`) | ⚠️ 12,69 % statements global; 72–100 % en 7 archivos con pruebas; meta ≥ 85 % aún no alcanzada (reporte 22) |
 
 ---
 
@@ -122,6 +129,9 @@
 - Auditoría Integral: Pruebas de resiliencia, consistencia SPA y stress ejecutadas (54 rutas HTTP 200 OK, stress 100% éxito, throughput superior a 3,300 RPS local y 159 RPS producción).
 - Documentación y PDFs institucionales: Actualizados y regenerados en `diseno_tecdat/documentos/` (Sprint 0, Acta de Credenciales y Licencia, Base de Datos Supabase, Lógica de Negocios, Catálogo Tailwind, Flujo de Interfaces y Reporte de Auditoría).
 - Sprint 4 (H4 · Producto): **Completado el 2026-12-23** en commits `4cd6d99`…`4c602fd`. T4.1 optimización de bundle (−84,5%), T4.2 accesibilidad WCAG 2.2 AA, T4.3 manual de usuario, T4.4 UAT 18/18, T4.5 revisión de seguridad (1 crítico corregido, 9/9 controles), T4.6 runbook de operaciones; T4.7 acta de licencia y T4.8 go-live checklist previamente completados. AC-S4-01…06 alineados en `task_plan.md` §14.3.
+- Validación de requisitos (`2ae3b0b`, reporte 20): 24 RF + 14 RNF contrastados contra 48 commits y código real → 11 cumplidos, 14 parciales, 13 pendientes; go-live bloqueado por RNF-11.
+- Sprint 5 (canónico, `85d52fa`, reporte 21): **Completado** con 7/7 tareas (T5.1–T5.7). Autenticación real con Supabase Auth (login, recuperación, logout, cambio de contraseña), alta de carteras con objetivo/benchmark/horizonte (migración SQL 005), valoración y rentabilidad desde `holdings`/`transactions`/`quotes`, clientes KYC persistentes y estado de fuentes con latencia real. Trazabilidad actualizada: **17/38 cumplidos · 9 parciales · 12 pendientes**.
+- Cobertura de pruebas (reporte 22): `@vitest/coverage-v8@3.2.7` instalado localmente; primera medición 12,69 % global (72–100 % en los 7 archivos con pruebas unitarias), por debajo de la meta ≥ 85 % de lógica crítica.
 
 ---
 
@@ -129,7 +139,10 @@
 
 | # | Acción | Origen | Condición |
 |---|--------|--------|-----------|
-| 1 | Firmar el `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` (PO, Arquitecto, Desarrollador) | `GO_LIVE_CHECKLIST.md` §4 · AC-S4-06 | ⏸ Pendiente |
+| 0 | **No subir cambios al repositorio sin autorización explícita del usuario** | Instrucción del usuario 2026-12-23 | 🔒 Vigente |
+| 1 | Ejecutar Sprint 6 (T6.1–T6.8) | `task_plan.md` §19 | 📋 Planificado |
+| 2 | Ampliar pruebas unitarias hasta ≥ 85 % de lógica crítica | Reporte 22 · RNF-04 | ⏳ Alta |
+| 3 | Firmar el `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` (PO, Arquitecto, Desarrollador) | `GO_LIVE_CHECKLIST.md` §4 · AC-S4-06 | ⏸ Pendiente |
 | 2 | Adjuntar contrato o factura de compra de Twelve Data | `ACTA_LICENCIA_TWELVE_DATA.md` §5 · reporte 18 §8 | 🔴 Bloquea go-live (ADR-06 §5) |
 | 3 | Rotar claves de Supabase y Finnhub expuestas en `app/.env` local | Reporte 18 §8 | ⏳ Alta |
 | 4 | Configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Vercel Production | Reporte 18 §8 | ⏳ Alta |

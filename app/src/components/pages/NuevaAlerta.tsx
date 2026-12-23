@@ -28,23 +28,39 @@ export default function NuevaAlerta() {
     setLoading(true);
     setErrorMsg(null);
 
+    const mapaCondiciones: Record<string, string> = {
+      'Precio mayor a': 'precio >',
+      'Precio menor a': 'precio <',
+      'Variación 24h > +%': 'variacion_24h >',
+      'Volatilidad > %': 'volatilidad >',
+    };
+    const mapaCanales: Record<string, string> = {
+      'Correo + in-app': 'correo+in-app',
+      'Correo': 'correo',
+      'In-app': 'in-app',
+    };
+
     try {
+      const { data: userData, error: authError } = await supabase.auth.getUser();
+      if (authError || !userData.user) {
+        setErrorMsg('Debe iniciar sesión para crear una regla de alerta.');
+        return;
+      }
+
       const { error } = await supabase.from('alerts').insert([
         {
-          asset_symbol: simbolo,
-          condition: condicion,
-          threshold: parseFloat(umbral.replace(',', '.')) || 0,
-          channel: canal,
-          frequency: frecuencia,
-          start_date: vigenteDesde,
-          end_date: vigenteHasta,
-          status: 'active',
-          created_at: new Date().toISOString()
+          profile_id: userData.user.id,
+          simbolo,
+          condicion: mapaCondiciones[condicion] || 'precio >',
+          umbral: parseFloat(umbral.replace(',', '.')) || 0,
+          notificacion: mapaCanales[canal] || 'in-app',
+          estado: 'activa',
         }
       ]);
 
       if (error) {
-        console.warn('Supabase alert insert warning (modo simulación activo):', error.message);
+        setErrorMsg(`No se pudo crear la regla en Supabase: ${error.message}`);
+        return;
       }
 
       setMensajeExito(true);
@@ -80,8 +96,8 @@ export default function NuevaAlerta() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             {errorMsg && (
-              <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
-                <AlertCircle size={18} /> {errorMsg}
+              <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+                <AlertCircle size={18} aria-hidden="true" /> {errorMsg}
               </div>
             )}
 
@@ -89,6 +105,7 @@ export default function NuevaAlerta() {
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Activo Financiero</label>
                 <select
+                  aria-label="Activo Financiero"
                   value={simbolo}
                   onChange={(e) => setSimbolo(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none font-medium"
@@ -104,6 +121,7 @@ export default function NuevaAlerta() {
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Condición de Disparo</label>
                 <select
+                  aria-label="Condición de Disparo"
                   value={condicion}
                   onChange={(e) => setCondicion(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none font-medium"
@@ -111,7 +129,6 @@ export default function NuevaAlerta() {
                   <option value="Precio mayor a">Precio mayor a</option>
                   <option value="Precio menor a">Precio menor a</option>
                   <option value="Variación 24h > +%">Variación 24h &gt; +%</option>
-                  <option value="Variación 24h < -%">Variación 24h &lt; -%</option>
                   <option value="Volatilidad > %">Volatilidad &gt; %</option>
                 </select>
               </div>
@@ -122,6 +139,7 @@ export default function NuevaAlerta() {
                 <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Umbral / Valor objetivo</label>
                 <input
                   type="text"
+                  aria-label="Umbral / Valor objetivo"
                   value={umbral}
                   onChange={(e) => setUmbral(e.target.value)}
                   placeholder="Ej. 100000 o 2.5"
@@ -133,6 +151,7 @@ export default function NuevaAlerta() {
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Canal de Notificación</label>
                 <select
+                  aria-label="Canal de Notificación"
                   value={canal}
                   onChange={(e) => setCanal(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none font-medium"
@@ -147,6 +166,7 @@ export default function NuevaAlerta() {
             <div className="space-y-2">
               <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Frecuencia de Evaluación</label>
               <select
+                aria-label="Frecuencia de Evaluación"
                 value={frecuencia}
                 onChange={(e) => setFrecuencia(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none font-medium"
@@ -163,6 +183,7 @@ export default function NuevaAlerta() {
                 <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Vigente Desde</label>
                 <input
                   type="date"
+                  aria-label="Vigente Desde"
                   value={vigenteDesde}
                   onChange={(e) => setVigenteDesde(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
@@ -172,6 +193,7 @@ export default function NuevaAlerta() {
                 <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Vigente Hasta</label>
                 <input
                   type="date"
+                  aria-label="Vigente Hasta"
                   value={vigenteHasta}
                   onChange={(e) => setVigenteHasta(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
