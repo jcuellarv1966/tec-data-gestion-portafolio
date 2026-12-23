@@ -1,21 +1,40 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import React from 'react';
 
 import Dashboard from './Dashboard';
 import Login from './Login';
+import RecuperarContrasena from './RecuperarContrasena';
+import Preferencias from './Preferencias';
+import NuevaCartera from './NuevaCartera';
 import PaginaNoEncontrada from './PaginaNoEncontrada';
+
+const signInWithPassword = vi.fn().mockResolvedValue({ data: { session: { access_token: 'test' } }, error: null });
+const signOut = vi.fn().mockResolvedValue({ error: null });
+const updateUser = vi.fn().mockResolvedValue({ data: { user: {} }, error: null });
+const resetPasswordForEmail = vi.fn().mockResolvedValue({ data: {}, error: null });
+const insertCartera = vi.fn().mockResolvedValue({ data: [], error: null });
 
 // Mockear Supabase para que no falle por falta de variables de entorno en jsdom
 vi.mock('../../lib/supabase', () => ({
   supabase: {
-    from: vi.fn(() => ({
+    auth: {
+      signInWithPassword: (...args: any[]) => signInWithPassword(...args),
+      signOut: (...args: any[]) => signOut(...args),
+      updateUser: (...args: any[]) => updateUser(...args),
+      resetPasswordForEmail: (...args: any[]) => resetPasswordForEmail(...args),
+      signInWithOAuth: vi.fn().mockResolvedValue({ error: null }),
+    },
+    from: vi.fn((table: string) => ({
       select: vi.fn(() => ({
         limit: vi.fn().mockResolvedValue({ data: [], error: null }),
+        mockResolvedValue: undefined,
+        then: (resolve: any) => resolve({ data: table === 'accounts' ? [{ id: 'acc-1', nombre: 'Cuenta Principal' }] : [], error: null }),
       })),
       insert: vi.fn(() => ({
         select: vi.fn().mockResolvedValue({ data: [], error: null }),
+        then: (resolve: any) => resolve({ data: [], error: null }),
       })),
     })),
     channel: vi.fn(() => ({
@@ -29,6 +48,14 @@ vi.mock('../../lib/supabase', () => ({
 function renderWithRouter(component: React.ReactElement) {
   return render(React.createElement(BrowserRouter, null, component));
 }
+
+beforeEach(() => {
+  signInWithPassword.mockClear();
+  signOut.mockClear();
+  updateUser.mockClear();
+  resetPasswordForEmail.mockClear();
+  insertCartera.mockClear();
+});
 
 describe('Renderizado de páginas (DOM real)', () => {
   it('Dashboard renderiza título, carteras y tabla de activos', () => {
@@ -67,5 +94,49 @@ describe('Renderizado de páginas (DOM real)', () => {
     expect(link).toBeInTheDocument();
     fireEvent.click(link);
     expect(link).toBeInTheDocument();
+  });
+});
+
+describe('Sprint 5 · Autenticación y alta de datos (RF-04, RF-06, RF-07, RF-23)', () => {
+  it('Login llama a signInWithPassword con las credenciales ingresadas', async () => {
+    renderWithRouter(React.createElement(Login));
+    fireEvent.change(screen.getByLabelText(/Correo electrónico/i), { target: { value: 'gestor@tecdata.com' } });
+    fireEvent.change(screen.getByLabelText(/Contraseña/i), { target: { value: 'ClaveSegura123' } });
+    fireEvent.click(screen.getByRole('button', { name: /Entrar/i }));
+
+    await waitFor(() => expect(signInWithPassword).toHaveBeenCalledWith({
+      email: 'gestor@tecdata.com',
+      password: 'ClaveSegura123',
+    }));
+  });
+
+  it('Recuperar contraseña llama a resetPasswordForEmail', async () => {
+    renderWithRouter(React.createElement(RecuperarContrasena));
+    fireEvent.change(screen.getByLabelText(/Correo electrónico/i), { target: { value: 'cliente@tecdata.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /Enviar enlace de recuperación/i }));
+
+    await waitFor(() => expect(resetPasswordForEmail).toHaveBeenCalledWith(
+      'cliente@tecdata.com',
+      expect.objectContaining({ redirectTo: expect.stringContaining('/login') })
+    ));
+    expect(await screen.findByText(/Se envió un enlace de recuperación/i)).toBeInTheDocument();
+  });
+
+  it('Preferencias permite cambiar contraseña con updateUser', async () => {
+    renderWithRouter(React.createElement(Preferencias));
+    fireEvent.change(screen.getByLabelText(/Nueva contraseña/i), { target: { value: 'NuevaClave123' } });
+    fireEvent.change(screen.getByLabelText(/Confirmar contraseña/i), { target: { value: 'NuevaClave123' } });
+    fireEvent.click(screen.getByRole('button', { name: /Actualizar contraseña/i }));
+
+    await waitFor(() => expect(updateUser).toHaveBeenCalledWith({ password: 'NuevaClave123' }));
+    expect(await screen.findByText(/Contraseña actualizada correctamente/i)).toBeInTheDocument();
+  });
+
+  it('NuevaCartera renderiza campos de objetivo, benchmark y horizonte', () => {
+    renderWithRouter(React.createElement(NuevaCartera));
+    expect(screen.getByLabelText(/Nombre de la cartera/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Objetivo \(USD\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Benchmark/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Horizonte/i)).toBeInTheDocument();
   });
 });

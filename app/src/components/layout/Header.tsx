@@ -1,5 +1,6 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Bell, User } from 'lucide-react';
+import { supabase } from '../../lib/supabase.js';
 
 const topMenuItems = [
   { name: 'Dashboard', path: '/' },
@@ -15,7 +16,8 @@ export default function Header({ className }: { className?: string }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     navigate('/login');
   };
 

@@ -1,4 +1,42 @@
+import { useState } from 'react';
+import { supabase } from '../../lib/supabase.js';
+
 export default function Preferencias() {
+  const [nuevaPassword, setNuevaPassword] = useState('');
+  const [confirmarPassword, setConfirmarPassword] = useState('');
+  const [cambiando, setCambiando] = useState(false);
+  const [msgPassword, setMsgPassword] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+
+  const handleCambiarPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsgPassword(null);
+
+    if (nuevaPassword.length < 6) {
+      setMsgPassword({ tipo: 'error', texto: 'La contraseña debe tener al menos 6 caracteres.' });
+      return;
+    }
+    if (nuevaPassword !== confirmarPassword) {
+      setMsgPassword({ tipo: 'error', texto: 'Las contraseñas no coinciden.' });
+      return;
+    }
+
+    setCambiando(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: nuevaPassword });
+      if (error) {
+        setMsgPassword({ tipo: 'error', texto: error.message || 'No se pudo actualizar la contraseña.' });
+        return;
+      }
+      setMsgPassword({ tipo: 'ok', texto: 'Contraseña actualizada correctamente.' });
+      setNuevaPassword('');
+      setConfirmarPassword('');
+    } catch (err: any) {
+      setMsgPassword({ tipo: 'error', texto: err.message || 'Error al actualizar la contraseña.' });
+    } finally {
+      setCambiando(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
@@ -20,7 +58,7 @@ export default function Preferencias() {
               <h3 className="text-sm font-semibold text-tec-muted uppercase tracking-wider mb-6">Perfil de usuario</h3>
               <div className="grid grid-cols-2 gap-6 mb-6">
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center">
+                  <div className="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center" aria-label="Avatar de usuario">
                     <span className="text-sm font-medium text-tec-muted">U</span>
                   </div>
                   <div className="flex-1">
@@ -79,7 +117,7 @@ export default function Preferencias() {
           <div className="card">
             <div className="p-6">
               <h3 className="text-sm font-semibold text-tec-muted uppercase tracking-wider mb-6">Seguridad</h3>
-              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200 mb-4">
                 <div>
                   <p className="text-sm font-medium text-tec-text">Autenticación en dos pasos (MFA)</p>
                   <p className="text-xs text-tec-muted">TOTP activado</p>
@@ -88,6 +126,44 @@ export default function Preferencias() {
                   Activado
                 </span>
               </div>
+
+              <form onSubmit={handleCambiarPassword} className="space-y-3">
+                <p className="text-xs font-semibold text-tec-text">Cambiar contraseña</p>
+                <div>
+                  <label htmlFor="nueva-password" className="text-xs text-tec-muted">Nueva contraseña</label>
+                  <input
+                    id="nueva-password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={nuevaPassword}
+                    onChange={(e) => setNuevaPassword(e.target.value)}
+                    className="mt-1 w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="confirmar-password" className="text-xs text-tec-muted">Confirmar contraseña</label>
+                  <input
+                    id="confirmar-password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={confirmarPassword}
+                    onChange={(e) => setConfirmarPassword(e.target.value)}
+                    className="mt-1 w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+                  />
+                </div>
+                {msgPassword && (
+                  <div role={msgPassword.tipo === 'error' ? 'alert' : 'status'} className={`text-xs px-3 py-2 rounded-lg ${msgPassword.tipo === 'error' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                    {msgPassword.texto}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={cambiando}
+                  className="w-full bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors text-xs disabled:opacity-50"
+                >
+                  {cambiando ? 'Actualizando…' : 'Actualizar contraseña'}
+                </button>
+              </form>
             </div>
           </div>
 

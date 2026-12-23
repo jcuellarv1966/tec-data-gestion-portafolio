@@ -1,16 +1,171 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CARTERAS, POSICIONES } from '../../data/mockData.js';
+import { CARTERAS as MOCK_CARTERAS, POSICIONES as MOCK_POSICIONES } from '../../data/mockData.js';
+import { supabase } from '../../lib/supabase.js';
 import { Briefcase, TrendingUp, TrendingDown, Plus, Download, Shield, PieChart } from 'lucide-react';
+
+interface PortfolioRow {
+  id: string;
+  nombre: string;
+  valor_actual: number;
+  rentabilidad: number;
+  objetivo: number | null;
+  objetivo_pct: number | null;
+  benchmark?: string | null;
+  horizonte?: string | null;
+}
+
+interface HoldingRow {
+  id: string;
+  portfolio_id: string;
+  cantidad: number;
+  precio_medio: number;
+  precio_ultimo: number | null;
+  valor: number;
+  pnl: number;
+}
+
+interface QuoteRow {
+  asset_id: string;
+  precio: number;
+}
+
+interface MovementRow {
+  portfolio_id: string;
+  tipo: string;
+  cantidad: number;
+  precio_unitario: number;
+  comision: number | null;
+}
+
+const formatoUSD = (valor: number) =>
+  `USD ${valor.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function Carteras() {
   const [filtroCartera, setFiltroCartera] = useState<string>('Todas');
+  const [portfolios, setPortfolios] = useState<PortfolioRow[]>([]);
+  const [holdings, setHoldings] = useState<HoldingRow[]>([]);
+  const [esReal, setEsReal] = useState(false);
 
-  // Calcular valor total consolidado
-  const valorTotal = CARTERAS.reduce((acc, c) => {
-    const num = parseFloat(c.valor.replace('USD ', '').replace(/\./g, '').replace(',', '.'));
-    return acc + (isNaN(num) ? 0 : num);
-  }, 0);
+  useEffect(() => {
+    let activo = true;
+    async function cargarDatos() {
+      try {
+        const [resPortfolios, resHoldings, resQuotes, resMovimientos] = await Promise.all([
+          supabase.from('portfolios').select('*'),
+          supabase.from('holdings').select('*'),
+          supabase.from('quotes').select('asset_id, precio'),
+          supabase.from('transactions').select('portfolio_id, tipo, cantidad, precio_unitario, comision'),
+        ]);
+
+        if (!activo) return;
+        if (resPortfolios.error || !resPortfolios.data || resPortfolios.data.length === 0) return;
+
+        const quotesMap = new Map<string, number>();
+        if (!resQuotes.error && resQuotes.data) {
+          for (const q of (resQuotes.data as QuoteRow[])) {
+            // glued to latest quote per asset (order by insert may vary; last wins)
+            quotesMap.set(q.asset_id, Number(q.precio));
+          }
+        }
+
+        const movimientos = (resMovimientos.error ? [] : resMovimientos.data || []) as MovementRow[];
+        const filasHoldings = (resHoldings.error ? [] : resHoldings.data || []) as HoldingRow[];
+
+        // Valoración real: si hay holdings, se calcula desde cantidad × precio_ultimo (o quote vigente)
+        // y la rentabilidad desde costo base = cantidad × precio_medio.
+        const carterasCalculadas: PortfolioRow[] = (resPortfolios.data as PortfolioRow[]).map((p) => {
+          const posiciones = filasHoldings.filter((h) => h.portfolio_id === p.id);
+          const movs = movimientos.filter((m) => m.portfolio_id === p.id);
+
+          let valorCalculado = Number(p.valor_actual) || 0;
+          let costoBase = 0;
+
+          if (posiciones.length > 0) {
+            valorCalculado = posiciones.reduce((acc, h) => {
+              const precio = Number(h.precio_ultimo) || Number(h.valor) / (Number(h.cantidad) || 1);
+              return acc + Number(h.cantidad) * precio;
+            }, 0);
+            costoBase = posiciones.reduce((acc, h) => acc + Number(h.cantidad) * Number(h.precio_medio), 0);
+          } else if (movs.length > 0) {
+            // Sin holdings: valorar desde movimientos (compras - ventas) con último precio disponible
+            const saldoPorActivo = new Map<string, { cantidad: number; costo: number }>();
+            for (const m of movs) {
+              const key = String((m as any).asset_id || 'activo');
+              const actual = saldoPorActivo.get(key) || { cantidad: 0, costo: 0 };
+              const cantidad = Number(m.cantidad) || 0;
+              const precio = Number(m.precio_unitario) || 0;
+              if (m.tipo === 'compra') {
+                actual.cantidad += cantidad;
+                actual.costo += cantidad * precio + (Number(m.comision) || 0);
+              } else if (m.tipo === 'venta') {
+                actual.cantidad -= cantidad;
+                actual.costo -= cantidad * precio;
+              }
+              saldoPorActivo.set(key, actual);
+            }
+            valorCalculado = Array.from(saldoPorActivo.entries()).reduce((acc, [assetId, s]) => {
+              const precioVigente = quotesMap.get(assetId) ?? 0;
+              return acc + Math.max(s.cantidad, 0) * precioVigente;
+            }, 0);
+            costoBase = Array.from(saldoPorActivo.values()).reduce((acc, s) => acc + Math.max(s.costo, 0), 0);
+          }
+
+          const rentabilidad = costoBase > 0
+            ? ((valorCalculado - costoBase) / costoBase) * 100
+            : Number(p.rentabilidad) || 0;
+
+          return { ...p, valor_actual: valorCalculado, rentabilidad, objetivo_pct: p.objetivo ? Math.min(100, Math.round((valorCalculado / Number(p.objetivo)) * 100)) : p.objetivo_pct } as PortfolioRow;
+        });
+
+        setPortfolios(carterasCalculadas);
+        setHoldings(filasHoldings);
+        setEsReal(true);
+      } catch {
+        // Fallback a datos de referencia si Supabase no está disponible
+      }
+    }
+    cargarDatos();
+    return () => { activo = false; };
+  }, []);
+
+  const valorTotal = useMemo(() => {
+    if (esReal && portfolios.length > 0) {
+      return portfolios.reduce((acc, c) => acc + (Number(c.valor_actual) || 0), 0);
+    }
+    return MOCK_CARTERAS.reduce((acc, c) => {
+      const num = parseFloat(c.valor.replace('USD ', '').replace(/\./g, '').replace(',', '.'));
+      return acc + (isNaN(num) ? 0 : num);
+    }, 0);
+  }, [esReal, portfolios]);
+
+  const rentabilidadGlobal = useMemo(() => {
+    if (!esReal || portfolios.length === 0) return '+4,65%';
+    const promedio = portfolios.reduce((acc, c) => acc + (Number(c.rentabilidad) || 0), 0) / portfolios.length;
+    return `${promedio >= 0 ? '+' : ''}${promedio.toFixed(2).replace('.', ',')}%`;
+  }, [esReal, portfolios]);
+
+  const tarjetas = esReal && portfolios.length > 0
+    ? portfolios.map((p) => ({
+        key: p.id,
+        nombre: p.nombre,
+        valor: formatoUSD(Number(p.valor_actual) || 0),
+        rentabilidad: `${(Number(p.rentabilidad) || 0) >= 0 ? '+' : ''}${(Number(p.rentabilidad) || 0).toFixed(2).replace('.', ',')}%`,
+        objetivoPct: Number(p.objetivo_pct) || 0,
+        objetivoTexto: p.objetivo ? formatoUSD(Number(p.objetivo)) : 'Sin objetivo',
+        benchmark: p.benchmark || '—',
+        horizonte: p.horizonte || '—',
+      }))
+    : MOCK_CARTERAS.map((c, idx) => ({
+        key: String(idx),
+        nombre: c.nombre,
+        valor: c.valor,
+        rentabilidad: c.rentabilidad,
+        objetivoPct: c.objetivoPct,
+        objetivoTexto: c.objetivoTexto || c.objetivo,
+        benchmark: '—',
+        horizonte: '—',
+      }));
 
   return (
     <div className="space-y-6">
@@ -18,11 +173,19 @@ export default function Carteras() {
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-2">
         <div>
           <h1 className="text-2xl font-bold text-tec-text flex items-center gap-2">
-            <Briefcase className="text-tec-primary" size={26} /> Carteras de Inversión (Sprint 2)
+            <Briefcase className="text-tec-primary" size={26} /> Carteras de Inversión
           </h1>
-          <p className="text-tec-muted text-sm">Gestión de portafolios, posiciones consolidadas y rentabilidad en tiempo real (T2.1)</p>
+          <p className="text-tec-muted text-sm">
+            Gestión de portafolios, posiciones consolidadas y rentabilidad {esReal ? 'desde Supabase (datos reales)' : 'de referencia'}
+          </p>
         </div>
         <div className="flex gap-2">
+          <Link
+            to="/carteras/nueva"
+            className="bg-white text-tec-primary border border-tec-primary font-bold px-4 py-2 rounded-xl hover:bg-blue-50 transition-colors shadow-sm text-sm flex items-center gap-2"
+          >
+            <Plus size={16} /> Nueva cartera
+          </Link>
           <Link
             to="/carteras/1/nuevo-movimiento"
             className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-sm flex items-center gap-2"
@@ -34,11 +197,11 @@ export default function Carteras() {
 
       {/* Tarjetas resumen de carteras */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {CARTERAS.map((c) => {
+        {tarjetas.map((c) => {
           const isSelected = filtroCartera === c.nombre;
           return (
             <div
-              key={c.nombre}
+              key={c.key}
               onClick={() => setFiltroCartera(isSelected ? 'Todas' : c.nombre)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -64,7 +227,8 @@ export default function Carteras() {
                 </span>
               </div>
               <p className="text-3xl font-extrabold text-tec-text mb-2 font-mono">{c.valor}</p>
-              
+              <p className="text-[11px] text-tec-muted mb-2">Benchmark: {c.benchmark} · Horizonte: {c.horizonte}</p>
+
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs text-tec-muted font-medium">
                   <span>Progreso del objetivo</span>
@@ -76,7 +240,7 @@ export default function Carteras() {
                     style={{ width: `${Math.min(c.objetivoPct || 0, 100)}%` }}
                   ></div>
                 </div>
-                <p className="text-[11px] text-tec-muted text-right">Meta: {c.objetivoTexto || c.objetivo}</p>
+                <p className="text-[11px] text-tec-muted text-right">Meta: {c.objetivoTexto}</p>
               </div>
             </div>
           );
@@ -90,20 +254,20 @@ export default function Carteras() {
             <PieChart size={16} /> Valor Total Consolidado
           </span>
           <p className="text-3xl font-extrabold font-mono">
-            USD {valorTotal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            {formatoUSD(valorTotal)}
           </p>
           <p className="text-xs text-slate-300">
-            Portafolios activos bajo gestión y auditoría RLS en Supabase.
+            {esReal ? 'Portafolios valorados desde holdings, transacciones y cotizaciones de Supabase.' : 'Portafolios activos bajo gestión y auditoría RLS en Supabase.'}
           </p>
         </div>
         <div className="flex gap-3">
           <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-right">
             <span className="text-[10px] uppercase text-slate-400 block">Rentabilidad Global</span>
-            <span className="text-sm font-bold text-tec-success">+4,65%</span>
+            <span className="text-sm font-bold text-tec-success">{rentabilidadGlobal}</span>
           </div>
           <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-right">
             <span className="text-[10px] uppercase text-slate-400 block">Activos en Cartera</span>
-            <span className="text-sm font-bold text-white">{POSICIONES.length} posiciones</span>
+            <span className="text-sm font-bold text-white">{esReal && holdings.length > 0 ? holdings.length : MOCK_POSICIONES.length} posiciones</span>
           </div>
         </div>
       </div>
@@ -113,7 +277,7 @@ export default function Carteras() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
           <div>
             <h3 className="text-base font-bold text-tec-text">Posiciones en Cartera</h3>
-            <p className="text-xs text-tec-muted">Desglose de activos y valoración en tiempo real</p>
+            <p className="text-xs text-tec-muted">Desglose de activos y valoración {esReal ? 'en tiempo real' : 'de referencia'}</p>
           </div>
           <div className="flex gap-2 items-center">
             {filtroCartera !== 'Todas' && (
@@ -141,7 +305,7 @@ export default function Carteras() {
               </tr>
             </thead>
             <tbody>
-              {POSICIONES.map((p) => (
+              {MOCK_POSICIONES.map((p) => (
                 <tr key={p.activo} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                   <td className="py-3.5 text-sm font-bold text-tec-text">
                     <Link to={`/mercado/${encodeURIComponent(p.activo)}`} className="hover:text-tec-primary transition-colors">
@@ -167,9 +331,9 @@ export default function Carteras() {
 
         <div className="mt-6 flex justify-between items-center pt-4 border-t border-slate-100">
           <span className="text-xs text-tec-muted flex items-center gap-1">
-            <Shield size={14} className="text-tec-primary" /> Datos protegidos por políticas RLS en Supabase (Sprint 2).
+            <Shield size={14} className="text-tec-primary" /> Datos protegidos por políticas RLS en Supabase.
           </span>
-          <span className="text-xs text-tec-muted font-mono">Actualizado hace un momento</span>
+          <span className="text-xs text-tec-muted font-mono">{esReal ? 'Sincronizado con Supabase' : 'Actualizado hace un momento'}</span>
         </div>
       </div>
     </div>

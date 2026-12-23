@@ -1,6 +1,6 @@
 # task_plan.md — Plano Maestro del Piloto del Sistema
 
-** Estado:** SPRINT 0 COMPLETADO · SPRINTS 1–4 COMPLETADOS · HITOS H1–H4 ALCANZADOS · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · UAT 18/18 APROBADA · GO-LIVE CHECKLIST Y RUNBOOK ENTREGADOS (alineado con commits `4cd6d99`…`4c602fd`, 2026-12-23) · **VALIDACIÓN DE REQUISITOS DEL PLAN EJECUTADA (`2ae3b0b`): 11/38 CUMPLIDOS · 14/38 PARCIALES · 13/38 PENDIENTES · GO-LIVE BLOQUEADO POR RNF-11 · SPRINT 5 PLANIFICADO (§18)**
+** Estado:** SPRINT 0 COMPLETADO · SPRINTS 1–4 COMPLETADOS · HITOS H1–H4 ALCANZADOS · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · UAT 18/18 APROBADA · GO-LIVE CHECKLIST Y RUNBOOK ENTREGADOS (alineado con commits `4cd6d99`…`4c602fd`, 2026-12-23) · **VALIDACIÓN DE REQUISITOS DEL PLAN EJECUTADA (`2ae3b0b`): 11/38 CUMPLIDOS · 14/38 PARCIALES · 13/38 PENDIENTES · GO-LIVE BLOQUEADO POR RNF-11 · SPRINT 5 COMPLETADO (§18, `21_sprint5_ejecucion.md`): 17/38 CUMPLIDOS · 9 PARCIALES · 12 PENDIENTES · SPRINT 6 PLANIFICADO (§19)**
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
 ** Fecha:** 2026-12-23
 ** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
@@ -371,15 +371,16 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 
 **Fuente:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §7.1 (RF-01..RF-24) y §7.2 (RNF-01..RNF-14)  
 **Validación:** commit `2ae3b0b` · `auditoria/reportes/20_validacion_requisitos_plan_T4.md`  
-**Fecha:** 2026-12-23 · **Estado:** 11 cumplidos · 14 parciales · 13 pendientes (de 38)
+**Actualización:** Sprint 5 (`21_sprint5_ejecucion.md`)  
+**Fecha:** 2026-12-23 · **Estado tras S5:** 17 cumplidos · 9 parciales · 12 pendientes (de 38)
 
 ### 17.1 Resumen por estado
 
 | Categoría | Total | ✅ Cumplidos | ⚠️ Parciales | ❌ Pendientes |
 |-----------|-------|--------------|--------------|---------------|
-| Requisitos Funcionales (RF) | 24 | 7 | 12 | 5 |
-| Requisitos No Funcionales (RNF) | 14 | 4 | 2 | 8 |
-| **Total** | **38** | **11** | **14** | **13** |
+| Requisitos Funcionales (RF) | 24 | 13 | 6 | 5 |
+| Requisitos No Funcionales (RNF) | 14 | 4 | 3 | 7 |
+| **Total** | **38** | **17** | **9** | **12** |
 
 ### 17.2 Requisitos Funcionales
 
@@ -388,14 +389,14 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 | RF-01 | 14 activos con tarjetas y sparkline | S1 | ⚠️ Parcial | Tabla en `Dashboard.tsx`/`Mercado.tsx`; faltan tarjetas y sparkline |
 | RF-02 | Gráfico velas/líneas/puntos, rangos Día–5 años | S1 | ⚠️ Parcial | `DetalleActivo.tsx`: modos ✅, rangos 1D/1S/1M/1A (≤1 año), serie simulada |
 | RF-03 | Filtros por categoría (escritorio y móvil) | S1 | ✅ | `Mercado.tsx` (`7d5237d`) |
-| RF-04 | Login correo/contraseña y recuperación | S3 | ⚠️ Parcial | UI ✅; sin `signInWithPassword` ni `resetPasswordForEmail` |
+| RF-04 | Login correo/contraseña y recuperación | S3 | ✅ | `signInWithPassword`, `resetPasswordForEmail`, `signInWithOAuth` (S5 · `21_sprint5_ejecucion.md`) |
 | RF-05 | Roles admin/gestor/analista/cliente | S3 | ⚠️ Parcial | `004_rbac_roles.sql` + `test_rbac_sprint3.py` PASS; sin UI de gestión |
-| RF-06 | Alta de clientes con KYC y perfil de riesgo | S3 | ⚠️ Parcial | `NuevoCliente.tsx` UI ✅; sin persistencia en `clients` |
-| RF-07 | Crear carteras: objetivo, benchmark, horizonte | S5 | ❌ | Solo visualización de `mockData` (`Carteras.tsx`) |
+| RF-06 | Alta de clientes con KYC y perfil de riesgo | S3 | ✅ | `NuevoCliente.tsx` → `clients` + `Clientes.tsx` desde Supabase (S5) |
+| RF-07 | Crear carteras: objetivo, benchmark, horizonte | S5 | ✅ | `005_portfolios_benchmark_horizonte.sql` + `NuevaCartera.tsx` (S5) |
 | RF-08 | Posiciones y movimientos (compra/venta/dividendo/comisión) | S5 | ✅ | `NuevoMovimiento.tsx` → `transactions` (`74d19bc`) |
-| RF-09 | Valoración diaria y rentabilidad por cartera | S5 | ⚠️ Parcial | Cálculo sobre `mockData`, no desde `transactions` + `quotes` |
+| RF-09 | Valoración diaria y rentabilidad por cartera | S5 | ✅ | `Carteras.tsx` calcula desde `holdings`, `transactions` y `quotes` (S5) |
 | RF-10 | Precios con caché y fallback | S4 | ✅ | `useLiveMarketData.ts` (`41dd9c9`, `7c9ded9`) |
-| RF-11 | Estado de fuentes y última sincronización | S4 | ⚠️ Parcial | `ultimaSincronizacion` ✅; `EstadoFuentes.tsx` estático |
+| RF-11 | Estado de fuentes y última sincronización | S4 | ✅ | `EstadoFuentes.tsx` mide latencia y estado reales por proveedor (S5) |
 | RF-12 | Alertas por precio, variación o volatilidad | S6 | ✅ | `NuevaAlerta.tsx` → `alerts` (`74d19bc`) |
 | RF-13 | Notificaciones por correo y registro en app | S6 | ❌ | Sin envío real (Nivel Rojo) ni bandeja funcional |
 | RF-14 | Reportes de cartera PDF y CSV | S6 | ⚠️ Parcial | UI ✅; sin generación real de archivos |
@@ -407,7 +408,7 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 | RF-20 | Búsqueda global clientes/activos/movimientos | S7 | ✅* | `BusquedaGlobal.tsx` (con datos mock) |
 | RF-21 | Vista responsive con navegación colapsable | S2 | ✅ | `App.tsx`, `Header`, `Navbar`, `Sidebar`, `PanelMóvil` |
 | RF-22 | Aviso de riesgo y licencia en pie de página | S7 | ⚠️ Parcial | Página `/aviso-riesgo` y banners ✅; sin footer |
-| RF-23 | Cambio de contraseña y logout global | S3 | ❌ | Botón "Salir" solo navega; no hay cambio de contraseña |
+| RF-23 | Cambio de contraseña y logout global | S3 | ✅ | `supabase.auth.signOut()` en `Header.tsx` + `updateUser` en `Preferencias.tsx` (S5) |
 | RF-24 | Umbrales y preferencias por usuario | S7 | ⚠️ Parcial | `Preferencias.tsx` UI sin persistencia |
 
 ### 17.3 Requisitos No Funcionales
@@ -417,7 +418,7 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 | RNF-01 | Disponibilidad 99,5 % mensual | ❌ | Sin monitor continuo de uptime |
 | RNF-02 | LCP < 2,5 s en 4G | ✅* | `4cd6d99` bundle −84,5 %; rutas 321–457 ms; sin Lighthouse/RUM 4G |
 | RNF-03 | Cotizaciones < 5 s | ✅ | Latencias reales 188–646 ms (`09_datos_mercado_real.md`) |
-| RNF-04 | Cobertura pruebas ≥ 85 % | ❌ | Sin reporte `vitest --coverage` |
+| RNF-04 | Cobertura pruebas ≥ 85 % | ⚠️ Parcial | 8 pruebas Vitest + 8 E2E; falta instalar `@vitest/coverage-v8` para reporte de cobertura |
 | RNF-05 | MFA y RLS en todas las tablas | ✅* | `test_rls.py` 14/14 + `test_security_sprint3.py` PASS; MFA en modo simulación |
 | RNF-06 | Trazabilidad 100 % en `audit_log` | ✅ | `003_trigger_audit_rls.sql` |
 | RNF-07 | Accesibilidad WCAG 2.2 AA | ✅* | `d75cf1b` 8 componentes; sin axe; `prefers-reduced-motion` pendiente |
@@ -437,7 +438,7 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 
 **Sprint:** S5 · Semanas 11–12 · **15 puntos** · **Numeración canónica** (Plan §9.2)  
 **Origen:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §9.2, §9.4 (P0) · `auditoria/reportes/20_validacion_requisitos_plan_T4.md` §6  
-**Estado:** 📋 PLANIFICADO (pendiente de ejecución)  
+**Estado:** ✅ COMPLETADO (2026-12-23 · `auditoria/reportes/21_sprint5_ejecucion.md`)  
 **Nivel de autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para go-live y comunicaciones reales
 
 ### 18.1 Objetivo del sprint
@@ -448,13 +449,13 @@ Cerrar el entregable P0 del plan canónico — **carteras, holdings, transaccion
 
 | ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado |
 |----|-------|----------|-------------|----------|--------|--------|
-| **T5.1** | Conectar `Login.tsx` y `RecuperarContrasena.tsx` a Supabase Auth (`signInWithPassword`, `resetPasswordForEmail`), manejo de errores y sesión | RF-04 · RNF-05 | Frontend / Backend | 8 | 3 | ⏳ Pendiente |
-| **T5.2** | Implementar `signOut` real en `Header.tsx` y flujo de cambio de contraseña (`updateUser`) | RF-23 | Frontend | 6 | 2 | ⏳ Pendiente |
-| **T5.3** | Alta de carteras con objetivo, benchmark y horizonte; persistencia en `portfolios` | RF-07 | Frontend / Backend | 10 | 3 | ⏳ Pendiente |
-| **T5.4** | Valoración diaria y rentabilidad reales desde `transactions` + `quotes` (reemplazar cálculo sobre `mockData`) | RF-09 | Backend / Frontend | 12 | 3 | ⏳ Pendiente |
-| **T5.5** | Alta de clientes KYC con persistencia real en `clients` (pasar `NuevoCliente.tsx` de UI a Supabase) | RF-06 | Frontend / Backend | 8 | 2 | ⏳ Pendiente |
-| **T5.6** | Estado de fuentes en tiempo real (reemplazar datos estáticos de `EstadoFuentes.tsx` por latencia/estado reales) | RF-11 | Frontend | 4 | 1 | ⏳ Pendiente |
-| **T5.7** | Pruebas unitarias y E2E de los flujos T5.1–T5.6 + verificación RLS de nuevas escrituras | RNF-04 · RNF-05 | QA | 6 | 1 | ⏳ Pendiente |
+| **T5.1** | Conectar `Login.tsx` y `RecuperarContrasena.tsx` a Supabase Auth (`signInWithPassword`, `resetPasswordForEmail`), manejo de errores y sesión | RF-04 · RNF-05 | Frontend / Backend | 8 | 3 | ✅ Completado |
+| **T5.2** | Implementar `signOut` real en `Header.tsx` y flujo de cambio de contraseña (`updateUser`) | RF-23 | Frontend | 6 | 2 | ✅ Completado |
+| **T5.3** | Alta de carteras con objetivo, benchmark y horizonte; persistencia en `portfolios` | RF-07 | Frontend / Backend | 10 | 3 | ✅ Completado |
+| **T5.4** | Valoración diaria y rentabilidad reales desde `transactions` + `quotes` (reemplazar cálculo sobre `mockData`) | RF-09 | Backend / Frontend | 12 | 3 | ✅ Completado |
+| **T5.5** | Alta de clientes KYC con persistencia real en `clients` (pasar `NuevoCliente.tsx` de UI a Supabase) | RF-06 | Frontend / Backend | 8 | 2 | ✅ Completado |
+| **T5.6** | Estado de fuentes en tiempo real (reemplazar datos estáticos de `EstadoFuentes.tsx` por latencia/estado reales) | RF-11 | Frontend | 4 | 1 | ✅ Completado |
+| **T5.7** | Pruebas unitarias y E2E de los flujos T5.1–T5.6 + verificación RLS de nuevas escrituras | RNF-04 · RNF-05 | QA | 6 | 1 | ✅ Completado |
 
 **Total:** 54 h · **15 puntos**
 

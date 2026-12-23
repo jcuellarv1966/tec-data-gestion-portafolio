@@ -1,16 +1,77 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '../../lib/supabase.js';
+
 export default function NuevoCliente() {
+  const navigate = useNavigate();
+  const [nombre, setNombre] = useState('');
+  const [correo, setCorreo] = useState('');
+  const [documento, setDocumento] = useState('');
+  const [perfilRiesgo, setPerfilRiesgo] = useState('moderado');
+  const [telefono, setTelefono] = useState('');
+  const [pais, setPais] = useState('Costa Rica');
+  const [consentimiento, setConsentimiento] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (!nombre.trim() || !correo.trim() || !documento.trim()) {
+      setErrorMsg('Complete los campos obligatorios: nombres, correo y documento de identidad.');
+      return;
+    }
+    if (!consentimiento) {
+      setErrorMsg('Debe autorizar el tratamiento de datos personales para continuar.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await supabase.from('clients').insert([
+        {
+          nombre: nombre.trim(),
+          correo: correo.trim(),
+          documento: documento.trim(),
+          telefono: telefono.trim() || null,
+          perfil_riesgo: perfilRiesgo,
+          estado_kyc: 'pendiente',
+          estado_cuenta: 'activo',
+          fecha_contacto: new Date().toISOString().slice(0, 10),
+        },
+      ]);
+
+      if (error) {
+        setErrorMsg(error.message || 'No se pudo registrar el cliente.');
+        return;
+      }
+      navigate('/clientes');
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Error al conectar con Supabase.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex h-screen items-center justify-center bg-slate-50">
       <div className="w-full max-w-2xl p-8 bg-white border border-slate-200 rounded-2xl shadow-sm">
         <div className="mb-8 text-center">
-          <div className="w-12 h-12 bg-tec-primary rounded-lg flex items-center justify-center mx-auto mb-4">
+          <div className="w-12 h-12 bg-tec-primary rounded-lg flex items-center justify-center mx-auto mb-4" aria-label="Logo Tec Data">
             <span className="text-white font-bold text-lg">TEC</span>
           </div>
           <h2 className="text-2xl font-bold text-tec-text">Nuevo cliente</h2>
-          <p className="text-sm text-tec-muted mt-2">Registro con KYC y consentimiento</p>
+          <p className="text-sm text-tec-muted mt-2">Registro con KYC y consentimiento (RF-06)</p>
         </div>
 
-        <form className="space-y-6">
+        {errorMsg && (
+          <div role="alert" className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm">
+            {errorMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-sm font-semibold text-tec-muted uppercase tracking-wider">Pasos KYC</h3>
             <div className="flex items-center gap-1">
@@ -27,32 +88,32 @@ export default function NuevoCliente() {
 
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Nombres y apellidos</label>
-              <input type="text" placeholder="María Gabriela Rojas" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"  aria-label="María Gabriela Rojas" />
+              <label htmlFor="nombre" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Nombres y apellidos</label>
+              <input id="nombre" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="María Gabriela Rojas" required className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Correo electrónico</label>
-              <input type="email" placeholder="m.rojas@tecdata.com" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"  aria-label="m.rojas@tecdata.com" />
+              <label htmlFor="correo" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Correo electrónico</label>
+              <input id="correo" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="m.rojas@tecdata.com" required className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Documento de identidad</label>
-              <input type="text" placeholder="12.345.678-A" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"  aria-label="12.345.678-A" />
+              <label htmlFor="documento" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Documento de identidad</label>
+              <input id="documento" type="text" value={documento} onChange={(e) => setDocumento(e.target.value)} placeholder="12.345.678-A" required className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Perfil de riesgo</label>
-              <select className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Perfil de riesgo">
-                <option>Conservador</option>
-                <option>Moderado</option>
-                <option>Agresivo</option>
+              <label htmlFor="perfil-riesgo" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Perfil de riesgo</label>
+              <select id="perfil-riesgo" value={perfilRiesgo} onChange={(e) => setPerfilRiesgo(e.target.value)} className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Perfil de riesgo">
+                <option value="conservador">Conservador</option>
+                <option value="moderado">Moderado</option>
+                <option value="agresivo">Agresivo</option>
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Teléfono</label>
-              <input type="tel" placeholder="+506 0000 0000" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"  aria-label="+506 0000 0000" />
+              <label htmlFor="telefono" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Teléfono</label>
+              <input id="telefono" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="+506 0000 0000" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">País de residencia</label>
-              <select className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="País de residencia">
+              <label htmlFor="pais" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">País de residencia</label>
+              <select id="pais" value={pais} onChange={(e) => setPais(e.target.value)} className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="País de residencia">
                 <option>Costa Rica</option>
                 <option>México</option>
                 <option>Colombia</option>
@@ -77,18 +138,18 @@ export default function NuevoCliente() {
           </div>
 
           <div className="flex items-start gap-3 mb-6">
-            <input type="checkbox" id="consentimiento" className="w-4 h-4 rounded border-slate-200 text-tec-primary focus:ring-tec-primary mt-1" />
+            <input type="checkbox" id="consentimiento" checked={consentimiento} onChange={(e) => setConsentimiento(e.target.checked)} className="w-4 h-4 rounded border-slate-200 text-tec-primary focus:ring-tec-primary mt-1" />
             <label htmlFor="consentimiento" className="text-sm text-tec-muted leading-relaxed">
               Autorizo el tratamiento de mis datos personales para fines KYC y acepto los términos y condiciones.
             </label>
           </div>
 
           <div className="flex gap-2">
-            <button type="button" className="w-1/2 bg-white text-tec-text border border-slate-200 font-bold px-4 py-3 rounded-xl hover:bg-slate-50 transition-colors">
+            <button type="button" onClick={() => navigate('/clientes')} className="w-1/2 bg-white text-tec-text border border-slate-200 font-bold px-4 py-3 rounded-xl hover:bg-slate-50 transition-colors">
               Cancelar
             </button>
-            <button type="button" className="w-1/2 bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors">
-              Guardar y continuar
+            <button type="submit" disabled={loading} className="w-1/2 bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50">
+              {loading ? 'Guardando…' : 'Guardar y continuar'}
             </button>
           </div>
         </form>

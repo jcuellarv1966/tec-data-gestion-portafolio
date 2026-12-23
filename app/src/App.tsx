@@ -21,6 +21,7 @@ const SaludSupabase = lazy(() => import('./components/pages/SaludSupabase'));
 const Clientes = lazy(() => import('./components/pages/Clientes'));
 const NuevoCliente = lazy(() => import('./components/pages/NuevoCliente'));
 const Carteras = lazy(() => import('./components/pages/Carteras'));
+const NuevaCartera = lazy(() => import('./components/pages/NuevaCartera'));
 const DetalleCartera = lazy(() => import('./components/pages/DetalleCartera'));
 const NuevoMovimiento = lazy(() => import('./components/pages/NuevoMovimiento'));
 const Alertas = lazy(() => import('./components/pages/Alertas'));
@@ -82,6 +83,7 @@ function App() {
 
                   {/* Carteras */}
                   <ReactRouterRoute path="/carteras" element={<Carteras />} />
+                  <ReactRouterRoute path="/carteras/nueva" element={<NuevaCartera />} />
                   <ReactRouterRoute path="/carteras/:id" element={<DetalleCartera />} />
                   <ReactRouterRoute path="/carteras/:id/nuevo-movimiento" element={<NuevoMovimiento />} />
 

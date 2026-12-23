@@ -1,18 +1,90 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { supabase } from '../../lib/supabase.js';
 
 export default function Login() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    if (!email.trim() || !password) {
+      setErrorMsg('Ingrese su correo electrónico y contraseña.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) {
+        setErrorMsg(error.message || 'Credenciales inválidas. Verifique su correo y contraseña.');
+        return;
+      }
+
+      if (data.session) {
+        // Sesión iniciada: continuar a verificación MFA (RF-23) si el rol es privilegiado,
+        // o al dashboard si no se requiere segundo factor.
+        setSuccessMsg('Sesión iniciada correctamente.');
+        navigate('/login/verify');
+      }
+    } catch (err: any) {
+      setErrorMsg(err.message || 'No fue posible conectar con el servicio de autenticación.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setErrorMsg(null);
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/login/verify` },
+      });
+      if (error) setErrorMsg(error.message || 'No fue posible iniciar sesión con Google Workspace.');
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Error al conectar con Google Workspace.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex h-screen items-center justify-center bg-slate-50">
       <div className="w-full max-w-md p-8 bg-white border border-slate-200 rounded-2xl shadow-sm">
         <div className="mb-8 text-center">
-          <div className="w-12 h-12 bg-tec-primary rounded-lg flex items-center justify-center mx-auto mb-4">
+          <div className="w-12 h-12 bg-tec-primary rounded-lg flex items-center justify-center mx-auto mb-4" aria-label="Logo Tec Data">
             <span className="text-white font-bold text-lg">TD</span>
           </div>
           <h2 className="text-2xl font-bold text-tec-text">TEC DATA</h2>
           <p className="text-sm text-tec-muted mt-2">Gestión Integral de Activos Financieros</p>
         </div>
 
-        <form className="space-y-4">
+        {errorMsg && (
+          <div role="alert" className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm">
+            {errorMsg}
+          </div>
+        )}
+        {successMsg && (
+          <div role="status" className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm">
+            {successMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="email" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">
               Correo electrónico
@@ -20,7 +92,11 @@ export default function Login() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="nombre@tecdata.com"
+              required
               className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
             />
           </div>
@@ -32,21 +108,35 @@ export default function Login() {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="············"
+              required
               className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
             />
           </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <input type="checkbox" id="recordar" className="w-4 h-4 rounded border-slate-200 text-tec-primary focus:ring-tec-primary" />
+              <input
+                type="checkbox"
+                id="recordar"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-200 text-tec-primary focus:ring-tec-primary"
+              />
               <label htmlFor="recordar" className="text-xs text-tec-muted">Recordar sesión</label>
             </div>
             <Link to="/login/recover" className="text-xs font-medium text-tec-primary hover:underline">¿Olvidaste tu contraseña?</Link>
           </div>
 
-          <button type="submit" className="w-full bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors mt-4">
-            Entrar
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors mt-4 disabled:opacity-50"
+          >
+            {loading ? 'Iniciando sesión…' : 'Entrar'}
           </button>
 
           <div className="relative mt-6">
@@ -58,7 +148,13 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="button" className="w-full bg-white text-tec-text border border-slate-200 font-bold px-4 py-3 rounded-xl hover:bg-slate-50 transition-colors mt-2" aria-label="Iniciar sesión con Google Workspace">
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={loading}
+            className="w-full bg-white text-tec-text border border-slate-200 font-bold px-4 py-3 rounded-xl hover:bg-slate-50 transition-colors mt-2 disabled:opacity-50"
+            aria-label="Iniciar sesión con Google Workspace"
+          >
             <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.19-2.25H12v4.26h5.19c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.76 3.28-7.94zm-8.43-2.25c-.28-.12-.56-.18-.85-.18-1.13 0-2.05.68-2.36 1.64-1.14-1.25-2.84-2-4.8-2-2.95 0-4.97 2.04-4.97 4.54 0 .57.12 1.06.31 1.48-1.54-.11-2.73-1.14-2.73-2.47 0-1.69.94-3.14 2.38-3.96 1.58-.87 3.52-.97 5.69-.97 4.73 0 5.82 3.86 5.82 7.09 0 .43-.02.85-.05 1.26h-2.02c-.18-1.29-.84-2.25-2.08-2.79v-.01zm-11.26 2.25c-.28-.12-.56-.18-.85-.18-1.13 0-2.05.68-2.36 1.64-1.14-1.25-2.84-2-4.8-2-2.95 0-4.97 2.04-4.97 4.54 0 .57.12 1.06.31 1.48-1.54-.11-2.73-1.14-2.73-2.47 0-1.69.94-3.14 2.38-3.96 1.58-.87 3.52-.97 5.69-.97 4.73 0 5.82 3.86 5.82 7.09 0 .43-.02.85-.05 1.26h-2.02c-.18-1.29-.84-2.25-2.08-2.79v-.01z"/></svg>
             Google Workspace
           </button>

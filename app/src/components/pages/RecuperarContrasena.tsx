@@ -1,6 +1,39 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { supabase } from '../../lib/supabase.js';
 
 export default function RecuperarContrasena() {
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [enviado, setEnviado] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (!email.trim()) {
+      setErrorMsg('Ingrese su correo electrónico registrado.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/login`,
+      });
+      if (error) {
+        setErrorMsg(error.message || 'No fue posible enviar el enlace de recuperación.');
+        return;
+      }
+      setEnviado(true);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Error al conectar con el servicio de autenticación.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex h-screen items-center justify-center bg-slate-50">
       <div className="w-full max-w-md p-8 bg-white border border-slate-200 rounded-2xl shadow-sm">
@@ -12,14 +45,35 @@ export default function RecuperarContrasena() {
           <p className="text-sm text-tec-muted mt-2">Ingresa tu correo electrónico para restablecer el acceso</p>
         </div>
 
-        <form className="space-y-6">
+        {errorMsg && (
+          <div role="alert" className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm">
+            {errorMsg}
+          </div>
+        )}
+        {enviado && (
+          <div role="status" className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm">
+            Se envió un enlace de recuperación a <strong>{email}</strong>. Revise su bandeja de entrada y spam.
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Correo electrónico</label>
-            <input type="email" placeholder="nombre@tecdata.com" className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" aria-label="Correo electrónico" />
+            <label htmlFor="email" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Correo electrónico</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nombre@tecdata.com"
+              required
+              className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+              aria-label="Correo electrónico"
+            />
           </div>
 
-          <button type="submit" className="w-full bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors">
-            Enviar enlace de recuperación
+          <button type="submit" disabled={loading} className="w-full bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50">
+            {loading ? 'Enviando enlace…' : 'Enviar enlace de recuperación'}
           </button>
 
           <div className="mt-6 p-3 bg-blue-50 rounded-xl border border-blue-200">
