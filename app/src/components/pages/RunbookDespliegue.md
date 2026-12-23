@@ -42,6 +42,25 @@ Este documento describe el procedimiento de despliegue y operaciones de la aplic
 
 **Importante:** Ninguna de estas variables debe versionarse en Git. Configúralas en la consola de Vercel (Settings → Environment Variables).
 
+### 3.4 Configuración de Variables en Vercel (Producción)
+
+Para configurar las variables de entorno en Vercel:
+
+1. Inicia sesión en [Vercel Dashboard](https://vercel.com/dashboard)
+2. Selecciona el proyecto `tec-data-gestion-portafolio`
+3. Ve a **Settings → Environment Variables**
+4. Agrega cada variable con su valor de producción:
+   - `VITE_SUPABASE_URL` — URL del proyecto Supabase
+   - `VITE_SUPABASE_ANON_KEY` — Clave anónima de Supabase
+   - `VITE_FINNHUB_API_KEY` — Clave de API de Finnhub (acciones/índices)
+   - `VITE_TWELVE_DATA_API_KEY` — Clave de Twelve Data (requiere licencia comercial)
+   - `VITE_ALPHA_VANTAGE_API_KEY` — Clave de Alpha Vantage
+   - `MARKET_UPDATE_SECRET` — Secreto para endpoint de actualización de mercado (cron)
+   - `MARKET_WEBHOOK_SECRET` — Secreto para webhooks de proveedores de mercado
+5. Después de agregar cada variable, haz un **Redeploy** para aplicar los cambios
+
+> ⚠️ **Advertencia de seguridad:** Nunca subas un archivo `.env` con valores reales al repositorio. El archivo `app/.env` está en `.gitignore` y solo debe usarse localmente.
+
 ---
 
 ## 4. Procedimiento de Despliegue
