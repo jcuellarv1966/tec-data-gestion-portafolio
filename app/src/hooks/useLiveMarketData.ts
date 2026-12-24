@@ -109,6 +109,11 @@ export function useLiveMarketData() {
   const [error, setError] = useState<string | null>(null);
   const [ultimaSincronizacion, setUltimaSincronizacion] = useState<string>('Hace un momento');
   const montadoRef = useRef(true);
+  const activosRef = useRef(activos);
+  const inicializadoRef = useRef(false);
+
+  // Mantener el ref de activos actualizado sin causar re-renders
+  activosRef.current = activos;
 
   /**
    * Obtiene el precio en vivo para un símbolo específico.
@@ -292,23 +297,31 @@ export function useLiveMarketData() {
     }
   }, [TWELVE_DATA_KEY, FINNHUB_KEY]);
 
-  const fetchLivePrices = async () => {
+  const fetchLivePrices = useCallback(async () => {
     const ahora = Date.now();
     if (ahora - lastFetchTime < 10000) {
       return; // Throttle general de 10s para actualización masiva
     }
     lastFetchTime = ahora;
 
+    // Evitar ejecuciones duplicadas en React StrictMode
+    if (inicializadoRef.current) {
+      return;
+    }
+    inicializadoRef.current = true;
+
     setLoading(true);
     setError(null);
     try {
+      // Usar el ref para tener los activos más recientes sin crear dependencias
+      const activosActuales = activosRef.current;
       const promises = [
         fetch('https://api.gold-api.com/price/XAU').catch(() => null),
         fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT').catch(() => null)
       ];
 
       const responses = await Promise.all(promises);
-      let updatedActivos = [...activos];
+      let updatedActivos = [...activosActuales];
 
       if (responses[0] && responses[0].ok) {
         const goldData = await responses[0].json();
@@ -375,13 +388,13 @@ export function useLiveMarketData() {
     } finally {
       if (montadoRef.current) setLoading(false);
     }
-  };
+  }, [TWELVE_DATA_CONFIGURADO, TWELVE_DATA_KEY, FINNHUB_CONFIGURADO, FINNHUB_KEY]);
 
   useEffect(() => {
     montadoRef.current = true;
     fetchLivePrices();
     return () => { montadoRef.current = false; };
-  }, []);
+  }, [fetchLivePrices]);
 
   return { activos, loading, error, refresh: fetchLivePrices, fetchPrecioSimbolo, ultimaSincronizacion };
 }
