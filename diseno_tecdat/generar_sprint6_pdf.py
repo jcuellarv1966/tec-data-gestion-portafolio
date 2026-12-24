@@ -121,7 +121,7 @@ def build():
         [P("Reportes, alertas, CRM y visualización de mercado en vivo (14/14 tarjetas)",
            st("bt2", fontName="Helvetica-Bold", fontSize=13, leading=18,
               textColor=colors.white))],
-        [P("Semanas 13-14 · 18 puntos · 8 tareas · commits a9ea17b, bd018b4, 1eb2309, ddf3840 · 24 de diciembre de 2026",
+        [P("Semanas 13-14 · 18 puntos · 8 tareas · commits a9ea17b, bd018b4, 1eb2309, ddf3840, 8173fc0 · 24 de diciembre de 2026",
            st("bt3", fontSize=9, leading=13, textColor=colors.HexColor("#bfdbfe")))],
     ], colWidths=[CONTENT_W])
     banda.setStyle(TableStyle([
@@ -148,7 +148,7 @@ def build():
          P("Sprint6_Acta_Execucion.md §2", S_CELL)],
         [P("Criterios de aceptación", S_CELL), P("AC-S6-01/02/03/05 cumplidos; AC-S6-07 parcial; AC-S6-04/06 pendientes (Nivel Rojo)", S_CELL),
          P("Sprint6_Acta_Execucion.md §3", S_CELL)],
-        [P("Mercado en vivo", S_CELL), P("14/14 tarjetas con precio real (Live); historia real de sparklines en 12/14 (SPX/IXIC en respaldo Yahoo 429), verificado en navegador", S_CELL),
+        [P("Mercado en vivo", S_CELL), P("14/14 tarjetas con precio real (Live); historia real de sparklines en 12/14 y velas OHLC agrupadas (SPX/IXIC en respaldo Yahoo 429), verificado en navegador", S_CELL),
          P("GO_LIVE_CHECKLIST.md verif. 10 · commit 1eb2309", S_CELL)],
         [P("Pruebas (T6.7)", S_CELL), P("30 unitarias + 5 E2E en verde; 11 skip (Nivel Rojo / Supabase real)", S_CELL),
          P("pages_sprint6_notificaciones.test.tsx · tests/e2e/sprint6.e2e.ts", S_CELL)],
@@ -186,7 +186,7 @@ def build():
         [P("ID", S_CELL_H), P("Tarea", S_CELL_H), P("Estado", S_CELL_H),
          P("Commit / Evidencia", S_CELL_H)],
         [P("T6.1", S_CELL_B), P("Tarjetas con sparkline (14 activos) y series Día–5 años", S_CELL),
-         P("Completado (local, verificado)", S_CELL), P("a9ea17b + 1eb2309 + ddf3840 · 14/14 (Live) e historia real 12/14 en navegador", S_CELL)],
+         P("Completado (local, verificado)", S_CELL), P("a9ea17b + 1eb2309 + ddf3840 + 8173fc0 · 14/14 (Live), historia real 12/14 y velas OHLC en navegador", S_CELL)],
         [P("T6.2", S_CELL_B), P("Reportes PDF y CSV reales desde Supabase + descarga", S_CELL),
          P("Completado (local)", S_CELL), P("a9ea17b · Reportes.tsx", S_CELL)],
         [P("T6.3", S_CELL_B), P("Exportación de movimientos a CSV con filtros fecha/tipo", S_CELL),
@@ -248,6 +248,8 @@ def build():
          P("GO_LIVE_CHECKLIST.md verif. 10 y §5", S_CELL), P("Este PDF · §5", S_CELL)],
         [P("ddf3840", S_CELL_B), P("Historia real + Dashboard en vivo", S_CELL),
          P("Sprint6_Acta_Execucion.md §10 · GO_LIVE_CHECKLIST.md §5", S_CELL), P("Este PDF · §2 y §5", S_CELL)],
+        [P("8173fc0", S_CELL_B), P("Velas OHLC reales + ritmo Twelve", S_CELL),
+         P("Sprint6_Acta_Execucion.md §10 · GO_LIVE_CHECKLIST.md §5", S_CELL), P("Este PDF · §2 y §5", S_CELL)],
     ], [24 * mm, 50 * mm, 54 * mm, 46 * mm]))
 
     # 5. Fuentes en vivo
@@ -260,7 +262,9 @@ def build():
                "proxies ETF (SLV/CPER/USO), para plata, cobre y crudo; Yahoo Finance vía proxy "
                "propio (/api/yahoo) como fuente adicional. SPX e IXIC quedan en respaldo sintético "
                "anclado al precio en vivo: Yahoo responde HTTP 429 desde esta red y el plan Basic "
-               "de Twelve no incluye índices.", S_BODY))
+               "de Twelve no incluye índices. El gráfico de velas del detalle usa OHLC real agrupado "
+               "(máx. 60 velas; cuerpo open-close, mecha high-low, color por cierre vs apertura), "
+               "verificado en navegador.", S_BODY))
     E.append(Spacer(1, 3 * mm))
     E.append(tabla([
         [P("Grupo", S_CELL_H), P("Proveedor", S_CELL_H), P("Activos", S_CELL_H),
@@ -284,7 +288,8 @@ def build():
                "vivo hasta que Yahoo responda sin 429 (en producción la función serverless usa otro "
                "egreso) o se contrate un plan con índices. La clave de Twelve Data vive solo en "
                "app/.env (gitignored, nunca versionada) y su plan Basic no está licenciado para uso "
-               "comercial (RNF-11).", S_NOTE))
+               "comercial (RNF-11). La cola ritmada (>=8,1 s) puebla las series de forma progresiva "
+               "en la primera carga (~90 s) y la caché de 5 min absorbe montajes repetidos.", S_NOTE))
 
     # 6. Pendientes
     E.append(P("6. Pendientes para go-live y Sprint 7", S_H1))
@@ -307,6 +312,8 @@ def build():
          P("Nivel Rojo autorizado, pendiente en consola", S_CELL)],
         [P("Historia real SPX/IXIC (Yahoo 429 / Twelve Basic sin índices)", S_CELL),
          P("Sprint6_Acta_Execucion.md §10 · commit ddf3840", S_CELL), P("Pendiente: cooldown Yahoo, egreso Vercel o plan superior", S_CELL)],
+        [P("Historia real SPX/IXIC (Yahoo 429 / Twelve Basic sin indices)", S_CELL),
+         P("Sprint6_Acta_Execucion.md §10 · commit 8173fc0", S_CELL), P("Pendiente: cooldown Yahoo, egreso Vercel o plan superior", S_CELL)],
         [P("Pentest OWASP ZAP y prueba de carga k6 (500 usuarios)", S_CELL),
          P("Reporte 18 §8 · Sprint 7 (T7.10)", S_CELL), P("Pendiente (Sprint 7)", S_CELL)],
     ], [68 * mm, 64 * mm, 42 * mm]))
