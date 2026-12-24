@@ -1,7 +1,7 @@
 # 📑 AUDITORÍA COMPLETA — DATOS REALES DEL MERCADO (TEC DATA)
 
-Generado: 2026-12-23T14:47:29.052Z
-**Fecha local:** 23/12/2026, 9:47:29 a. m.
+Generado: 2026-12-24T16:56:05.616Z
+**Fecha local:** 24/12/2026, 11:56:05 a. m.
 
 ## Secciones
 1. [Datos reales del mercado](./09_datos_mercado_real.md)
@@ -13,11 +13,11 @@ Generado: 2026-12-23T14:47:29.052Z
 
 | Activo | Símbolo | Precio (USD) | Cambio 24h | Proveedor | Estado |
 |--------|---------|--------------|------------|-----------|--------|
-| XAU/USD | XAU/USD | 3587,02 | +0,00% | Gold API | OK |
-| XAG/USD | XAG/USD | 41,24 | +0,00% | Gold API | OK |
-| HG/USD | HG/USD | 5,36 | +0,00% | Gold API | OK |
-| BTC/USD | BTC/USD | 46.570,61 | +2,60% | Binance | OK |
-| ETH/USD | ETH/USD | 1495,44 | +1,46% | Binance | OK |
+| XAU/USD | XAU/USD | 3631,11 | +0,00% | Gold API | OK |
+| XAG/USD | XAG/USD | 42,56 | +0,00% | Gold API | OK |
+| HG/USD | HG/USD | 5,41 | +0,00% | Gold API | OK |
+| BTC/USD | BTC/USD | 49.847,74 | +6,36% | Binance | OK |
+| ETH/USD | ETH/USD | 1583,17 | +5,12% | Binance | OK |
 
 ## Estado final
 ✅ **APROBADO — Datos reales del mercado consistentes, app resiliente y endpoints estables.**

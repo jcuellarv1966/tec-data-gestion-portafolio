@@ -10,18 +10,18 @@
 |---------|-------|------------|
 | Peticiones totales | 150 | 150 |
 | Concurrencia | 25 | 25 |
-| Éxitos (HTTP 200) | 150 | 150 |
-| Fallos | 0 | 0 |
+| Éxitos (HTTP 200) | 0 | 150 |
+| Fallos | 150 | 0 |
 | Errores de conexión | 0 | 0 |
-| Throughput (RPS) | 3219.49 | 166.14 |
-| Tiempo total (ms) | 46.59 | 902.85 |
-| Tiempo promedio (ms) | 7.22 | 137.08 |
-| Tiempo mínimo (ms) | 3.27 | 89.34 |
-| Tiempo máximo (ms) | 15.31 | 312.61 |
-| p50 (ms) | 5.88 | 95.08 |
-| p90 (ms) | 12.89 | 292.34 |
-| p99 (ms) | 15.19 | 309.65 |
-| Tasa de éxito | 100 % | 100 % |
+| Throughput (RPS) | 4060.15 | 174.8 |
+| Tiempo total (ms) | 36.94 | 858.1 |
+| Tiempo promedio (ms) | 0 | 130.5 |
+| Tiempo mínimo (ms) | 0 | 89.76 |
+| Tiempo máximo (ms) | 0 | 315.4 |
+| p50 (ms) | 0 | 95.9 |
+| p90 (ms) | 0 | 293.21 |
+| p99 (ms) | 0 | 314.44 |
+| Tasa de éxito | 0 % | 100 % |
 
 ## Interpretación
 
@@ -31,4 +31,4 @@
 
 ## Veredicto
 
-✅ **La app soporta la carga de prueba sin fallos significativos.**
+⚠️ Se detectaron fallos bajo carga. Revisar capacidad del servidor / configuración de Vercel.

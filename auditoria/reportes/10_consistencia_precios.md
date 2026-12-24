@@ -6,11 +6,11 @@
 
 | Activo | Símbolo | Proveedor esperado | Proveedor real | Precio real | Precio mock | Consistente | Detalle |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Oro | XAU/USD | Gold API | Gold API | 3587,02 | 3.657,75 | true | Dato real consistente (3587,02) |
-| Plata | XAG/USD | Gold API | Gold API | 41,24 | 3.657,75 | true | Dato real consistente (41,24) |
-| Cobre | HG/USD | Gold API | Gold API | 5,36 | 3.657,75 | true | Dato real consistente (5,36) |
-| Bitcoin | BTC/USD | Binance | Binance | 46.570,61 | 3.657,75 | true | Dato real consistente (46.570,61) |
-| Ethereum | ETH/USD | Binance | Binance | 1495,44 | 3.657,75 | true | Dato real consistente (1495,44) |
+| Oro | XAU/USD | Gold API | Gold API | 3631,11 | 3.657,75 | true | Dato real consistente (3631,11) |
+| Plata | XAG/USD | Gold API | Gold API | 42,56 | 3.657,75 | true | Dato real consistente (42,56) |
+| Cobre | HG/USD | Gold API | Gold API | 5,41 | 3.657,75 | true | Dato real consistente (5,41) |
+| Bitcoin | BTC/USD | Binance | Binance | 49.847,74 | 3.657,75 | true | Dato real consistente (49.847,74) |
+| Ethereum | ETH/USD | Binance | Binance | 1583,17 | 3.657,75 | true | Dato real consistente (1583,17) |
 | SISTEMA | FORMATO | es-ES | es-ES | — | — | true | Todos los precios reales con formato es-ES válido (puntos miles, coma decimal) |
 
 ## Veredicto

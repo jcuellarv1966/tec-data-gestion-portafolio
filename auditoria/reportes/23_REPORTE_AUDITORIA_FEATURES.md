@@ -1,6 +1,6 @@
 # 🔍 AUDITORÍA DE FEATURES — TEC DATA (Post Sprint 5)
 
-**Fecha:** 23/12/2026, 10:05:03 a. m. · **UTC:** 2026-12-23T15:05:03.264Z
+**Fecha:** 24/12/2026, 11:56:16 a. m. · **UTC:** 2026-12-24T16:56:16.425Z
 **Entornos:** Local (Vite dev) y Producción (Vercel) · **Features auditadas:** 29
 **Datos reales de mercado:** Gold API y Binance (5 activos consultados en vivo)
 
@@ -8,62 +8,62 @@
 
 | Dimensión | Resultado | Estado |
 |---|---|---|
-| Disponibilidad Local | 29 / 29 features | ✅ |
+| Disponibilidad Local | 0 / 29 features | ❌ |
 | Disponibilidad Producción | 29 / 29 features | ✅ |
-| Consistencia SQL ↔ Frontend | 7 / 7 contratos | ✅ |
+| Consistencia SQL ↔ Frontend | 6 / 7 contratos | ❌ |
 | Consistencia precios reales | 5 / 5 activos | ✅ |
 | Resiliencia | 12 / 12 pruebas | ✅ |
-| Stress multirruta Local | 100 % (1928.7 RPS) | ✅ |
-| Stress multirruta Producción | 100 % (78.06 RPS) | ✅ |
-| Errores detectados | 0 | ✅ |
+| Stress multirruta Local | 0 % (2614.78 RPS) | ❌ |
+| Stress multirruta Producción | 100 % (78.97 RPS) | ✅ |
+| Errores detectados | 29 | ⚠️ |
 
 ### Veredicto
 
-✅ **APROBADO — Todas las features auditadas superaron resiliencia, consistencia y stress con datos reales del mercado.**
+⚠️ **REQUIERE ATENCIÓN — Revisar secciones detalladas.**
 
 ## 2. Datos Reales del Mercado Utilizados
 
 | Activo | Símbolo | Precio (USD) | Cambio 24h | Proveedor | Latencia (ms) | Timestamp UTC |
 | --- | --- | --- | --- | --- | --- | --- |
-| XAU/USD | XAU/USD | 3587,02 | +0,00% | Gold API | 536.095167 | 2026-12-23T14:47:26.376Z |
-| XAG/USD | XAG/USD | 41,24 | +0,00% | Gold API | 469.267708 | 2026-12-23T14:47:26.846Z |
-| HG/USD | HG/USD | 5,36 | +0,00% | Gold API | 178.800709 | 2026-12-23T14:47:27.025Z |
-| BTC/USD | BTC/USD | 46.570,61 | +2,60% | Binance | 309.457709 | 2026-12-23T14:47:27.336Z |
-| ETH/USD | ETH/USD | 1495,44 | +1,46% | Binance | 262.808084 | 2026-12-23T14:47:27.600Z |
+| XAU/USD | XAU/USD | 3631,11 | +0,00% | Gold API | 522.914666 | 2026-12-24T16:56:02.521Z |
+| XAG/USD | XAG/USD | 42,56 | +0,00% | Gold API | 472.730541 | 2026-12-24T16:56:02.995Z |
+| HG/USD | HG/USD | 5,41 | +0,00% | Gold API | 163.693833 | 2026-12-24T16:56:03.160Z |
+| BTC/USD | BTC/USD | 49.847,74 | +6,36% | Binance | 564.652542 | 2026-12-24T16:56:03.726Z |
+| ETH/USD | ETH/USD | 1583,17 | +5,12% | Binance | 404.943792 | 2026-12-24T16:56:04.134Z |
 
 ## 3. Disponibilidad por Feature
 
 | ID | Feature | Ruta | Módulo | Crítica | Local | Prod | Tiempo Local (ms) | Tiempo Prod (ms) |
 |----|---------|------|--------|---------|-------|------|-------------------|------------------|
-| F01 | Dashboard y cotizaciones | `/` | S1 | Sí | 200 | 200 | 16.26 | 630.71 |
-| F02 | Panel de mercado y filtros | `/mercado` | S1 | Sí | 200 | 200 | 1.41 | 299.02 |
-| F03 | Detalle de activo y gráfico | `/mercado/AAPL` | S1/S6 | Sí | 200 | 200 | 0.77 | 103.26 |
-| F04 | Detalle activo con slash | `/mercado/BTC/USD` | S1 | Sí | 200 | 200 | 0.7 | 99.45 |
-| F05 | Login (Supabase Auth) | `/login` | S5 | Sí | 200 | 200 | 0.78 | 100.87 |
-| F06 | Verificación MFA | `/login/verify` | S3 | Sí | 200 | 200 | 0.83 | 101.1 |
-| F07 | Recuperar contraseña | `/login/recover` | S5 | Sí | 200 | 200 | 0.75 | 99.16 |
-| F08 | Carteras y valoración real | `/carteras` | S5 | Sí | 200 | 200 | 0.58 | 99.32 |
-| F09 | Alta de cartera (benchmark/horizonte) | `/carteras/nueva` | S5 | Sí | 200 | 200 | 0.66 | 96.67 |
-| F10 | Detalle de cartera | `/carteras/1` | S2 | No | 200 | 200 | 0.61 | 103.39 |
-| F11 | Nuevo movimiento | `/carteras/1/nuevo-movimiento` | S2 | Sí | 200 | 200 | 0.48 | 96.4 |
-| F12 | Clientes y KYC | `/clientes` | S5 | Sí | 200 | 200 | 0.43 | 95.51 |
-| F13 | Alta de cliente KYC | `/clientes/nuevo` | S5 | Sí | 200 | 200 | 0.36 | 98.37 |
-| F14 | Alertas | `/alertas` | S6 | No | 200 | 200 | 0.42 | 98.45 |
-| F15 | Nueva alerta | `/alertas/nueva` | S6 | No | 200 | 200 | 0.38 | 96.6 |
-| F16 | Reportes PDF/CSV | `/reportes` | S6 | No | 200 | 200 | 0.37 | 99.3 |
-| F17 | Vista previa reporte | `/reportes/1/preview` | S6 | No | 200 | 200 | 0.31 | 96.5 |
-| F18 | Auditoría e integraciones | `/auditoria` | S3 | Sí | 200 | 200 | 0.61 | 99.15 |
-| F19 | Preferencias y cambio de clave | `/ajustes` | S5 | Sí | 200 | 200 | 0.36 | 95.77 |
-| F20 | Modo oscuro | `/ajustes/tema` | S2 | No | 200 | 200 | 0.37 | 97.89 |
-| F21 | Estado de fuentes (latencia real) | `/fuentes` | S5 | Sí | 200 | 200 | 0.41 | 96.19 |
-| F22 | Salud Supabase | `/salud-supabase` | S2 | No | 200 | 200 | 0.36 | 95.55 |
-| F23 | Aviso de riesgo | `/aviso-riesgo` | S7 | Sí | 200 | 200 | 0.45 | 97.21 |
-| F24 | Búsqueda global | `/busqueda` | S7 | No | 200 | 200 | 0.38 | 98.23 |
-| F25 | CRM Leads | `/leads` | S6 | No | 200 | 200 | 0.42 | 95.3 |
-| F26 | Publicaciones | `/publicaciones` | S6 | No | 200 | 200 | 0.46 | 98.54 |
-| F27 | Panel móvil | `/movil` | S2 | No | 200 | 200 | 0.34 | 95.79 |
-| F28 | Clientes móvil | `/movil/clientes` | S2 | No | 200 | 200 | 0.35 | 99.53 |
-| F29 | Ruta inexistente (404 SPA) | `/ruta-inexistente-xyz` | Resiliencia | No | 200 | 200 | 0.42 | 96.2 |
+| F01 | Dashboard y cotizaciones | `/` | S1 | Sí | ERROR | 200 | 14.76 | 297.89 |
+| F02 | Panel de mercado y filtros | `/mercado` | S1 | Sí | ERROR | 200 | 0.57 | 279.65 |
+| F03 | Detalle de activo y gráfico | `/mercado/AAPL` | S1/S6 | Sí | ERROR | 200 | 0.43 | 93.19 |
+| F04 | Detalle activo con slash | `/mercado/BTC/USD` | S1 | Sí | ERROR | 200 | 0.47 | 93.11 |
+| F05 | Login (Supabase Auth) | `/login` | S5 | Sí | ERROR | 200 | 0.57 | 97.34 |
+| F06 | Verificación MFA | `/login/verify` | S3 | Sí | ERROR | 200 | 0.28 | 92.38 |
+| F07 | Recuperar contraseña | `/login/recover` | S5 | Sí | ERROR | 200 | 0.39 | 98.9 |
+| F08 | Carteras y valoración real | `/carteras` | S5 | Sí | ERROR | 200 | 0.47 | 94.08 |
+| F09 | Alta de cartera (benchmark/horizonte) | `/carteras/nueva` | S5 | Sí | ERROR | 200 | 0.96 | 94.81 |
+| F10 | Detalle de cartera | `/carteras/1` | S2 | No | ERROR | 200 | 0.48 | 92.44 |
+| F11 | Nuevo movimiento | `/carteras/1/nuevo-movimiento` | S2 | Sí | ERROR | 200 | 0.27 | 92.69 |
+| F12 | Clientes y KYC | `/clientes` | S5 | Sí | ERROR | 200 | 0.22 | 93.35 |
+| F13 | Alta de cliente KYC | `/clientes/nuevo` | S5 | Sí | ERROR | 200 | 0.35 | 91.45 |
+| F14 | Alertas | `/alertas` | S6 | No | ERROR | 200 | 0.28 | 97.14 |
+| F15 | Nueva alerta | `/alertas/nueva` | S6 | No | ERROR | 200 | 0.17 | 91.16 |
+| F16 | Reportes PDF/CSV | `/reportes` | S6 | No | ERROR | 200 | 0.26 | 91.45 |
+| F17 | Vista previa reporte | `/reportes/1/preview` | S6 | No | ERROR | 200 | 0.18 | 91.54 |
+| F18 | Auditoría e integraciones | `/auditoria` | S3 | Sí | ERROR | 200 | 0.18 | 92 |
+| F19 | Preferencias y cambio de clave | `/ajustes` | S5 | Sí | ERROR | 200 | 0.21 | 93.18 |
+| F20 | Modo oscuro | `/ajustes/tema` | S2 | No | ERROR | 200 | 0.19 | 108.7 |
+| F21 | Estado de fuentes (latencia real) | `/fuentes` | S5 | Sí | ERROR | 200 | 0.34 | 92.31 |
+| F22 | Salud Supabase | `/salud-supabase` | S2 | No | ERROR | 200 | 0.76 | 93.06 |
+| F23 | Aviso de riesgo | `/aviso-riesgo` | S7 | Sí | ERROR | 200 | 0.18 | 92.85 |
+| F24 | Búsqueda global | `/busqueda` | S7 | No | ERROR | 200 | 0.15 | 91.67 |
+| F25 | CRM Leads | `/leads` | S6 | No | ERROR | 200 | 0.15 | 97.04 |
+| F26 | Publicaciones | `/publicaciones` | S6 | No | ERROR | 200 | 0.15 | 91.62 |
+| F27 | Panel móvil | `/movil` | S2 | No | ERROR | 200 | 0.12 | 91.85 |
+| F28 | Clientes móvil | `/movil/clientes` | S2 | No | ERROR | 200 | 0.12 | 93.29 |
+| F29 | Ruta inexistente (404 SPA) | `/ruta-inexistente-xyz` | Resiliencia | No | ERROR | 200 | 0.21 | 100.7 |
 
 ## 4. Consistencia de Contratos SQL ↔ Frontend
 
@@ -75,17 +75,17 @@
 | Alta cliente KYC (T5.5) | clients | NuevoCliente.tsx | true | true | nombre, correo, documento, perfil_riesgo, estado_kyc | nombre, correo, documento, telefono, perfil_riesgo, estado_kyc, estado_cuenta, fecha_contacto |  | true |
 | Alertas (T2.5/RF-12) | alerts | NuevaAlerta.tsx | true | true | simbolo, condicion, umbral, notificacion | profile_id, condicion, umbral, notificacion, estado |  | true |
 | Auditoría (T3.3/RF-18) | audit_log | Auditoria.tsx | true | true | actor_id, accion, tabla_afectada, created_at |  |  | true |
-| Shell SPA (index.html) | — | index.html | true | true | id="root" ✅ |  |  | true |
+| Shell SPA (index.html) | — | index.html | true | true | ❌ |  |  | false |
 
 ## 5. Consistencia de Precios Reales del Mercado
 
 | Activo | Precio real | Cambio 24h | Formato es-ES | Cambio válido | Consistente |
 | --- | --- | --- | --- | --- | --- |
-| XAU/USD | 3587,02 | +0,00% | true | true | true |
-| XAG/USD | 41,24 | +0,00% | true | true | true |
-| HG/USD | 5,36 | +0,00% | true | true | true |
-| BTC/USD | 46.570,61 | +2,60% | true | true | true |
-| ETH/USD | 1495,44 | +1,46% | true | true | true |
+| XAU/USD | 3631,11 | +0,00% | true | true | true |
+| XAG/USD | 42,56 | +0,00% | true | true | true |
+| HG/USD | 5,41 | +0,00% | true | true | true |
+| BTC/USD | 49.847,74 | +6,36% | true | true | true |
+| ETH/USD | 1583,17 | +5,12% | true | true | true |
 
 ## 6. Pruebas de Resiliencia
 
@@ -106,32 +106,62 @@
 
 ## 7. Stress Multirruta
 
-### LOCAL — 60 peticiones, 12 concurrencias, 1928.7 RPS, 100 % éxito
+### LOCAL — 60 peticiones, 12 concurrencias, 2614.78 RPS, 0 % éxito
 
 | Ruta | Total | Éxitos | Fallos | Prom (ms) | p50 (ms) | p95 (ms) | Tasa éxito |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| / | 10 | 10 | 0 | 5.56 | 4.69 | 11.18 | 100 |
-| /mercado | 10 | 10 | 0 | 5.81 | 5.47 | 11.57 | 100 |
-| /carteras | 10 | 10 | 0 | 5.94 | 4.78 | 12.03 | 100 |
-| /fuentes | 10 | 10 | 0 | 5.83 | 4.59 | 12.47 | 100 |
-| /clientes | 10 | 10 | 0 | 5.86 | 4.52 | 12.74 | 100 |
-| /login | 10 | 10 | 0 | 5.42 | 4.38 | 13.25 | 100 |
+| / | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
+| /mercado | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
+| /carteras | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
+| /fuentes | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
+| /clientes | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
+| /login | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
 
-### PRODUCCIÓN — 60 peticiones, 12 concurrencias, 78.06 RPS, 100 % éxito
+### PRODUCCIÓN — 60 peticiones, 12 concurrencias, 78.97 RPS, 100 % éxito
 
 | Ruta | Total | Éxitos | Fallos | Prom (ms) | p50 (ms) | p95 (ms) | Tasa éxito |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| / | 10 | 10 | 0 | 153.52 | 96.94 | 308.19 | 100 |
-| /mercado | 10 | 10 | 0 | 115 | 97.53 | 280.24 | 100 |
-| /carteras | 10 | 10 | 0 | 134.7 | 98.08 | 295.55 | 100 |
-| /fuentes | 10 | 10 | 0 | 136.27 | 97.45 | 296 | 100 |
-| /clientes | 10 | 10 | 0 | 137.65 | 97.85 | 297.27 | 100 |
-| /login | 10 | 10 | 0 | 154.27 | 98.77 | 290.86 | 100 |
+| / | 10 | 10 | 0 | 133.55 | 94.68 | 302 | 100 |
+| /mercado | 10 | 10 | 0 | 115.13 | 97.43 | 279.92 | 100 |
+| /carteras | 10 | 10 | 0 | 134.9 | 97.24 | 297.83 | 100 |
+| /fuentes | 10 | 10 | 0 | 152.19 | 93.61 | 296.62 | 100 |
+| /clientes | 10 | 10 | 0 | 152.46 | 95.98 | 293.9 | 100 |
+| /login | 10 | 10 | 0 | 131.92 | 93.19 | 296.69 | 100 |
 
 
 ## 8. Errores Detectados
 
-No se detectaron errores durante la auditoría.
+| tipo | ruta | entorno | id | tabla | error |
+| --- | --- | --- | --- | --- | --- |
+| disponibilidad | / | LOCAL |  |  | fetch failed |
+| disponibilidad | /mercado | LOCAL |  |  | fetch failed |
+| disponibilidad | /mercado/AAPL | LOCAL |  |  | fetch failed |
+| disponibilidad | /mercado/BTC/USD | LOCAL |  |  | fetch failed |
+| disponibilidad | /login | LOCAL |  |  | fetch failed |
+| disponibilidad | /login/verify | LOCAL |  |  | fetch failed |
+| disponibilidad | /login/recover | LOCAL |  |  | fetch failed |
+| disponibilidad | /carteras | LOCAL |  |  | fetch failed |
+| disponibilidad | /carteras/nueva | LOCAL |  |  | fetch failed |
+| disponibilidad | /carteras/1 | LOCAL |  |  | fetch failed |
+| disponibilidad | /carteras/1/nuevo-movimiento | LOCAL |  |  | fetch failed |
+| disponibilidad | /clientes | LOCAL |  |  | fetch failed |
+| disponibilidad | /clientes/nuevo | LOCAL |  |  | fetch failed |
+| disponibilidad | /alertas | LOCAL |  |  | fetch failed |
+| disponibilidad | /alertas/nueva | LOCAL |  |  | fetch failed |
+| disponibilidad | /reportes | LOCAL |  |  | fetch failed |
+| disponibilidad | /reportes/1/preview | LOCAL |  |  | fetch failed |
+| disponibilidad | /auditoria | LOCAL |  |  | fetch failed |
+| disponibilidad | /ajustes | LOCAL |  |  | fetch failed |
+| disponibilidad | /ajustes/tema | LOCAL |  |  | fetch failed |
+| disponibilidad | /fuentes | LOCAL |  |  | fetch failed |
+| disponibilidad | /salud-supabase | LOCAL |  |  | fetch failed |
+| disponibilidad | /aviso-riesgo | LOCAL |  |  | fetch failed |
+| disponibilidad | /busqueda | LOCAL |  |  | fetch failed |
+| disponibilidad | /leads | LOCAL |  |  | fetch failed |
+| disponibilidad | /publicaciones | LOCAL |  |  | fetch failed |
+| disponibilidad | /movil | LOCAL |  |  | fetch failed |
+| disponibilidad | /movil/clientes | LOCAL |  |  | fetch failed |
+| disponibilidad | /ruta-inexistente-xyz | LOCAL |  |  | fetch failed |
 
 ## 9. Índice de Reportes
 

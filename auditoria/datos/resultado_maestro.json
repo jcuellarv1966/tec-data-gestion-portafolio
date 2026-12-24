@@ -1,17 +1,21 @@
 {
-  "fecha_utc": "2026-12-23T14:47:53.601Z",
-  "fecha_local": "23/12/2026, 9:47:53 a. m.",
-  "estado_general": "✅ APROBADO",
-  "hallazgos_criticos": [],
+  "fecha_utc": "2026-12-24T16:58:24.068Z",
+  "fecha_local": "24/12/2026, 11:58:24 a. m.",
+  "estado_general": "⚠️ REQUIERE ATENCIÓN",
+  "hallazgos_criticos": [
+    "27 ruta(s) con error HTTP o de conexión",
+    "1 prueba(s) de renderizado DOM fallida(s)",
+    "1 prueba(s) E2E fallida(s)"
+  ],
   "metricas": {
     "rutas": {
       "total": 54,
-      "okLocal": 27,
+      "okLocal": 0,
       "totalLocal": 27,
       "okProd": 27,
       "totalProd": 27,
       "errores": 0,
-      "erroresConexion": 0
+      "erroresConexion": 27
     },
     "datos": {
       "ok": 24,
@@ -22,11 +26,11 @@
       "total": 4
     },
     "dom": {
-      "ok": 3,
+      "ok": 2,
       "total": 3
     },
     "e2e": {
-      "ok": 3,
+      "ok": 2,
       "total": 3
     },
     "mercado_real": {
@@ -42,56 +46,56 @@
       "total": 4
     },
     "stress_local": {
-      "base": "http://127.0.0.1:5173",
+      "base": "http://127.0.0.1:5179",
       "etiqueta": "LOCAL",
       "concurrency": 25,
       "total": 150,
-      "totalMs": 46.59,
-      "oks": 150,
-      "fallos": 0,
+      "totalMs": 36.94,
+      "oks": 0,
+      "fallos": 150,
       "errores": 0,
-      "rps": 3219.49,
-      "promedio": 7.22,
-      "min": 3.27,
-      "max": 15.31,
-      "p50": 5.88,
-      "p90": 12.89,
-      "p99": 15.19,
-      "tasaExito": 100
+      "rps": 4060.15,
+      "promedio": 0,
+      "min": 0,
+      "max": 0,
+      "p50": 0,
+      "p90": 0,
+      "p99": 0,
+      "tasaExito": 0
     },
     "stress_produccion": {
       "base": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
       "etiqueta": "PRODUCCIÓN",
       "concurrency": 25,
       "total": 150,
-      "totalMs": 902.85,
+      "totalMs": 858.1,
       "oks": 150,
       "fallos": 0,
       "errores": 0,
-      "rps": 166.14,
-      "promedio": 137.08,
-      "min": 89.34,
-      "max": 312.61,
-      "p50": 95.08,
-      "p90": 292.34,
-      "p99": 309.65,
+      "rps": 174.8,
+      "promedio": 130.5,
+      "min": 89.76,
+      "max": 315.4,
+      "p50": 95.9,
+      "p90": 293.21,
+      "p99": 314.44,
       "tasaExito": 100
     },
     "stress_mercado": {
       "endpoint": "/mercado",
       "concurrency": 15,
       "total": 60,
-      "totalMs": 695.7,
+      "totalMs": 678.63,
       "oks": 60,
       "fallos": 0,
       "errores": 0,
-      "rps": 86.24,
-      "promedio": 157.8,
-      "min": 90.358666,
-      "max": 315.297791,
-      "p50": 99.589917,
-      "p90": 300.77425,
-      "p99": 315.297791,
+      "rps": 88.41,
+      "promedio": 150.02,
+      "min": 90.990208,
+      "max": 344.776833,
+      "p50": 97.34975,
+      "p90": 295.564291,
+      "p99": 344.776833,
       "tasaExito": 100
     }
   },
@@ -100,77 +104,240 @@
       "proveedor": "Gold API",
       "activo": "XAU/USD",
       "simbolo": "XAU/USD",
-      "precio": 3587.02002,
-      "precioFormateado": "3587,02",
+      "precio": 3631.110107,
+      "precioFormateado": "3631,11",
       "cambioPct": 0,
       "cambioFormateado": "+0,00%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 536.095167,
+      "ms": 522.914666,
       "url": "https://api.gold-api.com/price/XAU",
-      "timestamp_utc": "2026-12-23T14:47:26.376Z"
+      "timestamp_utc": "2026-12-24T16:56:02.521Z"
     },
     {
       "proveedor": "Gold API",
       "activo": "XAG/USD",
       "simbolo": "XAG/USD",
-      "precio": 41.237999,
-      "precioFormateado": "41,24",
+      "precio": 42.557999,
+      "precioFormateado": "42,56",
       "cambioPct": 0,
       "cambioFormateado": "+0,00%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 469.267708,
+      "ms": 472.730541,
       "url": "https://api.gold-api.com/price/XAG",
-      "timestamp_utc": "2026-12-23T14:47:26.846Z"
+      "timestamp_utc": "2026-12-24T16:56:02.995Z"
     },
     {
       "proveedor": "Gold API",
       "activo": "HG/USD",
       "simbolo": "HG/USD",
-      "precio": 5.360479,
-      "precioFormateado": "5,36",
+      "precio": 5.408409,
+      "precioFormateado": "5,41",
       "cambioPct": 0,
       "cambioFormateado": "+0,00%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 178.800709,
+      "ms": 163.693833,
       "url": "https://api.gold-api.com/price/HG",
-      "timestamp_utc": "2026-12-23T14:47:27.025Z"
+      "timestamp_utc": "2026-12-24T16:56:03.160Z"
     },
     {
       "proveedor": "Binance",
       "activo": "BTC/USD",
       "simbolo": "BTC/USD",
-      "precio": 46570.61,
-      "precioFormateado": "46.570,61",
-      "cambioPct": 2.601,
-      "cambioFormateado": "+2,60%",
+      "precio": 49847.74,
+      "precioFormateado": "49.847,74",
+      "cambioPct": 6.359,
+      "cambioFormateado": "+6,36%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 309.457709,
+      "ms": 564.652542,
       "url": "https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT",
-      "timestamp_utc": "2026-12-23T14:47:27.336Z"
+      "timestamp_utc": "2026-12-24T16:56:03.726Z"
     },
     {
       "proveedor": "Binance",
       "activo": "ETH/USD",
       "simbolo": "ETH/USD",
-      "precio": 1495.44,
-      "precioFormateado": "1495,44",
-      "cambioPct": 1.457,
-      "cambioFormateado": "+1,46%",
+      "precio": 1583.17,
+      "precioFormateado": "1583,17",
+      "cambioPct": 5.123,
+      "cambioFormateado": "+5,12%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 262.808084,
+      "ms": 404.943792,
       "url": "https://api.binance.com/api/v3/ticker/24hr?symbol=ETHUSDT",
-      "timestamp_utc": "2026-12-23T14:47:27.600Z"
+      "timestamp_utc": "2026-12-24T16:56:04.134Z"
     }
   ],
-  "errores": []
+  "errores": [
+    {
+      "ruta": "/",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/login",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/login/verify",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/login/recover",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/mercado",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/mercado/AAPL",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/mercado/BTC/USD",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/clientes",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/clientes/nuevo",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/carteras",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/carteras/1",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/carteras/1/nuevo-movimiento",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/alertas",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/alertas/nueva",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/reportes",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/reportes/1/preview",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/auditoria",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/ajustes",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/ajustes/tema",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/aviso-riesgo",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/busqueda",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/fuentes",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/leads",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/publicaciones",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/movil",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/movil/clientes",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "ruta": "/ruta-inexistente-xyz",
+      "base": "http://127.0.0.1:5179",
+      "etiqueta": "LOCAL",
+      "error": "fetch failed"
+    }
+  ]
 }

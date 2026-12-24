@@ -8,75 +8,75 @@
 
 | # | Ruta | Entorno | Estado | Tiempo (ms) | Bytes | Shell SPA | Observación |
 |---|------|---------|--------|-------------|-------|-----------|-------------|
-| 1 | `/` | LOCAL | `200` | 21.58 | 725 | ✅ | OK |
-| 2 | `/login` | LOCAL | `200` | 2.64 | 725 | ✅ | OK |
-| 3 | `/login/verify` | LOCAL | `200` | 1.76 | 725 | ✅ | OK |
-| 4 | `/login/recover` | LOCAL | `200` | 1.46 | 725 | ✅ | OK |
-| 5 | `/mercado` | LOCAL | `200` | 1.24 | 725 | ✅ | OK |
-| 6 | `/mercado/AAPL` | LOCAL | `200` | 1.74 | 725 | ✅ | OK |
-| 7 | `/mercado/BTC/USD` | LOCAL | `200` | 1.32 | 725 | ✅ | OK |
-| 8 | `/clientes` | LOCAL | `200` | 0.93 | 725 | ✅ | OK |
-| 9 | `/clientes/nuevo` | LOCAL | `200` | 0.79 | 725 | ✅ | OK |
-| 10 | `/carteras` | LOCAL | `200` | 0.81 | 725 | ✅ | OK |
-| 11 | `/carteras/1` | LOCAL | `200` | 0.49 | 725 | ✅ | OK |
-| 12 | `/carteras/1/nuevo-movimiento` | LOCAL | `200` | 0.47 | 725 | ✅ | OK |
-| 13 | `/alertas` | LOCAL | `200` | 0.73 | 725 | ✅ | OK |
-| 14 | `/alertas/nueva` | LOCAL | `200` | 0.84 | 725 | ✅ | OK |
-| 15 | `/reportes` | LOCAL | `200` | 0.77 | 725 | ✅ | OK |
-| 16 | `/reportes/1/preview` | LOCAL | `200` | 0.53 | 725 | ✅ | OK |
-| 17 | `/auditoria` | LOCAL | `200` | 0.54 | 725 | ✅ | OK |
-| 18 | `/ajustes` | LOCAL | `200` | 0.64 | 725 | ✅ | OK |
-| 19 | `/ajustes/tema` | LOCAL | `200` | 0.56 | 725 | ✅ | OK |
-| 20 | `/aviso-riesgo` | LOCAL | `200` | 0.52 | 725 | ✅ | OK |
-| 21 | `/busqueda` | LOCAL | `200` | 0.52 | 725 | ✅ | OK |
-| 22 | `/fuentes` | LOCAL | `200` | 0.45 | 725 | ✅ | OK |
-| 23 | `/leads` | LOCAL | `200` | 0.48 | 725 | ✅ | OK |
-| 24 | `/publicaciones` | LOCAL | `200` | 0.59 | 725 | ✅ | OK |
-| 25 | `/movil` | LOCAL | `200` | 0.41 | 725 | ✅ | OK |
-| 26 | `/movil/clientes` | LOCAL | `200` | 0.34 | 725 | ✅ | OK |
-| 27 | `/ruta-inexistente-xyz` | LOCAL | `200` | 0.39 | 725 | ✅ | OK |
-| 28 | `/` | PRODUCCIÓN | `200` | 476.1 | 552 | ✅ | OK |
-| 29 | `/login` | PRODUCCIÓN | `200` | 296.44 | 552 | ✅ | OK |
-| 30 | `/login/verify` | PRODUCCIÓN | `200` | 97.78 | 552 | ✅ | OK |
-| 31 | `/login/recover` | PRODUCCIÓN | `200` | 99.33 | 552 | ✅ | OK |
-| 32 | `/mercado` | PRODUCCIÓN | `200` | 100.09 | 552 | ✅ | OK |
-| 33 | `/mercado/AAPL` | PRODUCCIÓN | `200` | 99.85 | 552 | ✅ | OK |
-| 34 | `/mercado/BTC/USD` | PRODUCCIÓN | `200` | 96.37 | 552 | ✅ | OK |
-| 35 | `/clientes` | PRODUCCIÓN | `200` | 95.91 | 552 | ✅ | OK |
-| 36 | `/clientes/nuevo` | PRODUCCIÓN | `200` | 113.25 | 552 | ✅ | OK |
-| 37 | `/carteras` | PRODUCCIÓN | `200` | 100.01 | 552 | ✅ | OK |
-| 38 | `/carteras/1` | PRODUCCIÓN | `200` | 96.62 | 552 | ✅ | OK |
-| 39 | `/carteras/1/nuevo-movimiento` | PRODUCCIÓN | `200` | 98.03 | 552 | ✅ | OK |
-| 40 | `/alertas` | PRODUCCIÓN | `200` | 98.83 | 552 | ✅ | OK |
-| 41 | `/alertas/nueva` | PRODUCCIÓN | `200` | 97.83 | 552 | ✅ | OK |
-| 42 | `/reportes` | PRODUCCIÓN | `200` | 100.16 | 552 | ✅ | OK |
-| 43 | `/reportes/1/preview` | PRODUCCIÓN | `200` | 96.66 | 552 | ✅ | OK |
-| 44 | `/auditoria` | PRODUCCIÓN | `200` | 97.66 | 552 | ✅ | OK |
-| 45 | `/ajustes` | PRODUCCIÓN | `200` | 98.26 | 552 | ✅ | OK |
-| 46 | `/ajustes/tema` | PRODUCCIÓN | `200` | 97.82 | 552 | ✅ | OK |
-| 47 | `/aviso-riesgo` | PRODUCCIÓN | `200` | 112.42 | 552 | ✅ | OK |
-| 48 | `/busqueda` | PRODUCCIÓN | `200` | 101.98 | 552 | ✅ | OK |
-| 49 | `/fuentes` | PRODUCCIÓN | `200` | 112.58 | 552 | ✅ | OK |
-| 50 | `/leads` | PRODUCCIÓN | `200` | 96.43 | 552 | ✅ | OK |
-| 51 | `/publicaciones` | PRODUCCIÓN | `200` | 94.67 | 552 | ✅ | OK |
-| 52 | `/movil` | PRODUCCIÓN | `200` | 101.95 | 552 | ✅ | OK |
-| 53 | `/movil/clientes` | PRODUCCIÓN | `200` | 94.89 | 552 | ✅ | OK |
-| 54 | `/ruta-inexistente-xyz` | PRODUCCIÓN | `200` | 101.07 | 552 | ✅ | OK |
+| 1 | `/` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 2 | `/login` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 3 | `/login/verify` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 4 | `/login/recover` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 5 | `/mercado` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 6 | `/mercado/AAPL` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 7 | `/mercado/BTC/USD` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 8 | `/clientes` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 9 | `/clientes/nuevo` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 10 | `/carteras` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 11 | `/carteras/1` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 12 | `/carteras/1/nuevo-movimiento` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 13 | `/alertas` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 14 | `/alertas/nueva` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 15 | `/reportes` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 16 | `/reportes/1/preview` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 17 | `/auditoria` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 18 | `/ajustes` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 19 | `/ajustes/tema` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 20 | `/aviso-riesgo` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 21 | `/busqueda` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 22 | `/fuentes` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 23 | `/leads` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 24 | `/publicaciones` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 25 | `/movil` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 26 | `/movil/clientes` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 27 | `/ruta-inexistente-xyz` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
+| 28 | `/` | PRODUCCIÓN | `200` | 300.81 | 552 | ✅ | OK |
+| 29 | `/login` | PRODUCCIÓN | `200` | 273.38 | 552 | ✅ | OK |
+| 30 | `/login/verify` | PRODUCCIÓN | `200` | 93.96 | 552 | ✅ | OK |
+| 31 | `/login/recover` | PRODUCCIÓN | `200` | 90.89 | 552 | ✅ | OK |
+| 32 | `/mercado` | PRODUCCIÓN | `200` | 91.57 | 552 | ✅ | OK |
+| 33 | `/mercado/AAPL` | PRODUCCIÓN | `200` | 95.24 | 552 | ✅ | OK |
+| 34 | `/mercado/BTC/USD` | PRODUCCIÓN | `200` | 91.89 | 552 | ✅ | OK |
+| 35 | `/clientes` | PRODUCCIÓN | `200` | 94.89 | 552 | ✅ | OK |
+| 36 | `/clientes/nuevo` | PRODUCCIÓN | `200` | 94.51 | 552 | ✅ | OK |
+| 37 | `/carteras` | PRODUCCIÓN | `200` | 92.1 | 552 | ✅ | OK |
+| 38 | `/carteras/1` | PRODUCCIÓN | `200` | 91.88 | 552 | ✅ | OK |
+| 39 | `/carteras/1/nuevo-movimiento` | PRODUCCIÓN | `200` | 99.04 | 552 | ✅ | OK |
+| 40 | `/alertas` | PRODUCCIÓN | `200` | 91.73 | 552 | ✅ | OK |
+| 41 | `/alertas/nueva` | PRODUCCIÓN | `200` | 96.31 | 552 | ✅ | OK |
+| 42 | `/reportes` | PRODUCCIÓN | `200` | 92.02 | 552 | ✅ | OK |
+| 43 | `/reportes/1/preview` | PRODUCCIÓN | `200` | 91.45 | 552 | ✅ | OK |
+| 44 | `/auditoria` | PRODUCCIÓN | `200` | 93.01 | 552 | ✅ | OK |
+| 45 | `/ajustes` | PRODUCCIÓN | `200` | 100.88 | 552 | ✅ | OK |
+| 46 | `/ajustes/tema` | PRODUCCIÓN | `200` | 91.69 | 552 | ✅ | OK |
+| 47 | `/aviso-riesgo` | PRODUCCIÓN | `200` | 92.49 | 552 | ✅ | OK |
+| 48 | `/busqueda` | PRODUCCIÓN | `200` | 92.14 | 552 | ✅ | OK |
+| 49 | `/fuentes` | PRODUCCIÓN | `200` | 98.75 | 552 | ✅ | OK |
+| 50 | `/leads` | PRODUCCIÓN | `200` | 93.35 | 552 | ✅ | OK |
+| 51 | `/publicaciones` | PRODUCCIÓN | `200` | 93.76 | 552 | ✅ | OK |
+| 52 | `/movil` | PRODUCCIÓN | `200` | 91.72 | 552 | ✅ | OK |
+| 53 | `/movil/clientes` | PRODUCCIÓN | `200` | 92.13 | 552 | ✅ | OK |
+| 54 | `/ruta-inexistente-xyz` | PRODUCCIÓN | `200` | 94.49 | 552 | ✅ | OK |
 
 ## Estadísticas por entorno
 
 | Entorno | Total | HTTP 200 | Error 4xx/5xx | Error conexión | % Éxito |
 |---------|-------|----------|---------------|----------------|---------|
-| LOCAL | 27 | 27 | 0 | 0 | 100 % |
+| LOCAL | 27 | 0 | 0 | 27 | 0 % |
 | PRODUCCIÓN | 27 | 27 | 0 | 0 | 100 % |
 
 ## Tiempos de respuesta por entorno (solo HTTP 200)
 
 | Entorno | Mín (ms) | Prom (ms) | Máx (ms) |
 |---------|----------|-----------|----------|
-| LOCAL | 0.34 | 1.61 | 21.58 |
-| PRODUCCIÓN | 94.67 | 121.22 | 476.1 |
+| LOCAL | — | — | — |
+| PRODUCCIÓN | 90.89 | 108 | 300.81 |
 
 ## Conclusión resiliencia
 
-Todas las rutas auditadas retornaron HTTP 200 en ambos entornos. El comportamiento SPA (cualquier ruta devuelve el shell de index.html) es correcto.
+Se detectaron 27 ruta(s) con problemas. Revisar los detalles de error arriba.

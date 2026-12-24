@@ -1,6 +1,6 @@
 # 📋 AUDITORÍA DE LA APP TEC DATA — Reporte Ejecutivo
 
-**Fecha:** 23/12/2026, 9:47:44 a. m.
+**Fecha:** 24/12/2026, 11:58:19 a. m.
 **App:** Tec Data · Gestión Integral de Activos Financieros (SPA React + Vite)
 **Entornos auditados:** Local (Vite dev) y Producción (Vercel)
 **Alcance:** Resiliencia, consistencia y stress con datos de muestra (mockData)
@@ -10,20 +10,20 @@
 | Métrica | Valor |
 |---|---|
 | Rutas totales auditadas | 54 |
-| Rutas con HTTP 200 (Local) | 27 / 27 |
+| Rutas con HTTP 200 (Local) | 0 / 27 |
 | Rutas con HTTP 200 (Producción) | 27 / 27 |
 | Rutas con error (4xx/5xx) | 0 |
-| Errores de conexión | 0 |
+| Errores de conexión | 27 |
 | Datos de muestra válidos | 24 / 24 |
 | Verificaciones Supabase válidas | 4 / 4 |
-| Verificaciones pruebas DOM válidas | 3 / 3 |
-| Verificaciones pruebas E2E válidas | 3 / 3 |
-| Throughput Local (RPS) | 3219.49 |
-| Throughput Producción (RPS) | 166.14 |
-| Tasa de éxito stress Local | 100 % |
+| Verificaciones pruebas DOM válidas | 2 / 3 |
+| Verificaciones pruebas E2E válidas | 2 / 3 |
+| Throughput Local (RPS) | 4060.15 |
+| Throughput Producción (RPS) | 174.8 |
+| Tasa de éxito stress Local | 0 % |
 | Tasa de éxito stress Producción | 100 % |
 
-**Estado general:** ✅ **APROBADO**
+**Estado general:** ⚠️ **REQUIERE ATENCIÓN**
 
 La app es una SPA de página única con enrutado vía React Router. Todas las rutas renderizan el mismo shell (`index.html`) y delegan el routing en el navegador, por lo que el servidor solo debe devolver `200 OK` + `index.html` para cualquier ruta.
 
@@ -37,11 +37,11 @@ La app es una SPA de página única con enrutado vía React Router. Todas las ru
 
 ## 3. Hallazgos críticos
 
-- No se detectaron rutas fallidas en ninguno de los dos entornos.
+- Se detectaron 27 ruta(s) que no retornaron HTTP 200. Ver sección de disponibilidad.
 - Todos los grupos de datos de muestra están presentes y consistentes.
 - Supabase está conectado y responde correctamente.
-- Pruebas de renderizado DOM (vitest) aprobadas.
-- Pruebas E2E (Playwright) aprobadas.
+- 1 verificación(es) de pruebas de renderizado DOM no superó la prueba.
+- 1 verificación(es) de pruebas E2E (Playwright) no superó la prueba.
 ## 4. Recomendaciones
 
 1. Conectar el cliente Supabase (`app/src/lib/supabase.ts`) y cargar `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` en Vercel.

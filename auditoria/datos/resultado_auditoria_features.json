@@ -1,5 +1,5 @@
 {
-  "fecha_utc": "2026-12-23T15:04:58.121Z",
+  "fecha_utc": "2026-12-24T16:56:11.795Z",
   "disponibilidad": [
     {
       "id": "F01",
@@ -8,12 +8,12 @@
       "modulo": "S1",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 16.26,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 14.76,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F02",
@@ -22,12 +22,12 @@
       "modulo": "S1",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 1.41,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.57,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F03",
@@ -36,12 +36,12 @@
       "modulo": "S1/S6",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.77,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.43,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F04",
@@ -50,12 +50,12 @@
       "modulo": "S1",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.7,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.47,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F05",
@@ -64,12 +64,12 @@
       "modulo": "S5",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.78,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.57,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F06",
@@ -78,12 +78,12 @@
       "modulo": "S3",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.83,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.28,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F07",
@@ -92,12 +92,12 @@
       "modulo": "S5",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.75,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.39,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F08",
@@ -106,12 +106,12 @@
       "modulo": "S5",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.58,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.47,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F09",
@@ -120,12 +120,12 @@
       "modulo": "S5",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.66,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.96,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F10",
@@ -134,12 +134,12 @@
       "modulo": "S2",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.61,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.48,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F11",
@@ -148,12 +148,12 @@
       "modulo": "S2",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.48,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.27,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F12",
@@ -162,12 +162,12 @@
       "modulo": "S5",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.43,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.22,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F13",
@@ -176,12 +176,12 @@
       "modulo": "S5",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.36,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.35,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F14",
@@ -190,12 +190,12 @@
       "modulo": "S6",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.42,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.28,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F15",
@@ -204,12 +204,12 @@
       "modulo": "S6",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.38,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.17,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F16",
@@ -218,12 +218,12 @@
       "modulo": "S6",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.37,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.26,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F17",
@@ -232,12 +232,12 @@
       "modulo": "S6",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.31,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.18,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F18",
@@ -246,12 +246,12 @@
       "modulo": "S3",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.61,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.18,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F19",
@@ -260,12 +260,12 @@
       "modulo": "S5",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.36,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.21,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F20",
@@ -274,12 +274,12 @@
       "modulo": "S2",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.37,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.19,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F21",
@@ -288,12 +288,12 @@
       "modulo": "S5",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.41,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.34,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F22",
@@ -302,12 +302,12 @@
       "modulo": "S2",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.36,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.76,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F23",
@@ -316,12 +316,12 @@
       "modulo": "S7",
       "critica": true,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.45,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.18,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F24",
@@ -330,12 +330,12 @@
       "modulo": "S7",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.38,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.15,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F25",
@@ -344,12 +344,12 @@
       "modulo": "S6",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.42,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.15,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F26",
@@ -358,12 +358,12 @@
       "modulo": "S6",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.46,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.15,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F27",
@@ -372,12 +372,12 @@
       "modulo": "S2",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.34,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.12,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F28",
@@ -386,12 +386,12 @@
       "modulo": "S2",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.35,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.12,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F29",
@@ -400,12 +400,12 @@
       "modulo": "Resiliencia",
       "critica": false,
       "entorno": "LOCAL",
-      "status": 200,
-      "ms": 0.42,
-      "bytes": 725,
-      "esSPA": true,
-      "ok": true,
-      "error": null
+      "status": "ERROR",
+      "ms": 0.21,
+      "bytes": 0,
+      "esSPA": false,
+      "ok": false,
+      "error": "fetch failed"
     },
     {
       "id": "F01",
@@ -415,7 +415,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 630.71,
+      "ms": 297.89,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -429,7 +429,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 299.02,
+      "ms": 279.65,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -443,7 +443,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 103.26,
+      "ms": 93.19,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -457,7 +457,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 99.45,
+      "ms": 93.11,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -471,7 +471,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 100.87,
+      "ms": 97.34,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -485,7 +485,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 101.1,
+      "ms": 92.38,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -499,7 +499,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 99.16,
+      "ms": 98.9,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -513,7 +513,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 99.32,
+      "ms": 94.08,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -527,7 +527,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 96.67,
+      "ms": 94.81,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -541,7 +541,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 103.39,
+      "ms": 92.44,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -555,7 +555,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 96.4,
+      "ms": 92.69,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -569,7 +569,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 95.51,
+      "ms": 93.35,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -583,7 +583,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 98.37,
+      "ms": 91.45,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -597,7 +597,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 98.45,
+      "ms": 97.14,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -611,7 +611,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 96.6,
+      "ms": 91.16,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -625,7 +625,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 99.3,
+      "ms": 91.45,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -639,7 +639,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 96.5,
+      "ms": 91.54,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -653,7 +653,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 99.15,
+      "ms": 92,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -667,7 +667,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 95.77,
+      "ms": 93.18,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -681,7 +681,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 97.89,
+      "ms": 108.7,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -695,7 +695,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 96.19,
+      "ms": 92.31,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -709,7 +709,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 95.55,
+      "ms": 93.06,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -723,7 +723,7 @@
       "critica": true,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 97.21,
+      "ms": 92.85,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -737,7 +737,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 98.23,
+      "ms": 91.67,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -751,7 +751,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 95.3,
+      "ms": 97.04,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -765,7 +765,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 98.54,
+      "ms": 91.62,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -779,7 +779,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 95.79,
+      "ms": 91.85,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -793,7 +793,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 99.53,
+      "ms": 93.29,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -807,7 +807,7 @@
       "critica": false,
       "entorno": "PRODUCCIÓN",
       "status": 200,
-      "ms": 96.2,
+      "ms": 100.7,
       "bytes": 552,
       "esSPA": true,
       "ok": true,
@@ -893,9 +893,9 @@
       "frontend": "index.html",
       "tablaExiste": true,
       "rlsActivo": true,
-      "camposFrontend": "id=\"root\" ✅",
+      "camposFrontend": "❌",
       "camposSQL": "id=\"root\" ✅",
-      "consistente": true
+      "consistente": false
     }
   ],
   "consistencia_mercado": [
@@ -903,10 +903,10 @@
       "activo": "XAU/USD",
       "simbolo": "XAU/USD",
       "proveedor": "Gold API",
-      "precioReal": "3587,02",
+      "precioReal": "3631,11",
       "cambio24h": "+0,00%",
-      "timestamp": "2026-12-23T14:47:26.376Z",
-      "ms": 536,
+      "timestamp": "2026-12-24T16:56:02.521Z",
+      "ms": 523,
       "formatoEsES": true,
       "cambioValido": true,
       "consistente": true
@@ -915,10 +915,10 @@
       "activo": "XAG/USD",
       "simbolo": "XAG/USD",
       "proveedor": "Gold API",
-      "precioReal": "41,24",
+      "precioReal": "42,56",
       "cambio24h": "+0,00%",
-      "timestamp": "2026-12-23T14:47:26.846Z",
-      "ms": 469,
+      "timestamp": "2026-12-24T16:56:02.995Z",
+      "ms": 473,
       "formatoEsES": true,
       "cambioValido": true,
       "consistente": true
@@ -927,10 +927,10 @@
       "activo": "HG/USD",
       "simbolo": "HG/USD",
       "proveedor": "Gold API",
-      "precioReal": "5,36",
+      "precioReal": "5,41",
       "cambio24h": "+0,00%",
-      "timestamp": "2026-12-23T14:47:27.025Z",
-      "ms": 179,
+      "timestamp": "2026-12-24T16:56:03.160Z",
+      "ms": 164,
       "formatoEsES": true,
       "cambioValido": true,
       "consistente": true
@@ -939,10 +939,10 @@
       "activo": "BTC/USD",
       "simbolo": "BTC/USD",
       "proveedor": "Binance",
-      "precioReal": "46.570,61",
-      "cambio24h": "+2,60%",
-      "timestamp": "2026-12-23T14:47:27.336Z",
-      "ms": 309,
+      "precioReal": "49.847,74",
+      "cambio24h": "+6,36%",
+      "timestamp": "2026-12-24T16:56:03.726Z",
+      "ms": 565,
       "formatoEsES": true,
       "cambioValido": true,
       "consistente": true
@@ -951,10 +951,10 @@
       "activo": "ETH/USD",
       "simbolo": "ETH/USD",
       "proveedor": "Binance",
-      "precioReal": "1495,44",
-      "cambio24h": "+1,46%",
-      "timestamp": "2026-12-23T14:47:27.600Z",
-      "ms": 263,
+      "precioReal": "1583,17",
+      "cambio24h": "+5,12%",
+      "timestamp": "2026-12-24T16:56:04.134Z",
+      "ms": 405,
       "formatoEsES": true,
       "cambioValido": true,
       "consistente": true
@@ -1016,7 +1016,7 @@
       "esperado": "401 o 405 (sin 500)",
       "obtenido": "HTTP 405",
       "ok": true,
-      "ms": 100
+      "ms": 95
     },
     {
       "id": "R3-/api/market-webhook",
@@ -1024,7 +1024,7 @@
       "esperado": "401 o 405 (sin 500)",
       "obtenido": "HTTP 405",
       "ok": true,
-      "ms": 97
+      "ms": 94
     },
     {
       "id": "R4",
@@ -1032,7 +1032,7 @@
       "esperado": "HTTP 4xx (app aplica fallback)",
       "obtenido": "HTTP 404",
       "ok": true,
-      "ms": 496
+      "ms": 475
     },
     {
       "id": "R5",
@@ -1056,148 +1056,323 @@
       "proveedor": "Gold API",
       "activo": "XAU/USD",
       "simbolo": "XAU/USD",
-      "precio": 3587.02002,
-      "precioFormateado": "3587,02",
+      "precio": 3631.110107,
+      "precioFormateado": "3631,11",
       "cambioPct": 0,
       "cambioFormateado": "+0,00%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 536.095167,
+      "ms": 522.914666,
       "url": "https://api.gold-api.com/price/XAU",
-      "timestamp_utc": "2026-12-23T14:47:26.376Z"
+      "timestamp_utc": "2026-12-24T16:56:02.521Z"
     },
     {
       "proveedor": "Gold API",
       "activo": "XAG/USD",
       "simbolo": "XAG/USD",
-      "precio": 41.237999,
-      "precioFormateado": "41,24",
+      "precio": 42.557999,
+      "precioFormateado": "42,56",
       "cambioPct": 0,
       "cambioFormateado": "+0,00%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 469.267708,
+      "ms": 472.730541,
       "url": "https://api.gold-api.com/price/XAG",
-      "timestamp_utc": "2026-12-23T14:47:26.846Z"
+      "timestamp_utc": "2026-12-24T16:56:02.995Z"
     },
     {
       "proveedor": "Gold API",
       "activo": "HG/USD",
       "simbolo": "HG/USD",
-      "precio": 5.360479,
-      "precioFormateado": "5,36",
+      "precio": 5.408409,
+      "precioFormateado": "5,41",
       "cambioPct": 0,
       "cambioFormateado": "+0,00%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 178.800709,
+      "ms": 163.693833,
       "url": "https://api.gold-api.com/price/HG",
-      "timestamp_utc": "2026-12-23T14:47:27.025Z"
+      "timestamp_utc": "2026-12-24T16:56:03.160Z"
     },
     {
       "proveedor": "Binance",
       "activo": "BTC/USD",
       "simbolo": "BTC/USD",
-      "precio": 46570.61,
-      "precioFormateado": "46.570,61",
-      "cambioPct": 2.601,
-      "cambioFormateado": "+2,60%",
+      "precio": 49847.74,
+      "precioFormateado": "49.847,74",
+      "cambioPct": 6.359,
+      "cambioFormateado": "+6,36%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 309.457709,
+      "ms": 564.652542,
       "url": "https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT",
-      "timestamp_utc": "2026-12-23T14:47:27.336Z"
+      "timestamp_utc": "2026-12-24T16:56:03.726Z"
     },
     {
       "proveedor": "Binance",
       "activo": "ETH/USD",
       "simbolo": "ETH/USD",
-      "precio": 1495.44,
-      "precioFormateado": "1495,44",
-      "cambioPct": 1.457,
-      "cambioFormateado": "+1,46%",
+      "precio": 1583.17,
+      "precioFormateado": "1583,17",
+      "cambioPct": 5.123,
+      "cambioFormateado": "+5,12%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 262.808084,
+      "ms": 404.943792,
       "url": "https://api.binance.com/api/v3/ticker/24hr?symbol=ETHUSDT",
-      "timestamp_utc": "2026-12-23T14:47:27.600Z"
+      "timestamp_utc": "2026-12-24T16:56:04.134Z"
     }
   ],
-  "errores": [],
+  "errores": [
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/mercado",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/mercado/AAPL",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/mercado/BTC/USD",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/login",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/login/verify",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/login/recover",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/carteras",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/carteras/nueva",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/carteras/1",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/carteras/1/nuevo-movimiento",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/clientes",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/clientes/nuevo",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/alertas",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/alertas/nueva",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/reportes",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/reportes/1/preview",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/auditoria",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/ajustes",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/ajustes/tema",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/fuentes",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/salud-supabase",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/aviso-riesgo",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/busqueda",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/leads",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/publicaciones",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/movil",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/movil/clientes",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    },
+    {
+      "tipo": "disponibilidad",
+      "ruta": "/ruta-inexistente-xyz",
+      "entorno": "LOCAL",
+      "error": "fetch failed"
+    }
+  ],
   "stressLocal": {
     "entorno": "LOCAL",
     "concurrency": 12,
     "total": 60,
-    "totalMs": 31.11,
-    "rps": 1928.7,
-    "oks": 60,
-    "fallos": 0,
-    "tasaExito": 100,
+    "totalMs": 22.95,
+    "rps": 2614.78,
+    "oks": 0,
+    "fallos": 60,
+    "tasaExito": 0,
     "porRuta": [
       {
         "ruta": "/",
         "total": 10,
-        "oks": 10,
-        "fallos": 0,
-        "promedio": 5.56,
-        "p50": 4.69,
-        "p95": 11.18,
-        "tasaExito": 100
+        "oks": 0,
+        "fallos": 10,
+        "promedio": 0,
+        "p50": 0,
+        "p95": 0,
+        "tasaExito": 0
       },
       {
         "ruta": "/mercado",
         "total": 10,
-        "oks": 10,
-        "fallos": 0,
-        "promedio": 5.81,
-        "p50": 5.47,
-        "p95": 11.57,
-        "tasaExito": 100
+        "oks": 0,
+        "fallos": 10,
+        "promedio": 0,
+        "p50": 0,
+        "p95": 0,
+        "tasaExito": 0
       },
       {
         "ruta": "/carteras",
         "total": 10,
-        "oks": 10,
-        "fallos": 0,
-        "promedio": 5.94,
-        "p50": 4.78,
-        "p95": 12.03,
-        "tasaExito": 100
+        "oks": 0,
+        "fallos": 10,
+        "promedio": 0,
+        "p50": 0,
+        "p95": 0,
+        "tasaExito": 0
       },
       {
         "ruta": "/fuentes",
         "total": 10,
-        "oks": 10,
-        "fallos": 0,
-        "promedio": 5.83,
-        "p50": 4.59,
-        "p95": 12.47,
-        "tasaExito": 100
+        "oks": 0,
+        "fallos": 10,
+        "promedio": 0,
+        "p50": 0,
+        "p95": 0,
+        "tasaExito": 0
       },
       {
         "ruta": "/clientes",
         "total": 10,
-        "oks": 10,
-        "fallos": 0,
-        "promedio": 5.86,
-        "p50": 4.52,
-        "p95": 12.74,
-        "tasaExito": 100
+        "oks": 0,
+        "fallos": 10,
+        "promedio": 0,
+        "p50": 0,
+        "p95": 0,
+        "tasaExito": 0
       },
       {
         "ruta": "/login",
         "total": 10,
-        "oks": 10,
-        "fallos": 0,
-        "promedio": 5.42,
-        "p50": 4.38,
-        "p95": 13.25,
-        "tasaExito": 100
+        "oks": 0,
+        "fallos": 10,
+        "promedio": 0,
+        "p50": 0,
+        "p95": 0,
+        "tasaExito": 0
       }
     ]
   },
@@ -1205,8 +1380,8 @@
     "entorno": "PRODUCCIÓN",
     "concurrency": 12,
     "total": 60,
-    "totalMs": 768.65,
-    "rps": 78.06,
+    "totalMs": 759.77,
+    "rps": 78.97,
     "oks": 60,
     "fallos": 0,
     "tasaExito": 100,
@@ -1216,9 +1391,9 @@
         "total": 10,
         "oks": 10,
         "fallos": 0,
-        "promedio": 153.52,
-        "p50": 96.94,
-        "p95": 308.19,
+        "promedio": 133.55,
+        "p50": 94.68,
+        "p95": 302,
         "tasaExito": 100
       },
       {
@@ -1226,9 +1401,9 @@
         "total": 10,
         "oks": 10,
         "fallos": 0,
-        "promedio": 115,
-        "p50": 97.53,
-        "p95": 280.24,
+        "promedio": 115.13,
+        "p50": 97.43,
+        "p95": 279.92,
         "tasaExito": 100
       },
       {
@@ -1236,9 +1411,9 @@
         "total": 10,
         "oks": 10,
         "fallos": 0,
-        "promedio": 134.7,
-        "p50": 98.08,
-        "p95": 295.55,
+        "promedio": 134.9,
+        "p50": 97.24,
+        "p95": 297.83,
         "tasaExito": 100
       },
       {
@@ -1246,9 +1421,9 @@
         "total": 10,
         "oks": 10,
         "fallos": 0,
-        "promedio": 136.27,
-        "p50": 97.45,
-        "p95": 296,
+        "promedio": 152.19,
+        "p50": 93.61,
+        "p95": 296.62,
         "tasaExito": 100
       },
       {
@@ -1256,9 +1431,9 @@
         "total": 10,
         "oks": 10,
         "fallos": 0,
-        "promedio": 137.65,
-        "p50": 97.85,
-        "p95": 297.27,
+        "promedio": 152.46,
+        "p50": 95.98,
+        "p95": 293.9,
         "tasaExito": 100
       },
       {
@@ -1266,12 +1441,12 @@
         "total": 10,
         "oks": 10,
         "fallos": 0,
-        "promedio": 154.27,
-        "p50": 98.77,
-        "p95": 290.86,
+        "promedio": 131.92,
+        "p50": 93.19,
+        "p95": 296.69,
         "tasaExito": 100
       }
     ]
   },
-  "veredicto": "APROBADO"
+  "veredicto": "REQUIERE ATENCION"
 }
