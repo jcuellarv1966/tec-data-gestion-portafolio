@@ -28,7 +28,7 @@ Cerrar los entregables de **reportes, notificaciones, CRM y visualización de me
 
 | ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado | Evidencia / Commit |
 |----|-------|----------|-------------|----------|--------|--------|-------------------|
-| **T6.1** | Tarjetas de cotización con sparkline para los 14 activos y series históricas Día–5 años | RF-01 · RF-02 | Frontend / Backend | 12 | 3 | ✅ Completado (local, verificado en navegador) | `a9ea17b` + `1eb2309` (carga en bloque 14/14 en vivo; sparkline anclado al precio vigente) |
+| **T6.1** | Tarjetas de cotización con sparkline para los 14 activos y series históricas Día–5 años | RF-01 · RF-02 | Frontend / Backend | 12 | 3 | ✅ Completado (local, verificado en navegador) | `a9ea17b` + `1eb2309` + `ddf3840` (carga en bloque 14/14 en vivo; historia real por rangos en 12/14; sparkline anclado al precio vigente) |
 | **T6.2** | Generación real de reportes PDF y CSV desde datos Supabase + descarga efectiva | RF-14 | Frontend / Backend | 10 | 3 | ✅ Completado (local) | `a9ea17b` |
 | **T6.3** | Exportación funcional de movimientos a CSV con filtros por fecha y tipo | RF-15 | Frontend / Backend | 6 | 2 | ✅ Completado (local) | `a9ea17b` |
 | **T6.4** | Envío de notificaciones por correo y bandeja en app | RF-13 | Backend / Frontend | 10 | 3 | ⏳ Pendiente (Nivel Rojo) | Requiere proveedor SMTP |
@@ -45,7 +45,7 @@ Cerrar los entregables de **reportes, notificaciones, CRM y visualización de me
 
 | ID | Criterio | Estado | Evidencia |
 |----|----------|--------|-----------|
-| **AC-S6-01** | 14 tarjetas con sparkline y gráfico con rangos hasta 5 años | ✅ (local, verificado en navegador) | `Mercado.tsx`/`DetalleActivo.tsx`; commits `a9ea17b` + `1eb2309` — 14/14 tarjetas con proveedor `(Live)` y precio real; sparkline anclado al precio vigente (forma de la serie: sintética determinista) |
+| **AC-S6-01** | 14 tarjetas con sparkline y gráfico con rangos hasta 5 años | ✅ (local, verificado en navegador) | `Mercado.tsx`/`DetalleActivo.tsx`; commits `a9ea17b` + `1eb2309` — 14/14 tarjetas con proveedor `(Live)` y precio real; sparkline anclado al precio vigente (historia real por rangos en 12/14; SPX/IXIC en respaldo sintético anclado por límite 429 de Yahoo, commit `ddf3840`) |
 | **AC-S6-02** | Reportes PDF y CSV generados desde datos reales y descargables | ✅ (local) | Commit `a9ea17b` |
 | **AC-S6-03** | Exportación de movimientos con filtros por fecha y tipo produce CSV válido | ✅ (local) | Commit `a9ea17b` |
 | **AC-S6-04** | Alerta disparada genera correo y registro en `notification_queue` visible en app | ⏳ Pendiente | Requiere proveedor SMTP |
@@ -145,7 +145,8 @@ Cerrar los entregables de **reportes, notificaciones, CRM y visualización de me
 | `a9ea17b` | Sprint 6 — T6.1–T6.8 (sin T6.4/T6.6 Nivel Rojo) | Código local de reportes, CRM, sparklines |
 | `bd018b4` | T6.7 — pruebas Sprint 6 | `pages_sprint6_notificaciones.test.tsx`, `pages_sprint6_coverage.test.tsx`, `tests/e2e/sprint6.e2e.ts` |
 | `1eb2309` | Corrección de datos en vivo (RF-01/RF-02/RF-11) | `useLiveMarketData.ts`: deduplicación + caché TTL; `Mercado.tsx`: sparkline anclado al precio vigente |
+| `ddf3840` | Historia real de sparklines + Dashboard en vivo + navegación por tarjeta (RF-01/RF-02/RF-11) | `useHistoricalData.ts` (`fetchSerieReal`): Binance klines (BTC/PAXG), Twelve Data ritmada ≥8,1 s con proxies ETF SLV/CPER/USO, Yahoo vía `/api/yahoo`; `Dashboard.tsx` desde `useLiveMarketData`; `Mercado.tsx`: clic/teclado navega al detalle |
 
-**Fuentes en vivo verificadas en navegador (14/14 tarjetas con `(Live)`):** Gold API (XAU/XAG/HG) · Binance (BTC/USD) · Finnhub (AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA) · TradingView scanner (SPX, IXIC, WTI y cambio 24 h de metales; Finnhub gratuito no entrega índices). La forma del sparkline sigue siendo una serie sintética determinista anclada al precio vigente; la historia real por rangos requiere endpoint de series de un proveedor contratado (ver Sprint 7).
+**Fuentes en vivo verificadas en navegador (14/14 tarjetas con `(Live)`):** Gold API (XAU/XAG/HG) · Binance (BTC/USD) · Finnhub (AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA) · TradingView scanner (SPX, IXIC, WTI y cambio 24 h de metales; Finnhub gratuito no entrega índices). **Historia real de sparklines (12/14, commit `ddf3840`):** Binance klines (BTC; oro vía PAXG anclado al spot de Gold API) · Twelve Data ritmada ≥8,1 s —plan Basic 8 créditos/min, clave solo local en `app/.env` (gitignored)— con proxies ETF SLV/CPER/USO para plata/cobre/WTI anclados al precio en vivo · Yahoo vía proxy propio (`/api/yahoo`: proxy de Vite en desarrollo, función serverless en Vercel en producción). SPX/IXIC quedan en respaldo sintético anclado al precio en vivo mientras Yahoo responde HTTP 429 desde esta red (en producción la función usa otro egreso) y el plan Basic de Twelve no incluye índices.
 
 **PDF de cierre:** `Sprint6_Ejecucion_y_Cierre.pdf` (generado con `diseno_tecdat/generar_sprint6_pdf.py`), alineado con esta acta.
