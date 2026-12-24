@@ -18,6 +18,9 @@ export default function DetalleActivo() {
   const [rangoTemporal, setRangoTemporal] = useState<'1D' | '1S' | '1M' | '1A' | '5A'>('1S');
   const [activoEnVivoLocal, setActivoEnVivoLocal] = useState<ActivoReal | null>(null); // precio en vivo del símbolo seleccionado
   const [serieReal, setSerieReal] = useState<SerieHistorica | null>(null); // serie histórica real (Binance/Yahoo vía proxy)
+  const [tooltipVisible, setTooltipVisible] = useState<boolean>(false);
+  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+  const [tooltipContent, setTooltipContent] = useState<string>('');
 
   const { activos, loading, error, fetchPrecioSimbolo } = useLiveMarketData();
 
@@ -83,14 +86,15 @@ export default function DetalleActivo() {
     }
   }, [activos, simboloURL]);
 
-  // El rangoDia para la tabla OHLC se toma de la serie histórica si existe
+  // El rangoDia para la tabla OHLC se toma de la serie histórica si existe.
+  // min/máx son los extremos reales de la serie (no el primer/último punto).
   const rangoDia = serieHistorica
     ? {
-        min: serieHistorica.puntos[0].precio.toLocaleString('es-ES', {
+        min: Math.min(...serieHistorica.puntos.map((p) => p.precio)).toLocaleString('es-ES', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         }),
-        max: serieHistorica.puntos[serieHistorica.puntos.length - 1].precio.toLocaleString('es-ES', {
+        max: Math.max(...serieHistorica.puntos.map((p) => p.precio)).toLocaleString('es-ES', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         }),
@@ -109,7 +113,15 @@ export default function DetalleActivo() {
     return serieHistorica.puntos.map((p, i) => {
       const x = pasoX * i;
       const y = alto - 40 - ((p.precio - min) / rango) * (alto - 60) - 3;
-      return { x, y: Math.max(20, Math.min(alto - 30, y)), precio: p.precio, fecha: p.fecha };
+      return {
+        x,
+        y: Math.max(20, Math.min(alto - 30, y)),
+        precio: p.precio,
+        fecha: p.fecha,
+        open: p.open ?? p.precio,
+        high: p.high ?? p.precio,
+        low: p.low ?? p.precio,
+      };
     });
   }, [serieHistorica]);
 
@@ -135,8 +147,19 @@ export default function DetalleActivo() {
       yHigh: escalaY(v.high),
       yLow: escalaY(v.low),
       alcista: v.close >= v.open,
+      open: v.open,
+      high: v.high,
+      low: v.low,
+      close: v.close,
     }));
   }, [serieHistorica]);
+
+  // Texto del tooltip OHLC para cada punto/vela del gráfico
+  const formatoTooltip = (open: number, high: number, low: number, close: number): string => {
+    const f = (n: number) =>
+      Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `PA: ${f(open)} | PMin: ${f(low)} | PMax: ${f(high)} | PC: ${f(close)}`;
+  };
 
   const pathLinea = () => {
     if (puntosGrafico.length === 0) return '';
@@ -163,15 +186,15 @@ export default function DetalleActivo() {
         </div>
         <div className="flex gap-2">
           {loading ? (
-            <button disabled className="bg-slate-200 text-slate-400 font-bold px-4 py-0.5 text-xs rounded-xl cursor-not-allowed">
+            <button disabled className="bg-slate-200 text-slate-400 font-bold px-4 py-3 text-sm rounded-xl cursor-not-allowed">
               Cargando…
             </button>
           ) : (
             <>
-              <button className="bg-tec-success text-white font-bold px-4 py-0.5 text-xs rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label="Comprar {activoBase.simbolo}">
+              <button className="bg-tec-success text-white font-bold px-4 py-3 text-sm rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label="Comprar {activoBase.simbolo}">
                 Comprar
               </button>
-              <button className="bg-tec-danger text-white font-bold px-4 py-0.5 text-xs rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label="Vender {activoBase.simbolo}">
+              <button className="bg-tec-danger text-white font-bold px-4 py-3 text-sm rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label="Vender {activoBase.simbolo}">
                 Vender
               </button>
             </>
@@ -182,7 +205,7 @@ export default function DetalleActivo() {
                 setActivoEnVivoLocal(actualizado);
               }
             })}
-            className="bg-tec-primary text-white font-bold px-4 py-0.5 text-xs rounded-xl hover:bg-tec-600 transition-colors shadow-sm flex items-center gap-2"
+            className="bg-tec-primary text-white font-bold px-4 py-3 text-[10px] rounded-xl hover:bg-tec-600 transition-colors shadow-sm flex items-center gap-2 whitespace-nowrap"
             aria-label="Actualizar precio de {simboloURL}"
           >
             <RefreshCw size={16} /> Actualizar precio
@@ -276,7 +299,7 @@ export default function DetalleActivo() {
 
               <div className="flex-1 flex items-end pt-6 pb-2">
                 <svg
-                  className="w-full h-full overflow-visible"
+                  className="w-full h-full overflow-visible cursor-crosshair"
                   viewBox="0 0 500 150"
                   preserveAspectRatio="none"
                   role="img"
@@ -293,13 +316,31 @@ export default function DetalleActivo() {
                     <>
                       <path d={pathLinea()} fill="url(#grad)" />
                       <path d={pathLinea()} fill="none" stroke="#3b82f6" strokeWidth="3" strokeLinecap="round" />
+                      {puntosGrafico.map((p, i) => (
+                        <g key={`punto-${i}`} onMouseEnter={(e) => {
+                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio));
+                          setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
+                          setTooltipVisible(true);
+                        }} onMouseLeave={() => setTooltipVisible(false)}>
+                          {/* Área de hover invisible más grande para facilitar el targeting */}
+                          <circle cx={p.x} cy={p.y} r={8} fill="transparent" pointer-events="all" />
+                          <circle cx={p.x} cy={p.y} r={3} fill="#3b82f6" opacity={0.8} />
+                        </g>
+                      ))}
                     </>
                   )}
                   {tipoGrafico === 'puntos' && (
                     <g>
                       <path d={pathLinea()} fill="none" stroke="#60a5fa" strokeWidth="1.5" strokeDasharray="4 4" />
                       {puntosGrafico.map((p, i) => (
-                        <circle key={i} cx={p.x} cy={p.y} r={i === puntosGrafico.length - 1 ? 6 : 4} fill="#3b82f6" />
+                        <g key={i} onMouseEnter={(e) => {
+                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio));
+                          setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
+                          setTooltipVisible(true);
+                        }} onMouseLeave={() => setTooltipVisible(false)}>
+                          <circle cx={p.x} cy={p.y} r={8} fill="transparent" pointer-events="all" />
+                          <circle cx={p.x} cy={p.y} r={i === puntosGrafico.length - 1 ? 6 : 4} fill="#3b82f6" />
+                        </g>
                       ))}
                     </g>
                   )}
@@ -309,8 +350,26 @@ export default function DetalleActivo() {
                         const pasoX = 500 / (velasGrafico.length - 1 || 1);
                         const anchoVela = Math.min(12, Math.max(1, pasoX * 0.65));
                         const color = v.alcista ? '#10b981' : '#ef4444';
+                        const tooltip = formatoTooltip(v.open, v.high, v.low, v.close);
                         return (
-                          <g key={i}>
+                          <g
+                            key={i}
+                            onMouseEnter={(e) => {
+                              setTooltipContent(tooltip);
+                              setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
+                              setTooltipVisible(true);
+                            }}
+                            onMouseLeave={() => setTooltipVisible(false)}
+                          >
+                            {/* Área de hover ampliada para la vela */}
+                            <rect
+                              x={v.x - anchoVela / 2 - 4}
+                              y={v.yLow - 4}
+                              width={anchoVela + 8}
+                              height={v.yHigh - v.yLow + 8}
+                              fill="transparent"
+                              pointer-events="all"
+                            />
                             <line x1={v.x} y1={v.yHigh} x2={v.x} y2={v.yLow} stroke={color} />
                             <rect
                               x={v.x - anchoVela / 2}
@@ -328,6 +387,19 @@ export default function DetalleActivo() {
                 </svg>
               </div>
 
+              {/* Tooltip OHLC personalizado */}
+              {tooltipVisible && (
+                <div
+                  className="fixed z-50 px-2 py-1 bg-slate-900 border border-slate-600 text-xs text-white rounded shadow-lg pointer-events-none whitespace-nowrap"
+                  style={{
+                    left: tooltipPos.x,
+                    top: tooltipPos.y,
+                  }}
+                >
+                  {tooltipContent}
+                </div>
+              )}
+
               <div className="flex justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-800 font-mono">
                 <span>00:00</span>
                 <span>06:00</span>
@@ -343,12 +415,39 @@ export default function DetalleActivo() {
           <div className="space-y-4">
             <div className="card p-4">
               <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider mb-2">Datos OHLC ({rangoTemporal})</h3>
+              {/*
+                Apertura: precio de apertura del primer punto (open si existe, si no precio).
+                Máximo/Mínimo: extremos reales de la serie (rangoDia).
+                Cierre: precio vigente del activo.
+              */}
               <table className="w-full text-right text-sm">
                 <tbody>
-                  <tr><td className="text-tec-muted text-left py-1">Apertura</td><td className="text-tec-text font-mono font-medium">{rangoDia.min}</td></tr>
-                  <tr><td className="text-tec-muted text-left py-1">Máximo</td><td className="text-tec-text font-mono font-medium">{rangoDia.max}</td></tr>
-                  <tr><td className="text-tec-muted text-left py-1">Mínimo</td><td className="text-tec-text font-mono font-medium">{rangoDia.min}</td></tr>
-                  <tr><td className="text-tec-muted text-left py-1">Cierre</td><td className="text-tec-text font-mono font-medium">{activoBase.precio}</td></tr>
+                  <tr>
+                    <td className="text-tec-muted text-left py-1">Apertura</td>
+                    <td className="text-tec-text font-mono font-medium">
+                      {serieHistorica?.puntos[0]?.open
+                        ? Number(serieHistorica.puntos[0].open).toLocaleString('es-ES', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })
+                        : serieHistorica?.puntos[0]?.precio?.toLocaleString('es-ES', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        }) ?? '0,00'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="text-tec-muted text-left py-1">Máximo</td>
+                    <td className="text-tec-text font-mono font-medium">{rangoDia.max}</td>
+                  </tr>
+                  <tr>
+                    <td className="text-tec-muted text-left py-1">Mínimo</td>
+                    <td className="text-tec-text font-mono font-medium">{rangoDia.min}</td>
+                  </tr>
+                  <tr>
+                    <td className="text-tec-muted text-left py-1">Cierre</td>
+                    <td className="text-tec-text font-mono font-medium">{activoBase.precio}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>

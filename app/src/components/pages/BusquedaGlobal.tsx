@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveMarketData } from '../../hooks/useLiveMarketData';
 
 const clientes = [
@@ -28,6 +28,15 @@ function coincide(termino: string, ...campos: string[]): boolean {
   return campos.some((c) => normalizar(c).includes(t));
 }
 
+type ResultadoBusqueda = {
+  nombre: string;
+  detalle: string;
+  estado: string;
+  estadoColor: string;
+  to?: string;          // Ruta de destino al hacer clic (opcional)
+  esClickeable?: boolean; // Si la tarjeta navega a otra página
+};
+
 export default function BusquedaGlobal() {
   const [searchParams] = useSearchParams();
   const q = searchParams.get('q') || '';
@@ -54,7 +63,7 @@ export default function BusquedaGlobal() {
   );
   const total = clientesFiltrados.length + activosFiltrados.length + movimientosFiltrados.length;
 
-  const secciones = [
+  const secciones: { titulo: string; items: ResultadoBusqueda[] }[] = [
     {
       titulo: 'Clientes',
       items: clientesFiltrados.map((c) => ({
@@ -62,6 +71,8 @@ export default function BusquedaGlobal() {
         detalle: c.correo,
         estado: c.estado,
         estadoColor: c.estado === 'Activo' ? 'text-tec-success bg-tec-success-l' : 'text-tec-warning bg-tec-warning-l',
+        to: '/clientes',
+        esClickeable: true,
       })),
     },
     {
@@ -71,6 +82,8 @@ export default function BusquedaGlobal() {
         detalle: `${a.precio} · ${a.cambio}`,
         estado: a.proveedor,
         estadoColor: 'text-tec-muted text-slate-600',
+        to: `/mercado/${encodeURIComponent(a.simbolo)}`,
+        esClickeable: true,
       })),
     },
     {
@@ -80,6 +93,8 @@ export default function BusquedaGlobal() {
         detalle: m.valor,
         estado: m.fecha,
         estadoColor: 'text-tec-muted text-slate-600',
+        to: '/carteras',
+        esClickeable: true,
       })),
     },
   ];
@@ -119,15 +134,35 @@ export default function BusquedaGlobal() {
               </p>
             ) : (
               <div className="space-y-2">
-                {cat.items.map((item, i) => (
-                  <div key={i} className="flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl">
-                    <div>
-                      <p className="text-sm font-medium text-tec-text">{item.nombre}</p>
-                      <p className="text-xs text-tec-muted">{item.detalle}</p>
+                {cat.items.map((item, i) => {
+                  const esClickeable = item.esClickeable;
+                  const destino = item.to;
+                  return (
+                    <div key={i} className="space-y-2">
+                      {esClickeable && destino ? (
+                        <Link
+                          to={destino}
+                          className="flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl hover:bg-teal-50 hover:border-tec-primary transition-colors cursor-pointer"
+                          aria-label={`Ver detalle de ${item.nombre}`}
+                        >
+                          <div>
+                            <p className="text-sm font-medium text-tec-text">{item.nombre}</p>
+                            <p className="text-xs text-tec-muted">{item.detalle}</p>
+                          </div>
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${item.estadoColor}`}>{item.estado}</span>
+                        </Link>
+                      ) : (
+                        <div className="flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl">
+                          <div>
+                            <p className="text-sm font-medium text-tec-text">{item.nombre}</p>
+                            <p className="text-xs text-tec-muted">{item.detalle}</p>
+                          </div>
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${item.estadoColor}`}>{item.estado}</span>
+                        </div>
+                      )}
                     </div>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${item.estadoColor}`}>{item.estado}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
