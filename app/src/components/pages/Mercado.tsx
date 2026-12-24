@@ -123,11 +123,27 @@ export default function Mercado() {
     });
   }, [categoriaSeleccionada, busqueda, activos]);
 
-  // Generar series históricas determinísticas para los activos filtrados (RF-01, RF-02)
+  // Generar series históricas determinísticas para los activos filtrados (RF-01, RF-02),
+  // reescaladas para que el último punto coincida con el precio vigente de la tarjeta
+  // (en vivo cuando viene de la API; de referencia cuando aún es mock).
   const seriesHistoricas = useMemo(() => {
     return activosFiltrados.map((a) => {
       try {
-        return generarSerieHistorica(a.simbolo, rangoSeleccionado);
+        const serie = generarSerieHistorica(a.simbolo, rangoSeleccionado);
+        const precioVigente = parseFloat(a.precio.replace(/\./g, '').replace(',', '.'));
+        const ultimoPunto = serie.puntos[serie.puntos.length - 1]?.precio;
+        if (!precioVigente || !ultimoPunto) return serie;
+        const factor = precioVigente / ultimoPunto;
+        const puntos = serie.puntos.map((p) => ({ ...p, precio: Number((p.precio * factor).toFixed(2)) }));
+        const precioInicial = puntos[0].precio;
+        const precioFinal = puntos[puntos.length - 1].precio;
+        return {
+          ...serie,
+          puntos,
+          precioActual: precioVigente,
+          cambioRango: Number((precioFinal - precioInicial).toFixed(2)),
+          cambioPorcentual: Number((((precioFinal - precioInicial) / precioInicial) * 100).toFixed(2)),
+        };
       } catch {
         return null;
       }
@@ -272,7 +288,7 @@ export default function Mercado() {
                       {a.precio}
                     </span>
                     <span className={`text-sm font-bold ${a.up ? 'text-tec-success' : 'text-tec-danger'}`}>
-                      {a.up ? '+' : ''}{a.cambio}
+                      {a.cambio}
                     </span>
                   </div>
 

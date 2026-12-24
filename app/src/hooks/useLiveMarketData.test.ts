@@ -127,14 +127,19 @@ describe('useLiveMarketData — lógica crítica de mercado (RF-10)', () => {
     });
 
     const { result } = renderHook(() => useLiveMarketData());
+    // Esperar a que la carga del montaje termine (incluye la carga en bloque
+    // Finnhub) antes de capturar la línea base de llamadas.
+    await waitFor(() => expect(result.current.loading).toBe(false));
     const llamadasIniciales = fetchMock.mock.calls.length;
 
     await act(async () => {
       await result.current.refresh();
-      await result.current.refresh(); // segunda llamada dentro de 10s debe ser ignorada
+      await result.current.refresh(); // dentro del throttle de 10s: reutiliza caché, sin red
     });
 
-    expect(fetchMock.mock.calls.length).toBe(llamadasIniciales + 2);
+    // El montaje ya resolvió la carga (red o caché de módulo); los refresh
+    // dentro de la ventana de throttle no deben generar nuevas peticiones.
+    expect(fetchMock.mock.calls.length).toBe(llamadasIniciales);
   });
 
   it('devuelve dato cacheado sin nueva llamada fetch dentro del TTL', async () => {

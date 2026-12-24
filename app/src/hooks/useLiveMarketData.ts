@@ -1,6 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { ACTIVOS as MOCK_ACTIVOS } from '../data/mockData.js';
 
+// Caché a nivel de módulo: persiste entre montajes (React StrictMode) y entre
+// rutas (Mercado/DetalleActivo) sin bloquear refetch legítimos tras el TTL.
+// La frescura se decide con el timestamp persistido solo tras datos en vivo
+// reales (ver ultimoFetchExitoso), para no servir el mock como "fresco".
+let cachedLiveActivos: ActivoReal[] | null = null;
+let inFlightLivePrices: Promise<ActivoReal[]> | null = null;
+const LIVE_CACHE_TTL_MS = 30000;
+const LIVE_MANUAL_THROTTLE_MS = 10000;
+
 export interface ActivoReal {
   simbolo: string;
   nombre: string;
@@ -94,23 +103,40 @@ function fallbackMock(mockActivo: any): ActivoReal {
   };
 }
 
-export function useLiveMarketData() {
-  // Variable global para evitar sobrepetición 429 durante la sesión
-  let lastFetchTime = 0;
+function leerActivosPersistidos(): ActivoReal[] | null {
+  try {
+    const raw = localStorage.getItem('tec_data_live_market');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    // Validar que la caché persistida tenga el catálogo completo; una caché
+    // truncada o de otra versión se ignora y se vuelve a los datos semilla.
+    const simbolosCache = new Set((parsed as ActivoReal[]).map((a) => a.simbolo));
+    if (!INITIAL_ACTIVOS.every((a) => simbolosCache.has(a.simbolo))) return null;
+    return parsed as ActivoReal[];
+  } catch {
+    return null;
+  }
+}
 
+function ultimoFetchExitoso(): number {
+  try {
+    return parseInt(localStorage.getItem('tec_data_live_last_fetch') || '0', 10) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function useLiveMarketData() {
   const [activos, setActivos] = useState<ActivoReal[]>(() => {
-    const cached = localStorage.getItem('tec_data_live_market');
-    if (cached) {
-      try { return JSON.parse(cached); } catch { return INITIAL_ACTIVOS; }
-    }
-    return INITIAL_ACTIVOS;
+    if (cachedLiveActivos) return cachedLiveActivos;
+    return leerActivosPersistidos() ?? INITIAL_ACTIVOS;
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [ultimaSincronizacion, setUltimaSincronizacion] = useState<string>('Hace un momento');
   const montadoRef = useRef(true);
   const activosRef = useRef(activos);
-  const inicializadoRef = useRef(false);
 
   // Mantener el ref de activos actualizado sin causar re-renders
   activosRef.current = activos;
@@ -297,47 +323,75 @@ export function useLiveMarketData() {
     }
   }, [TWELVE_DATA_KEY, FINNHUB_KEY]);
 
-  const fetchLivePrices = useCallback(async () => {
-    const ahora = Date.now();
-    if (ahora - lastFetchTime < 10000) {
-      return; // Throttle general de 10s para actualización masiva
-    }
-    lastFetchTime = ahora;
-
-    // Evitar ejecuciones duplicadas en React StrictMode
-    if (inicializadoRef.current) {
+  const fetchLivePrices = useCallback(async (force = false): Promise<void> => {
+    // Dedupe: si ya hay una carga en vuelo (p. ej. React StrictMode monta dos
+    // veces), reutilizarla en lugar de duplicar peticiones de red. Cada
+    // instancia que espera aplica el resultado con su propio setActivos.
+    if (inFlightLivePrices) {
+      try {
+        const data = await inFlightLivePrices;
+        if (montadoRef.current) setActivos(data);
+      } catch {
+        // El error ya se maneja en la carga compartida
+      }
       return;
     }
-    inicializadoRef.current = true;
+
+    const ultimoExito = ultimoFetchExitoso();
+    const desdeUltima = ultimoExito ? Date.now() - ultimoExito : Number.POSITIVE_INFINITY;
+    const cacheFresco =
+      desdeUltima < LIVE_MANUAL_THROTTLE_MS || (!force && desdeUltima < LIVE_CACHE_TTL_MS);
+    if (cacheFresco) {
+      const datosCache = cachedLiveActivos ?? leerActivosPersistidos();
+      // Auto-curación: una caché sin ningún proveedor (Live) proviene de una
+      // carga fallida/mock (p. ej. escrita por una versión anterior); no
+      // servirla como fresca, ir a la red.
+      if (datosCache && datosCache.some((a) => a.proveedor.includes('(Live)'))) {
+        if (montadoRef.current) setActivos(datosCache);
+        return;
+      }
+    }
 
     setLoading(true);
     setError(null);
-    try {
-      // Usar el ref para tener los activos más recientes sin crear dependencias
-      const activosActuales = activosRef.current;
-      const promises = [
-        fetch('https://api.gold-api.com/price/XAU').catch(() => null),
-        fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT').catch(() => null)
+    inFlightLivePrices = (async (): Promise<ActivoReal[]> => {
+      const base = cachedLiveActivos ?? activosRef.current;
+      let updatedActivos = [...base];
+      let huboDatosEnVivo = false;
+
+      // Gold API: oro (XAU), plata (XAG) y cobre (HG) en paralelo
+      const goldSymbols: Array<{ simbolo: string; endpoint: string }> = [
+        { simbolo: 'XAU/USD', endpoint: 'XAU' },
+        { simbolo: 'XAG/USD', endpoint: 'XAG' },
+        { simbolo: 'HG/USD', endpoint: 'HG' },
       ];
+      const [goldResponses, btcRes] = await Promise.all([
+        Promise.all(
+          goldSymbols.map((g) => fetch(`https://api.gold-api.com/price/${g.endpoint}`).catch(() => null)),
+        ),
+        fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT').catch(() => null),
+      ]);
 
-      const responses = await Promise.all(promises);
-      let updatedActivos = [...activosActuales];
-
-      if (responses[0] && responses[0].ok) {
-        const goldData = await responses[0].json();
-        if (goldData && goldData.price) {
-          const idx = updatedActivos.findIndex(a => a.simbolo === 'XAU/USD');
-          if (idx !== -1) {
-            const precioNum = parseFloat(goldData.price);
-            updatedActivos[idx] = construirActivo(updatedActivos[idx], precioNum, 'Gold API');
-          }
+      for (let i = 0; i < goldSymbols.length; i++) {
+        const goldRes = goldResponses[i];
+        if (!goldRes?.ok) continue;
+        const goldData = await goldRes.json().catch(() => null);
+        if (!goldData?.price) continue;
+        const idx = updatedActivos.findIndex((a) => a.simbolo === goldSymbols[i].simbolo);
+        if (idx === -1) continue;
+        const live = construirActivo(updatedActivos[idx], parseFloat(goldData.price), 'Gold API');
+        if (typeof goldData.change24h === 'number') {
+          live.cambio = `${goldData.change24h >= 0 ? '+' : ''}${goldData.change24h.toFixed(2)}%`.replace('.', ',');
+          live.up = goldData.change24h >= 0;
         }
+        updatedActivos[idx] = live;
+        huboDatosEnVivo = true;
       }
 
-      if (responses[1] && responses[1].ok) {
-        const btcData = await responses[1].json();
-        if (btcData && btcData.lastPrice) {
-          const idx = updatedActivos.findIndex(a => a.simbolo === 'BTC/USD');
+      if (btcRes?.ok) {
+        const btcData = await btcRes.json().catch(() => null);
+        if (btcData?.lastPrice) {
+          const idx = updatedActivos.findIndex((a) => a.simbolo === 'BTC/USD');
           if (idx !== -1) {
             const precioNum = parseFloat(btcData.lastPrice);
             const cambioNum = parseFloat(btcData.priceChangePercent || '0');
@@ -350,35 +404,138 @@ export function useLiveMarketData() {
               estado: 'live',
               rangoDia: updatedActivos[idx].rangoDia ?? { min: updatedActivos[idx].precio, max: updatedActivos[idx].precio },
             };
+            huboDatosEnVivo = true;
           }
         }
       }
 
-      // Twelve Data — solo un símbolo para no agotar el rate limit del plan gratuito
-      if (puedeLlamar('twelve') && TWELVE_DATA_CONFIGURADO) {
+      // Twelve Data (AAPL) — solo si hay clave configurada y cupo disponible
+      if (TWELVE_DATA_CONFIGURADO && puedeLlamar('twelve')) {
         registrarLlamada('twelve');
-        try {
-          const twRes = await fetch(`https://api.twelvedata.com/price?symbol=AAPL&apikey=${TWELVE_DATA_KEY}`, {
-            signal: AbortSignal.timeout(8000),
-          });
-          if (twRes.ok && twRes.status !== 429) {
-            const twData = await twRes.json();
-            if (twData && twData.price && !twData.msg) {
-              const idx = updatedActivos.findIndex(a => a.simbolo === 'AAPL');
-              if (idx !== -1) {
-                const precioNum = parseFloat(twData.price);
-                updatedActivos[idx] = construirActivo(updatedActivos[idx], precioNum, 'Twelve Data');
-              }
+        const twRes = await fetch(`https://api.twelvedata.com/price?symbol=AAPL&apikey=${TWELVE_DATA_KEY}`, {
+          signal: AbortSignal.timeout(8000),
+        }).catch(() => null);
+        if (twRes?.ok && twRes.status !== 429) {
+          const twData = await twRes.json().catch(() => null);
+          if (twData?.price && !twData.msg) {
+            const idx = updatedActivos.findIndex((a) => a.simbolo === 'AAPL');
+            if (idx !== -1) {
+              updatedActivos[idx] = construirActivo(updatedActivos[idx], parseFloat(twData.price), 'Twelve Data');
+              huboDatosEnVivo = true;
             }
           }
-        } catch {
-          // Ignorar errores de Twelve Data en actualización masiva
         }
       }
 
+      // Finnhub — acciones e índices (reutiliza fetchPrecioSimbolo por símbolo)
+      if (FINNHUB_CONFIGURADO) {
+        const finnhubSymbols = ['SPX', 'IXIC', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA', 'WTI/USD'];
+        const results = await Promise.all(finnhubSymbols.map((sym) => fetchPrecioSimbolo(sym, true)));
+        results.forEach((r, i) => {
+          if (!r || !r.proveedor.includes('(Live)')) return;
+          const idx = updatedActivos.findIndex((a) => a.simbolo === finnhubSymbols[i]);
+          if (idx !== -1) {
+            updatedActivos[idx] = r;
+            huboDatosEnVivo = true;
+          }
+        });
+      }
+
+      // TradingView scanner — índices (SPX, IXIC), crudo WTI y cambio 24h de
+      // metales. Se envía como text/plain para evitar preflight CORS con
+      // Content-Type application/json (TradingView no lo permite).
+      const tvFetch = async (market: string, tickers: string[]): Promise<any[]> => {
+        const res = await fetch(`https://scanner.tradingview.com/${market}/scan`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({
+            symbols: { tickers, query: { types: [] } },
+            columns: ['name', 'close', 'change', 'high', 'low'],
+          }),
+          signal: AbortSignal.timeout(8000),
+        }).catch(() => null);
+        if (!res?.ok) return [];
+        const data = await res.json().catch(() => null);
+        return Array.isArray(data?.data) ? data.data : [];
+      };
+      const formatoCambioTV = (change: number) =>
+        `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`.replace('.', ',');
+
+      const [tvIndices, tvFuturos] = await Promise.all([
+        tvFetch('america', ['SP:SPX', 'NASDAQ:IXIC']),
+        tvFetch('futures', ['NYMEX:CL1!', 'COMEX:GC1!', 'COMEX:SI1!', 'COMEX:HG1!']),
+      ]);
+
+      const aplicarTradingView = (
+        filas: any[],
+        mapa: Array<{ simbolo: string; ticker: string; soloCambio: boolean }>,
+      ) => {
+        for (const fila of filas) {
+          const conf = mapa.find((m) => m.ticker === fila?.s);
+          if (!conf) continue;
+          const idx = updatedActivos.findIndex((a) => a.simbolo === conf.simbolo);
+          if (idx === -1) continue;
+          const close = fila.d?.[1];
+          const change = fila.d?.[2];
+          if (conf.soloCambio) {
+            if (typeof change === 'number') {
+              updatedActivos[idx] = {
+                ...updatedActivos[idx],
+                cambio: formatoCambioTV(change),
+                up: change >= 0,
+              };
+            }
+            continue;
+          }
+          if (typeof close !== 'number' || close <= 0) continue;
+          updatedActivos[idx] = {
+            ...updatedActivos[idx],
+            precio: formatearPrecio(close),
+            cambio: typeof change === 'number' ? formatoCambioTV(change) : updatedActivos[idx].cambio,
+            up: typeof change === 'number' ? change >= 0 : updatedActivos[idx].up,
+            proveedor: 'TradingView (Live)',
+            estado: 'live',
+            rangoDia: {
+              min: formatearPrecio(fila.d?.[4] ?? close),
+              max: formatearPrecio(fila.d?.[3] ?? close),
+            },
+          };
+          huboDatosEnVivo = true;
+        }
+      };
+
+      aplicarTradingView(tvIndices, [
+        { simbolo: 'SPX', ticker: 'SP:SPX', soloCambio: false },
+        { simbolo: 'IXIC', ticker: 'NASDAQ:IXIC', soloCambio: false },
+      ]);
+      aplicarTradingView(tvFuturos, [
+        { simbolo: 'WTI/USD', ticker: 'NYMEX:CL1!', soloCambio: false },
+        { simbolo: 'XAU/USD', ticker: 'COMEX:GC1!', soloCambio: true },
+        { simbolo: 'XAG/USD', ticker: 'COMEX:SI1!', soloCambio: true },
+        { simbolo: 'HG/USD', ticker: 'COMEX:HG1!', soloCambio: true },
+      ]);
+
+      cachedLiveActivos = updatedActivos;
+      // Solo persistir como "fresco" si hubo al menos un dato en vivo real;
+      // si todo falló, el próximo montaje reintenta la red en lugar de
+      // servir el mock como si fuera caché válida.
+      if (huboDatosEnVivo) {
+        try {
+          localStorage.setItem('tec_data_live_market', JSON.stringify(updatedActivos));
+          localStorage.setItem('tec_data_live_last_fetch', Date.now().toString());
+        } catch {
+          // Almacenamiento no disponible: la caché en memoria sigue siendo válida
+        }
+      }
+      return updatedActivos;
+    })().finally(() => {
+      inFlightLivePrices = null;
+    });
+
+    try {
+      const data = await inFlightLivePrices;
       if (montadoRef.current) {
-        setActivos(updatedActivos);
-        localStorage.setItem('tec_data_live_market', JSON.stringify(updatedActivos));
+        setActivos(data);
         setUltimaSincronizacion(new Date().toLocaleTimeString());
       }
     } catch (err: any) {
@@ -388,7 +545,9 @@ export function useLiveMarketData() {
     } finally {
       if (montadoRef.current) setLoading(false);
     }
-  }, [TWELVE_DATA_CONFIGURADO, TWELVE_DATA_KEY, FINNHUB_CONFIGURADO, FINNHUB_KEY]);
+  }, [fetchPrecioSimbolo]);
+
+  const refresh = useCallback(() => fetchLivePrices(true), [fetchLivePrices]);
 
   useEffect(() => {
     montadoRef.current = true;
@@ -396,5 +555,5 @@ export function useLiveMarketData() {
     return () => { montadoRef.current = false; };
   }, [fetchLivePrices]);
 
-  return { activos, loading, error, refresh: fetchLivePrices, fetchPrecioSimbolo, ultimaSincronizacion };
+  return { activos, loading, error, refresh, fetchPrecioSimbolo, ultimaSincronizacion };
 }
