@@ -17,6 +17,7 @@ import DetalleActivo from './components/pages/DetalleActivo';
 // Pantallas diferidas (carga bajo demanda con React.lazy)
 const Login = lazy(() => import('./components/pages/Login'));
 const Landing = lazy(() => import('./components/pages/Landing'));
+const NuevoActivo = lazy(() => import('./components/pages/NuevoActivo'));
 const VerificacionDosPasos = lazy(() => import('./components/pages/VerificacionDosPasos'));
 const RecuperarContrasena = lazy(() => import('./components/pages/RecuperarContrasena'));
 const SaludSupabase = lazy(() => import('./components/pages/SaludSupabase'));
@@ -54,7 +55,7 @@ function App() {
         <Sidebar className="hidden md:block" />
 
         {/* Contenido principal */}
-        <main className="flex-1 overflow-y-auto pt-0 md:pt-18 px-4 md:px-6 pb-8">
+        <main className="flex-1 overflow-y-auto pt-0 md:pt-4 px-4 md:px-6 pb-8">
           <div className="max-w-7xl mx-auto w-full">
             <ErrorBoundary fallback={ErrorFallback}>
               <Suspense fallback={
@@ -81,6 +82,7 @@ function App() {
 
                   {/* Mercado */}
                   <ReactRouterRoute path="/mercado" element={<Mercado />} />
+                  <ReactRouterRoute path="/mercado/nuevo" element={<NuevoActivo />} />
                   <ReactRouterRoute path="/mercado/:symbol" element={<DetalleActivo />} />
 
                   {/* Clientes */}

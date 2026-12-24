@@ -8,7 +8,7 @@ export interface UsuarioActual {
 
 /**
  * Usuario activo real desde Supabase Auth + perfil (profiles).
- * Nombre: profiles.full_name → user_metadata → email.
+ * Nombre: profiles.nombre_completo → user_metadata → email.
  * Detalle: rol legible · Activo, o el correo si no hay perfil/rol.
  * Sin sesión devuelve "Invitado" / "Sin sesión".
  * Se actualiza ante cambios de sesión (login/logout).
@@ -34,12 +34,12 @@ export function useUsuarioActual(): UsuarioActual {
       let rol = '';
       const { data: perfil } = await supabase
         .from('profiles')
-        .select('full_name, role')
+        .select('nombre_completo, rol')
         .eq('id', user.id)
         .maybeSingle();
       if (perfil) {
-        nombre = nombre || (perfil.full_name as string) || '';
-        rol = String(perfil.role || '');
+        nombre = nombre || (perfil.nombre_completo as string) || '';
+        rol = String(perfil.rol || '');
       }
       if (!activo) return;
       const etiquetasRol: Record<string, string> = {

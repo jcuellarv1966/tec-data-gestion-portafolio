@@ -15,10 +15,10 @@ export default function Dashboard() {
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-tec-text">Panel de mercado</h1>
-          <p className="text-tec-muted text-sm">14 activos en tiempo real · {hoy}</p>
+          <p className="text-tec-muted text-sm">{activos.length} activos en tiempo real · {hoy}</p>
         </div>
         <div className="flex gap-2">
-          <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Nuevo activo">
+          <button onClick={() => navigate('/mercado/nuevo')} className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Nuevo activo">
             Nuevo
           </button>
         </div>

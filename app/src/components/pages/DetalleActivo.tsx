@@ -163,15 +163,15 @@ export default function DetalleActivo() {
         </div>
         <div className="flex gap-2">
           {loading ? (
-            <button disabled className="bg-slate-200 text-slate-400 font-bold px-4 py-2 rounded-xl cursor-not-allowed">
+            <button disabled className="bg-slate-200 text-slate-400 font-bold px-4 py-0.5 text-xs rounded-xl cursor-not-allowed">
               Cargando…
             </button>
           ) : (
             <>
-              <button className="bg-tec-success text-white font-bold px-4 py-2 rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label="Comprar {activoBase.simbolo}">
+              <button className="bg-tec-success text-white font-bold px-4 py-0.5 text-xs rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label="Comprar {activoBase.simbolo}">
                 Comprar
               </button>
-              <button className="bg-tec-danger text-white font-bold px-4 py-2 rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label="Vender {activoBase.simbolo}">
+              <button className="bg-tec-danger text-white font-bold px-4 py-0.5 text-xs rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label="Vender {activoBase.simbolo}">
                 Vender
               </button>
             </>
@@ -182,7 +182,7 @@ export default function DetalleActivo() {
                 setActivoEnVivoLocal(actualizado);
               }
             })}
-            className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-tec-600 transition-colors shadow-sm flex items-center gap-2"
+            className="bg-tec-primary text-white font-bold px-4 py-0.5 text-xs rounded-xl hover:bg-tec-600 transition-colors shadow-sm flex items-center gap-2"
             aria-label="Actualizar precio de {simboloURL}"
           >
             <RefreshCw size={16} /> Actualizar precio

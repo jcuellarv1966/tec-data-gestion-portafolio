@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { ACTIVOS as MOCK_ACTIVOS } from '../data/mockData.js';
+import { fetchSerieReal } from './useHistoricalData.js';
 
 // Caché a nivel de módulo: persiste entre montajes (React StrictMode) y entre
 // rutas (Mercado/DetalleActivo) sin bloquear refetch legítimos tras el TTL.
@@ -127,10 +128,63 @@ function ultimoFetchExitoso(): number {
   }
 }
 
+// Activos dados de alta manualmente (formulario /mercado/nuevo): se guardan
+// en localStorage y se fusionan con el catálogo semilla en cada carga.
+const CUSTOM_ACTIVOS_KEY = 'tec_data_custom_assets';
+
+export interface ActivoCustomInput {
+  simbolo: string;
+  nombre: string;
+  assetClass: string;
+  proveedor: string;
+}
+
+export function leerCustomAssets(): ActivoCustomInput[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_ACTIVOS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (a: any) => a && typeof a.simbolo === 'string' && typeof a.nombre === 'string',
+    ) as ActivoCustomInput[];
+  } catch {
+    return [];
+  }
+}
+
+function activoRealDesdeCustom(c: ActivoCustomInput): ActivoReal {
+  return {
+    simbolo: c.simbolo.toUpperCase(),
+    nombre: c.nombre,
+    precio: '—',
+    cambio: '—',
+    up: true,
+    proveedor: c.proveedor || 'Manual',
+    estado: 'manual',
+    rangoDia: { min: '—', max: '—' },
+  };
+}
+
+export function guardarCustomAsset(nuevo: ActivoCustomInput): ActivoCustomInput[] {
+  const simbolo = nuevo.simbolo.trim().toUpperCase();
+  const sinDuplicado = leerCustomAssets().filter((a) => a.simbolo.toUpperCase() !== simbolo);
+  const actualizados = [...sinDuplicado, { ...nuevo, simbolo }];
+  try {
+    localStorage.setItem(CUSTOM_ACTIVOS_KEY, JSON.stringify(actualizados));
+  } catch {
+    // Sin almacenamiento: el alta no persiste entre recargas
+  }
+  return actualizados;
+}
+
 export function useLiveMarketData() {
   const [activos, setActivos] = useState<ActivoReal[]>(() => {
-    if (cachedLiveActivos) return cachedLiveActivos;
-    return leerActivosPersistidos() ?? INITIAL_ACTIVOS;
+    const base = cachedLiveActivos ?? leerActivosPersistidos() ?? INITIAL_ACTIVOS;
+    const customs = leerCustomAssets()
+      .map(activoRealDesdeCustom)
+      .filter((c) => !base.some((b) => b.simbolo === c.simbolo));
+    return [...base, ...customs];
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -515,6 +569,29 @@ export function useLiveMarketData() {
         { simbolo: 'HG/USD', ticker: 'COMEX:HG1!', soloCambio: true },
       ]);
 
+      // Activos manuales (alta desde Dashboard): intentar precio en vivo vía
+      // serie real diaria; si ninguna fuente responde, quedan en '—' (manual)
+      const manuales = updatedActivos.filter((a) => a.estado === 'manual');
+      for (const actual of manuales) {
+        const serie = await fetchSerieReal(actual.simbolo, '1D');
+        if (!serie || serie.puntos.length === 0) continue;
+        const idx = updatedActivos.findIndex((a) => a.simbolo === actual.simbolo);
+        if (idx === -1) continue;
+        updatedActivos[idx] = {
+          ...actual,
+          precio: formatearPrecio(serie.precioActual),
+          cambio: `${serie.cambioPorcentual >= 0 ? '+' : ''}${serie.cambioPorcentual.toFixed(2)}%`.replace('.', ','),
+          up: serie.cambioPorcentual >= 0,
+          proveedor: 'Yahoo (Live)',
+          estado: 'live',
+          rangoDia: {
+            min: formatearPrecio(Math.min(...serie.puntos.map((p) => p.low ?? p.precio))),
+            max: formatearPrecio(Math.max(...serie.puntos.map((p) => p.high ?? p.precio))),
+          },
+        };
+        huboDatosEnVivo = true;
+      }
+
       cachedLiveActivos = updatedActivos;
       // Solo persistir como "fresco" si hubo al menos un dato en vivo real;
       // si todo falló, el próximo montaje reintenta la red en lugar de
@@ -554,6 +631,56 @@ export function useLiveMarketData() {
     fetchLivePrices();
     return () => { montadoRef.current = false; };
   }, [fetchLivePrices]);
+
+  // Sincronizar catálogo desde Supabase (best-effort): fusiona assets
+  // registrados en BD que aún no estén en la lista local/manual.
+  // Importación dinámica: si Supabase no está disponible, el catálogo
+  // local (semilla + manuales) sigue funcionando sin romperse.
+  useEffect(() => {
+    let cancelado = false;
+    (async () => {
+      try {
+        const { supabase } = await import('../lib/supabase.js');
+        const { data, error } = await supabase
+          .from('assets')
+          .select('simbolo, nombre, categoria, proveedor');
+        if (cancelado || error || !Array.isArray(data)) return;
+        const desdeDb: ActivoCustomInput[] = (data as any[])
+          .filter((f: any) => f && typeof f.simbolo === 'string')
+          .map((f: any) => ({
+            simbolo: String(f.simbolo).toUpperCase(),
+            nombre: String(f.nombre || f.simbolo),
+            assetClass: String(f.categoria || ''),
+            proveedor: String(f.proveedor || 'Supabase'),
+          }));
+        if (desdeDb.length === 0) return;
+        const fusionados = [...leerCustomAssets()];
+        for (const fila of desdeDb) {
+          if (!fusionados.some((a) => a.simbolo.toUpperCase() === fila.simbolo)) {
+            fusionados.push(fila);
+          }
+        }
+        try {
+          localStorage.setItem(CUSTOM_ACTIVOS_KEY, JSON.stringify(fusionados));
+        } catch {
+          // Sin almacenamiento: la fusión aplica solo en esta sesión
+        }
+        if (!cancelado) {
+          setActivos((prev) => {
+            const faltantes = fusionados
+              .map(activoRealDesdeCustom)
+              .filter((c) => !prev.some((b) => b.simbolo === c.simbolo));
+            return faltantes.length > 0 ? [...prev, ...faltantes] : prev;
+          });
+        }
+      } catch {
+        // Sin Supabase/tabla assets: el catálogo local sigue funcionando
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+  }, []);
 
   return { activos, loading, error, refresh, fetchPrecioSimbolo, ultimaSincronizacion };
 }

@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { BrowserRouter, MemoryRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Routes, Route, useSearchParams } from 'react-router-dom';
 import React from 'react';
 
 import Dashboard from './Dashboard';
 import Landing from './Landing';
+import NuevoActivo from './NuevoActivo';
+import BusquedaGlobal from './BusquedaGlobal';
+import Header from '../layout/Header';
 import Login from './Login';
 import RecuperarContrasena from './RecuperarContrasena';
 import Preferencias from './Preferencias';
@@ -26,6 +29,10 @@ vi.mock('../../lib/supabase', () => ({
       updateUser: (...args: any[]) => updateUser(...args),
       resetPasswordForEmail: (...args: any[]) => resetPasswordForEmail(...args),
       signInWithOAuth: vi.fn().mockResolvedValue({ error: null }),
+      getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }),
+      onAuthStateChange: vi
+        .fn()
+        .mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } }),
     },
     from: vi.fn((table: string) => ({
       select: vi.fn(() => ({
@@ -102,6 +109,69 @@ describe('Renderizado de páginas (DOM real)', () => {
     expect(screen.getByRole('heading', { name: 'Nosotros' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Contacto' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Iniciar sesión/i })).toBeInTheDocument();
+  });
+
+  it('NuevoActivo guarda el activo en el catálogo local', async () => {
+    renderWithRouter(React.createElement(NuevoActivo));
+    fireEvent.change(screen.getByLabelText(/Símbolo/i), { target: { value: 'SHOP' } });
+    fireEvent.change(screen.getByLabelText(/Nombre/i), { target: { value: 'Shopify Inc.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Guardar activo/i }));
+    await waitFor(() =>
+      expect(localStorage.getItem('tec_data_custom_assets')).toContain('SHOP'),
+    );
+  });
+
+  it('BusquedaGlobal filtra por el parámetro q y al escribir', async () => {
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ['/busqueda?q=btc'] },
+        React.createElement(BusquedaGlobal),
+      ),
+    );
+    await waitFor(() => expect(screen.getByText(/Bitcoin/i)).toBeInTheDocument());
+    expect(screen.queryByText(/AAPL · Apple/i)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Buscar clientes, activos y movimientos/i), {
+      target: { value: 'oro' },
+    });
+    await waitFor(() => expect(screen.getByText(/XAU\/USD · Oro/i)).toBeInTheDocument());
+    expect(screen.queryByText(/Bitcoin/i)).not.toBeInTheDocument();
+  });
+
+  it('Header: Enter en el buscador navega a /busqueda?q=…', async () => {
+    function StubBusqueda() {
+      const [params] = useSearchParams();
+      return React.createElement('div', null, `Q:${params.get('q') || ''}`);
+    }
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ['/'] },
+        React.createElement(
+          React.Fragment,
+          null,
+          React.createElement(Header),
+          React.createElement(
+            Routes,
+            null,
+            React.createElement(Route, {
+              path: '/busqueda',
+              element: React.createElement(StubBusqueda),
+            }),
+            React.createElement(Route, {
+              path: '*',
+              element: React.createElement('div', null, 'HOME'),
+            }),
+          ),
+        ),
+      ),
+    );
+
+    const input = screen.getByLabelText(/Buscar clientes, activos y movimientos/i);
+    fireEvent.change(input, { target: { value: 'btc' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(screen.getByText('Q:btc')).toBeInTheDocument());
   });
 
   it('Login renderiza formulario con campos de correo y contraseña', () => {
