@@ -7,6 +7,7 @@ import {
   obtenerExtremos,
   fetchSerieReal,
   reescalarSerie,
+  agruparVelas,
   type SerieHistorica,
 } from '../../hooks/useHistoricalData';
 import { ArrowLeft, TrendingUp, TrendingDown, Bell, Shield, RefreshCw } from 'lucide-react';
@@ -110,6 +111,31 @@ export default function DetalleActivo() {
       const y = alto - 40 - ((p.precio - min) / rango) * (alto - 60) - 3;
       return { x, y: Math.max(20, Math.min(alto - 30, y)), precio: p.precio, fecha: p.fecha };
     });
+  }, [serieHistorica]);
+
+  // Velas OHLC reales agrupadas (máx. 60) con escala propia high/low:
+  // el cuerpo va de open a close y el color depende de close vs open.
+  const velasGrafico = useMemo(() => {
+    if (!serieHistorica || serieHistorica.puntos.length === 0) return [];
+    const velas = agruparVelas(serieHistorica.puntos, 60);
+    const min = Math.min(...velas.map((v) => v.low));
+    const max = Math.max(...velas.map((v) => v.high));
+    const rango = max - min || 1;
+    const ancho = 500;
+    const alto = 150;
+    const pasoX = ancho / (velas.length - 1 || 1);
+    const escalaY = (precio: number) => {
+      const y = alto - 40 - ((precio - min) / rango) * (alto - 60) - 3;
+      return Math.max(12, Math.min(alto - 8, y));
+    };
+    return velas.map((v, i) => ({
+      x: pasoX * i,
+      yOpen: escalaY(v.open),
+      yClose: escalaY(v.close),
+      yHigh: escalaY(v.high),
+      yLow: escalaY(v.low),
+      alcista: v.close >= v.open,
+    }));
   }, [serieHistorica]);
 
   const pathLinea = () => {
@@ -278,16 +304,22 @@ export default function DetalleActivo() {
                     </g>
                   )}
                   {tipoGrafico === 'velas' && (
-                    <g strokeWidth="2">
-                      {puntosGrafico.map((p, i) => {
-                        const esAlcista = i % 2 === 0;
-                        const color = esAlcista ? '#10b981' : '#ef4444';
-                        const altoVela = 20 + (i * 5);
-                        const anchoVela = 12;
+                    <g strokeWidth="1.5">
+                      {velasGrafico.map((v, i) => {
+                        const pasoX = 500 / (velasGrafico.length - 1 || 1);
+                        const anchoVela = Math.min(12, Math.max(1, pasoX * 0.65));
+                        const color = v.alcista ? '#10b981' : '#ef4444';
                         return (
                           <g key={i}>
-                            <line x1={p.x} y1={p.y - 10} x2={p.x} y2={p.y + altoVela} stroke={color} />
-                            <rect x={p.x - anchoVela / 2} y={p.y} width={anchoVela} height={altoVela} fill={color} rx="2" />
+                            <line x1={v.x} y1={v.yHigh} x2={v.x} y2={v.yLow} stroke={color} />
+                            <rect
+                              x={v.x - anchoVela / 2}
+                              y={Math.min(v.yOpen, v.yClose)}
+                              width={anchoVela}
+                              height={Math.max(1, Math.abs(v.yClose - v.yOpen))}
+                              fill={color}
+                              rx="1"
+                            />
                           </g>
                         );
                       })}

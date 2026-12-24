@@ -2,8 +2,11 @@ import { ACTIVOS as MOCK_ACTIVOS } from '../data/mockData.js';
 
 export interface PuntoHistorico {
   fecha: string; // ISO string
-  precio: number;
+  precio: number; // cierre
   volumen?: number;
+  open?: number;
+  high?: number;
+  low?: number;
 }
 
 export interface SerieHistorica {
@@ -86,12 +89,15 @@ export function generarSerieHistorica(
     const tendencia = (i / numPuntos) * 0.02; // ligera tendencia alcista del 2% sobre el rango
 
     const precio = Math.max(precioPrev * (1 + variacion + tendencia / numPuntos), 0.01);
-    precioPrev = precio;
-
+    const open = precioPrev;
     puntos.push({
       fecha: fecha.toISOString(),
       precio: Number(precio.toFixed(2)),
+      open: Number(open.toFixed(2)),
+      high: Number(Math.max(open, precio).toFixed(2)),
+      low: Number(Math.min(open, precio).toFixed(2)),
     });
+    precioPrev = precio;
   }
 
   const precioInicial = puntos[0].precio;
@@ -170,8 +176,46 @@ export function reescalarSerie(serie: SerieHistorica, precioVigente: number): Se
   if (!precioVigente || !ultimo || precioVigente <= 0) return serie;
   const factor = precioVigente / ultimo;
   if (Math.abs(factor - 1) < 0.000001) return serie;
-  const puntos = serie.puntos.map((p) => ({ ...p, precio: Number((p.precio * factor).toFixed(2)) }));
+  const puntos = serie.puntos.map((p) => ({
+    ...p,
+    precio: Number((p.precio * factor).toFixed(2)),
+    ...(p.open !== undefined ? { open: Number((p.open * factor).toFixed(2)) } : {}),
+    ...(p.high !== undefined ? { high: Number((p.high * factor).toFixed(2)) } : {}),
+    ...(p.low !== undefined ? { low: Number((p.low * factor).toFixed(2)) } : {}),
+  }));
   return serieDesdePuntos(serie.simbolo, serie.nombre, serie.rango, puntos);
+}
+
+/**
+ * Agrupa puntos en velas OHLC (open=primero del bucket, close=último,
+ * high=máximo, low=mínimo) para que el gráfico de velas tenga a lo sumo
+ * maxVelas cuerpos legibles. Rellena OHLC ausente desde el cierre.
+ */
+export function agruparVelas(
+  puntos: PuntoHistorico[],
+  maxVelas = 60,
+): Array<{ fecha: string; open: number; high: number; low: number; close: number }> {
+  const normalizados = puntos.map((p) => ({
+    fecha: p.fecha,
+    open: p.open ?? p.precio,
+    high: p.high ?? p.precio,
+    low: p.low ?? p.precio,
+    close: p.precio,
+  }));
+  if (normalizados.length <= maxVelas) return normalizados;
+  const tamBucket = Math.ceil(normalizados.length / maxVelas);
+  const velas: Array<{ fecha: string; open: number; high: number; low: number; close: number }> = [];
+  for (let i = 0; i < normalizados.length; i += tamBucket) {
+    const bucket = normalizados.slice(i, i + tamBucket);
+    velas.push({
+      fecha: bucket[0].fecha,
+      open: bucket[0].open,
+      high: Math.max(...bucket.map((b) => b.high)),
+      low: Math.min(...bucket.map((b) => b.low)),
+      close: bucket[bucket.length - 1].close,
+    });
+  }
+  return velas;
 }
 
 const HIST_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -273,7 +317,13 @@ async function serieDesdeTwelveDirecta(
   if (values.length < 2) return null;
   // Twelve Data devuelve las velas de más reciente a más antigua: invertir
   const puntos: PuntoHistorico[] = values
-    .map((v: any) => ({ fecha: new Date(v.datetime).toISOString(), precio: parseFloat(v.close) }))
+    .map((v: any) => ({
+      fecha: new Date(v.datetime).toISOString(),
+      precio: parseFloat(v.close),
+      open: parseFloat(v.open),
+      high: parseFloat(v.high),
+      low: parseFloat(v.low),
+    }))
     .filter((p: PuntoHistorico) => Number.isFinite(p.precio) && p.precio > 0 && !isNaN(new Date(p.fecha).getTime()))
     .reverse();
   return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos) : null;
@@ -294,7 +344,13 @@ async function serieDesdeBinance(
   const filas = await res.json().catch(() => null);
   if (!Array.isArray(filas)) return null;
   const puntos: PuntoHistorico[] = filas
-    .map((f: any) => ({ fecha: new Date(f[0]).toISOString(), precio: parseFloat(f[4]) }))
+    .map((f: any) => ({
+      fecha: new Date(f[0]).toISOString(),
+      precio: parseFloat(f[4]),
+      open: parseFloat(f[1]),
+      high: parseFloat(f[2]),
+      low: parseFloat(f[3]),
+    }))
     .filter((p: PuntoHistorico) => Number.isFinite(p.precio) && p.precio > 0);
   return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos) : null;
 }
@@ -314,12 +370,22 @@ async function serieDesdeYahoo(
   const data = await res.json().catch(() => null);
   const result = data?.chart?.result?.[0];
   const timestamps: number[] = Array.isArray(result?.timestamp) ? result.timestamp : [];
-  const closes: Array<number | null> = result?.indicators?.quote?.[0]?.close ?? [];
+  const quote = result?.indicators?.quote?.[0] ?? {};
+  const closes: Array<number | null> = quote.close ?? [];
+  const opens: Array<number | null> = quote.open ?? [];
+  const highs: Array<number | null> = quote.high ?? [];
+  const lows: Array<number | null> = quote.low ?? [];
   const puntos: PuntoHistorico[] = [];
   timestamps.forEach((ts: number, i: number) => {
     const c = closes[i];
     if (typeof c === 'number' && Number.isFinite(c) && c > 0) {
-      puntos.push({ fecha: new Date(ts * 1000).toISOString(), precio: Number(c.toFixed(2)) });
+      puntos.push({
+        fecha: new Date(ts * 1000).toISOString(),
+        precio: Number(c.toFixed(2)),
+        ...(typeof opens[i] === 'number' ? { open: Number(opens[i]!.toFixed(2)) } : {}),
+        ...(typeof highs[i] === 'number' ? { high: Number(highs[i]!.toFixed(2)) } : {}),
+        ...(typeof lows[i] === 'number' ? { low: Number(lows[i]!.toFixed(2)) } : {}),
+      });
     }
   });
   return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos) : null;

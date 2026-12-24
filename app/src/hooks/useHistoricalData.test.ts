@@ -5,6 +5,7 @@ import {
   obtenerExtremos,
   serieDesdePuntos,
   reescalarSerie,
+  agruparVelas,
   type SerieHistorica,
 } from './useHistoricalData';
 
@@ -115,5 +116,25 @@ describe('serieDesdePuntos y reescalarSerie (fuentes reales)', () => {
     expect(escalada.puntos[1].precio).toBe(55);
     expect(escalada.puntos[0].precio).toBe(50);
     expect(escalada.cambioPorcentual).toBe(10);
+  });
+
+  it('reescalarSerie también escala open/high/low', () => {
+    const serie = serieDesdePuntos('BTC/USD', 'Bitcoin', '1D', [
+      { fecha: '2026-12-23T00:00:00.000Z', precio: 110, open: 100, high: 115, low: 95 },
+    ]);
+    const escalada = reescalarSerie(serie, 55);
+    expect(escalada.puntos[0]).toMatchObject({ precio: 55, open: 50, high: 57.5, low: 47.5 });
+  });
+
+  it('agruparVelas agrega OHLC por buckets', () => {
+    const puntos = [
+      { fecha: 'a', precio: 10, open: 9, high: 12, low: 8 },
+      { fecha: 'b', precio: 14, open: 10, high: 15, low: 9 },
+      { fecha: 'c', precio: 12, open: 14, high: 16, low: 11 },
+    ];
+    const velas = agruparVelas(puntos, 2);
+    expect(velas.length).toBe(2);
+    expect(velas[0]).toEqual({ fecha: 'a', open: 9, high: 15, low: 8, close: 14 });
+    expect(velas[1]).toEqual({ fecha: 'c', open: 14, high: 16, low: 11, close: 12 });
   });
 });

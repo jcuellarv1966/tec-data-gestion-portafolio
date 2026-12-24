@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Routes, Route } from 'react-router-dom';
 import React from 'react';
 
 import Dashboard from './Dashboard';
@@ -68,6 +68,28 @@ describe('Renderizado de páginas (DOM real)', () => {
     expect(screen.getByText(/AAPL/i)).toBeInTheDocument();
     expect(screen.getByText(/BTC\/USD/i)).toBeInTheDocument();
     expect(screen.getByText(/Cotizaciones en vivo vía API/i)).toBeInTheDocument();
+  });
+
+  it('clic en fila de la tabla navega al detalle del activo', async () => {
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ['/'] },
+        React.createElement(
+          Routes,
+          null,
+          React.createElement(Route, { path: '/', element: React.createElement(Dashboard) }),
+          React.createElement(Route, {
+            path: '/mercado/:symbol',
+            element: React.createElement('div', null, 'DETALLE_ACTIVO'),
+          }),
+        ),
+      ),
+    );
+
+    const filaBTC = await screen.findByRole('row', { name: /Ver detalle de BTC\/USD/i });
+    fireEvent.click(filaBTC);
+    await waitFor(() => expect(screen.getByText('DETALLE_ACTIVO')).toBeInTheDocument());
   });
 
   it('Login renderiza formulario con campos de correo y contraseña', () => {

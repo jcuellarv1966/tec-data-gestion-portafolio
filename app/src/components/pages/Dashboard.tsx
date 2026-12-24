@@ -1,8 +1,10 @@
 import { CARTERAS } from '../../data/mockData.js';
+import { useNavigate } from 'react-router-dom';
 import { useLiveMarketData } from '../../hooks/useLiveMarketData';
 
 export default function Dashboard() {
   const { activos, loading, ultimaSincronizacion } = useLiveMarketData();
+  const navigate = useNavigate();
   const hoy = new Date().toLocaleDateString('es-ES', {
     day: 'numeric',
     month: 'long',
@@ -29,7 +31,7 @@ export default function Dashboard() {
               <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">{c.nombre}</h3>
               <span className="text-xs font-bold text-tec-success">{c.rentabilidad}</span>
             </div>
-            <p className="text-2xl font-bold text-tec-text">{c.valor}</p>
+            <p className="text-lg font-bold text-tec-text whitespace-nowrap">{c.valor}</p>
             <p className="text-xs text-tec-muted">{c.objetivoPct}% del objetivo · {c.objetivoTexto}</p>
           </div>
         ))}
@@ -58,7 +60,19 @@ export default function Dashboard() {
             </thead>
             <tbody>
               {activos.map((a) => (
-                <tr key={a.simbolo} className="border-b border-slate-50 hover:bg-slate-50/50">
+                <tr
+                  key={a.simbolo}
+                  className="border-b border-slate-50 hover:bg-slate-50/50 cursor-pointer focus:outline-none focus:bg-slate-100"
+                  tabIndex={0}
+                  aria-label={`Ver detalle de ${a.simbolo}`}
+                  onClick={() => navigate(`/mercado/${encodeURIComponent(a.simbolo)}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(`/mercado/${encodeURIComponent(a.simbolo)}`);
+                    }
+                  }}
+                >
                   <td className="py-3 text-sm font-medium text-tec-text">{a.simbolo}</td>
                   <td className="py-3 text-sm text-right text-tec-text">{a.precio}</td>
                   <td className={`py-3 text-sm text-right font-bold ${a.up ? 'text-tec-success' : 'text-tec-danger'}`}>
