@@ -7,6 +7,8 @@
 **Autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para go-live, licencia comercial y comunicaciones reales  
 **Origen:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §9.2, §9.4 · `architecture/task_plan.md` §18.7 · `architecture/22_sprint7_ejecucion.md`
 
+> **Avance previo (24/12/2026):** T6.7 ejecutado — cobertura global 49,74 % (el resto de RNF-04 continúa en T7.5) — y mercado en vivo 14/14 verificado en navegador (commit `1eb2309`), lo que adelanta evidencia de RF-01/RF-02. El resto de tareas T7.x permanece planificado sin cambios.
+
 ---
 
 ## 1. Objetivo del sprint
