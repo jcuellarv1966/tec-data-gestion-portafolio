@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const destino = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
@@ -37,7 +39,7 @@ export default function Login() {
         // Sesión iniciada: continuar a verificación MFA (RF-23) si el rol es privilegiado,
         // o al dashboard si no se requiere segundo factor.
         setSuccessMsg('Sesión iniciada correctamente.');
-        navigate('/login/verify');
+        navigate('/login/verify', destino ? { state: { from: destino } } : undefined);
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'No fue posible conectar con el servicio de autenticación.');
@@ -54,9 +56,23 @@ export default function Login() {
         provider: 'google',
         options: { redirectTo: `${window.location.origin}/login/verify` },
       });
-      if (error) setErrorMsg(error.message || 'No fue posible iniciar sesión con Google Workspace.');
+      if (error) {
+        // Proveedor no habilitado en Supabase (Authentication > Providers > Google):
+        // mostrar un mensaje claro en vez del error crudo del backend.
+        const noHabilitado = /not enabled|Unsupported provider/i.test(error.message || '');
+        setErrorMsg(
+          noHabilitado
+            ? 'El acceso con Google no está habilitado en este proyecto. Ingresa con tu correo y contraseña.'
+            : error.message || 'No fue posible iniciar sesión con Google Workspace.',
+        );
+      }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Error al conectar con Google Workspace.');
+      const noHabilitado = /not enabled|Unsupported provider/i.test(err.message || '');
+      setErrorMsg(
+        noHabilitado
+          ? 'El acceso con Google no está habilitado en este proyecto. Ingresa con tu correo y contraseña.'
+          : err.message || 'Error al conectar con Google Workspace.',
+      );
     } finally {
       setLoading(false);
     }

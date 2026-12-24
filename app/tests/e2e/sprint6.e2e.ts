@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { seedSesionE2E } from './auth-seed';
 
 /**
  * sprint6.e2e.ts
@@ -15,6 +16,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Sprint 6 — Reportes, Exportación, CRM y Notificaciones', () => {
 
   test.beforeEach(async ({ page }) => {
+    await seedSesionE2E(page);
     await page.goto('/');
   });
 

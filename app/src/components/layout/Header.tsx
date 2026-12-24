@@ -1,20 +1,21 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Bell, User } from 'lucide-react';
 import { supabase } from '../../lib/supabase.js';
+import { useUsuarioActual } from '../../hooks/useUsuarioActual';
 
+// Menú tipo landing page (anclas a la página pública /inicio).
+// La navegación de la aplicación vive en el Sidebar.
 const topMenuItems = [
-  { name: 'Dashboard', path: '/' },
-  { name: 'Mercado', path: '/mercado' },
-  { name: 'Clientes', path: '/clientes' },
-  { name: 'Carteras', path: '/carteras' },
-  { name: 'Alertas', path: '/alertas' },
-  { name: 'Reportes', path: '/reportes' },
-  { name: 'Auditoría', path: '/auditoria' },
+  { name: 'Inicio', path: '/inicio#inicio' },
+  { name: 'Servicios', path: '/inicio#servicios' },
+  { name: 'Nosotros', path: '/inicio#nosotros' },
+  { name: 'Contacto', path: '/inicio#contacto' },
 ];
 
 export default function Header({ className }: { className?: string }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { nombre: nombreUsuario, detalle: detalleUsuario } = useUsuarioActual();
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -26,12 +27,12 @@ export default function Header({ className }: { className?: string }) {
   return (
     <header className={`h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-6 z-50 ${className || ''}`}>
       {/* Logo */}
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 bg-tec-primary rounded-lg flex items-center justify-center" aria-label="Logo Tec Data">
+      <Link to="/inicio" className="flex items-center gap-3" aria-label="Tec Data — Inicio">
+        <div className="w-9 h-9 bg-tec-primary rounded-lg flex items-center justify-center" aria-hidden="true">
           <span className="text-white font-bold text-xs tracking-wider">TD</span>
         </div>
         <span className="font-bold text-xl tracking-tight text-tec-text">TEC DATA</span>
-      </div>
+      </Link>
 
       {/* Menú de navegación */}
       <nav className="flex items-center gap-8 hidden md:flex" aria-label="Navegación principal">
@@ -61,8 +62,8 @@ export default function Header({ className }: { className?: string }) {
         </button>
         <div className="flex items-center gap-3 pl-4 border-l border-slate-200">
           <div className="hidden md:block">
-            <p className="text-sm font-medium text-tec-text">María Gabriela Rojas</p>
-            <p className="text-xs text-tec-muted">Gestor · Activo</p>
+            <p className="text-sm font-medium text-tec-text">{nombreUsuario}</p>
+            <p className="text-xs text-tec-muted">{detalleUsuario}</p>
           </div>
           <button
             className="flex items-center gap-2 p-2 hover:bg-slate-50 rounded-full transition-colors"

@@ -7,6 +7,7 @@ import Navbar from './components/layout/Navbar';
 import Header from './components/layout/Header';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import ErrorFallback from './components/layout/ErrorFallback';
+import ProtectedRoute from './components/layout/ProtectedRoute';
 
 // Pantallas críticas (carga inmediata)
 import Dashboard from './components/pages/Dashboard';
@@ -15,6 +16,7 @@ import DetalleActivo from './components/pages/DetalleActivo';
 
 // Pantallas diferidas (carga bajo demanda con React.lazy)
 const Login = lazy(() => import('./components/pages/Login'));
+const Landing = lazy(() => import('./components/pages/Landing'));
 const VerificacionDosPasos = lazy(() => import('./components/pages/VerificacionDosPasos'));
 const RecuperarContrasena = lazy(() => import('./components/pages/RecuperarContrasena'));
 const SaludSupabase = lazy(() => import('./components/pages/SaludSupabase'));
@@ -62,11 +64,15 @@ function App() {
                 </div>
               }>
                 <ReactRouterRoutes>
-                  {/* Autenticación */}
+                  {/* Autenticación (rutas públicas) */}
                   <ReactRouterRoute path="/login" element={<Login />} />
                   <ReactRouterRoute path="/login/verify" element={<VerificacionDosPasos />} />
                   <ReactRouterRoute path="/login/recover" element={<RecuperarContrasena />} />
+                  <ReactRouterRoute path="/aviso-riesgo" element={<AvisoRiesgo />} />
+                  <ReactRouterRoute path="/inicio" element={<Landing />} />
 
+                  {/* Resto de rutas: protegidas (redirigen a /login sin sesión) */}
+                  <ReactRouterRoute element={<ProtectedRoute />}>
                   {/* Utilidades / diagnóstico */}
                   <ReactRouterRoute path="/salud-supabase" element={<SaludSupabase />} />
 
@@ -102,8 +108,6 @@ function App() {
                   <ReactRouterRoute path="/ajustes" element={<Preferencias />} />
                   <ReactRouterRoute path="/ajustes/tema" element={<ModoOscuro />} />
 
-                  <ReactRouterRoute path="/aviso-riesgo" element={<AvisoRiesgo />} />
-
                   {/* Búsqueda y utilidades */}
                   <ReactRouterRoute path="/busqueda" element={<BusquedaGlobal />} />
                   <ReactRouterRoute path="/fuentes" element={<EstadoFuentes />} />
@@ -116,6 +120,7 @@ function App() {
 
                   {/* 404 — Página no encontrada dedicada */}
                   <ReactRouterRoute path="*" element={<PaginaNoEncontrada />} />
+                  </ReactRouterRoute>
                 </ReactRouterRoutes>
               </Suspense>
             </ErrorBoundary>

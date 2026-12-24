@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, LayoutGrid, Users, ShoppingCart, TrendingUp, FileText, Shield, Settings } from 'lucide-react';
+import { useUsuarioActual } from '../../hooks/useUsuarioActual';
 
 const menuItems = [
   { name: 'Dashboard', icon: LayoutDashboard, path: '/' },
@@ -14,6 +15,15 @@ const menuItems = [
 
 export default function Sidebar({ className }: { className?: string }) {
   const location = useLocation();
+  const { nombre, detalle } = useUsuarioActual();
+  const iniciales =
+    nombre
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase() || 'U';
 
   return (
     <aside className={`w-64 bg-white border-r border-slate-200 hidden md:block flex flex-col ${className || ''}`}>
@@ -31,11 +41,11 @@ export default function Sidebar({ className }: { className?: string }) {
       <div className="p-4 border-t border-slate-200">
         <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
           <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center" aria-label="Avatar de usuario">
-            <span className="text-xs font-bold text-tec-900">M.G</span>
+            <span className="text-xs font-bold text-tec-900">{iniciales}</span>
           </div>
           <div className="flex-1">
-            <p className="text-sm font-bold text-tec-text">María Gabriela Rojas</p>
-            <p className="text-xs text-tec-muted">Gestor</p>
+            <p className="text-sm font-bold text-tec-text">{nombre}</p>
+            <p className="text-xs text-tec-muted">{detalle}</p>
           </div>
         </div>
       </div>

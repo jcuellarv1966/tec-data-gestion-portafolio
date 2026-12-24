@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { seedSesionE2E } from './auth-seed';
 
 test.describe('TEC Data App — E2E (navegador real)', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedSesionE2E(page);
+  });
 
   test('Dashboard carga y muestra carteras y activos', async ({ page }) => {
     await page.goto('/');
@@ -28,8 +32,8 @@ test.describe('TEC Data App — E2E (navegador real)', () => {
 
   test('Navegación: Dashboard → Mercado', async ({ page }) => {
     await page.goto('/');
-    // Usar el enlace del header (primera ocurrencia en el DOM)
-    await page.locator('header a[href="/mercado"]').first().click();
+    // Usar el enlace del Sidebar (el header ahora muestra menú tipo landing)
+    await page.locator('aside a[href="/mercado"]').first().click();
     await expect(page).toHaveURL('/mercado');
     await expect(page.locator('h1')).toContainText('Mercado');
   });
@@ -75,5 +79,16 @@ test.describe('TEC Data App — E2E (navegador real)', () => {
     await page.goto('/ajustes');
     await expect(page.getByLabel('Nueva contraseña')).toBeVisible();
     await expect(page.getByLabel('Confirmar contraseña')).toBeVisible();
+  });
+});
+
+test.describe('Rutas protegidas — sin sesión', () => {
+  test('redirige / y /mercado a /login', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL('/login');
+    await expect(page.locator('input[type="email"]')).toBeVisible();
+
+    await page.goto('/mercado');
+    await expect(page).toHaveURL('/login');
   });
 });

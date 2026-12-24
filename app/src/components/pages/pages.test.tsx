@@ -4,6 +4,7 @@ import { BrowserRouter, MemoryRouter, Routes, Route } from 'react-router-dom';
 import React from 'react';
 
 import Dashboard from './Dashboard';
+import Landing from './Landing';
 import Login from './Login';
 import RecuperarContrasena from './RecuperarContrasena';
 import Preferencias from './Preferencias';
@@ -90,6 +91,17 @@ describe('Renderizado de páginas (DOM real)', () => {
     const filaBTC = await screen.findByRole('row', { name: /Ver detalle de BTC\/USD/i });
     fireEvent.click(filaBTC);
     await waitFor(() => expect(screen.getByText('DETALLE_ACTIVO')).toBeInTheDocument());
+  });
+
+  it('Landing renderiza secciones públicas con enlaces ancla', () => {
+    renderWithRouter(React.createElement(Landing));
+    expect(
+      screen.getByRole('heading', { name: /Gestión integral de activos financieros/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Servicios' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Nosotros' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Contacto' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Iniciar sesión/i })).toBeInTheDocument();
   });
 
   it('Login renderiza formulario con campos de correo y contraseña', () => {

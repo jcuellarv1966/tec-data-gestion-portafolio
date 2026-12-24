@@ -1,10 +1,12 @@
 import { useState, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 import { Shield, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
 export default function VerificacionDosPasos() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const destino = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
   const [codigo, setCodigo] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [exito, setExito] = useState(false);
@@ -56,7 +58,7 @@ export default function VerificacionDosPasos() {
 
       setExito(true);
       setTimeout(() => {
-        navigate('/');
+        navigate(destino || '/', { replace: true });
       }, 1500);
     } catch (err: any) {
       setErrorMsg(err.message || 'Código de verificación inválido o expirado.');
