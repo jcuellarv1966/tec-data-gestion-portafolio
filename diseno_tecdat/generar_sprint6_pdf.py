@@ -121,7 +121,7 @@ def build():
         [P("Reportes, alertas, CRM y visualización de mercado en vivo (14/14 tarjetas)",
            st("bt2", fontName="Helvetica-Bold", fontSize=13, leading=18,
               textColor=colors.white))],
-        [P("Semanas 13-14 · 18 puntos · 8 tareas · commits a9ea17b, bd018b4, 1eb2309, ddf3840, 8173fc0 · 24 de diciembre de 2026",
+        [P("Semanas 13-14 · 18 puntos · 8 tareas · commits a9ea17b, bd018b4, 1eb2309, ddf3840, 8173fc0, 4ecd0b0 · 24 de diciembre de 2026",
            st("bt3", fontSize=9, leading=13, textColor=colors.HexColor("#bfdbfe")))],
     ], colWidths=[CONTENT_W])
     banda.setStyle(TableStyle([
@@ -250,6 +250,8 @@ def build():
          P("Sprint6_Acta_Execucion.md §10 · GO_LIVE_CHECKLIST.md §5", S_CELL), P("Este PDF · §2 y §5", S_CELL)],
         [P("8173fc0", S_CELL_B), P("Velas OHLC reales + ritmo Twelve", S_CELL),
          P("Sprint6_Acta_Execucion.md §10 · GO_LIVE_CHECKLIST.md §5", S_CELL), P("Este PDF · §2 y §5", S_CELL)],
+        [P("4ecd0b0", S_CELL_B), P("Rutas protegidas + landing + usuario real", S_CELL),
+         P("Sprint6_Acta_Execucion.md §10 · GO_LIVE_CHECKLIST.md §5", S_CELL), P("Este PDF · §5 y §6", S_CELL)],
     ], [24 * mm, 50 * mm, 54 * mm, 46 * mm]))
 
     # 5. Fuentes en vivo
@@ -289,7 +291,8 @@ def build():
                "egreso) o se contrate un plan con índices. La clave de Twelve Data vive solo en "
                "app/.env (gitignored, nunca versionada) y su plan Basic no está licenciado para uso "
                "comercial (RNF-11). La cola ritmada (>=8,1 s) puebla las series de forma progresiva "
-               "en la primera carga (~90 s) y la caché de 5 min absorbe montajes repetidos.", S_NOTE))
+               "en la primera carga (~90 s) y la caché de 5 min absorbe montajes repetidos. Las rutas internas están protegidas por "
+               "sesión (commit 4ecd0b0) y la landing pública vive en /inicio.", S_NOTE))
 
     # 6. Pendientes
     E.append(P("6. Pendientes para go-live y Sprint 7", S_H1))
@@ -314,6 +317,8 @@ def build():
          P("Sprint6_Acta_Execucion.md §10 · commit ddf3840", S_CELL), P("Pendiente: cooldown Yahoo, egreso Vercel o plan superior", S_CELL)],
         [P("Historia real SPX/IXIC (Yahoo 429 / Twelve Basic sin indices)", S_CELL),
          P("Sprint6_Acta_Execucion.md §10 · commit 8173fc0", S_CELL), P("Pendiente: cooldown Yahoo, egreso Vercel o plan superior", S_CELL)],
+        [P("Habilitar proveedor Google en Supabase (OAuth)", S_CELL),
+         P("Login.tsx handleGoogle · error 400 controlado", S_CELL), P("Pendiente: dashboard Supabase + Google Cloud", S_CELL)],
         [P("Pentest OWASP ZAP y prueba de carga k6 (500 usuarios)", S_CELL),
          P("Reporte 18 §8 · Sprint 7 (T7.10)", S_CELL), P("Pendiente (Sprint 7)", S_CELL)],
     ], [68 * mm, 64 * mm, 42 * mm]))
