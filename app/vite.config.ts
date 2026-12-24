@@ -7,6 +7,19 @@ export default defineConfig({
   server: {
     port: 5173,
     open: true,
+    proxy: {
+      // Yahoo Finance chart API vía proxy propio (sin CORS desde el navegador).
+      // En producción (Vercel) la misma ruta la atiende api/yahoo/[symbol].ts.
+      '/api/yahoo': {
+        target: 'https://query1.finance.yahoo.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/yahoo/, '/v8/finance/chart'),
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+        },
+      },
+    },
   },
   build: {
     outDir: 'dist',

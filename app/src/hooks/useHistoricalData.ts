@@ -137,3 +137,257 @@ export function obtenerExtremos(serie: SerieHistorica): { min: number; max: numb
     max: Math.max(...precios),
   };
 }
+
+/**
+ * Construye una SerieHistorica a partir de puntos reales (fecha + cierre).
+ */
+export function serieDesdePuntos(
+  simbolo: string,
+  nombre: string,
+  rango: SerieHistorica['rango'],
+  puntos: PuntoHistorico[],
+): SerieHistorica {
+  const precioInicial = puntos[0]?.precio ?? 0;
+  const precioFinal = puntos[puntos.length - 1]?.precio ?? 0;
+  const cambioRango = precioFinal - precioInicial;
+  return {
+    simbolo,
+    nombre,
+    rango,
+    puntos,
+    precioActual: precioFinal,
+    cambioRango: Number(cambioRango.toFixed(2)),
+    cambioPorcentual: Number((precioInicial > 0 ? (cambioRango / precioInicial) * 100 : 0).toFixed(2)),
+  };
+}
+
+/**
+ * Reescala una serie para que su último punto coincida con el precio vigente
+ * (p. ej. serie PAXG anclada al spot de Gold API, o futuros anclados al índice).
+ */
+export function reescalarSerie(serie: SerieHistorica, precioVigente: number): SerieHistorica {
+  const ultimo = serie.puntos[serie.puntos.length - 1]?.precio;
+  if (!precioVigente || !ultimo || precioVigente <= 0) return serie;
+  const factor = precioVigente / ultimo;
+  if (Math.abs(factor - 1) < 0.000001) return serie;
+  const puntos = serie.puntos.map((p) => ({ ...p, precio: Number((p.precio * factor).toFixed(2)) }));
+  return serieDesdePuntos(serie.simbolo, serie.nombre, serie.rango, puntos);
+}
+
+const HIST_CACHE_TTL_MS = 5 * 60 * 1000;
+const histCache = new Map<string, { serie: SerieHistorica; ts: number }>();
+const histInFlight = new Map<string, Promise<SerieHistorica | null>>();
+const histFailAt = new Map<string, number>();
+
+const BINANCE_INTERVALS: Record<SerieHistorica['rango'], { interval: string; limit: number }> = {
+  '1D': { interval: '1h', limit: 24 },
+  '1S': { interval: '4h', limit: 42 },
+  '1M': { interval: '1d', limit: 30 },
+  '1A': { interval: '1d', limit: 365 },
+  '5A': { interval: '1w', limit: 260 },
+};
+
+const YAHOO_RANGES: Record<SerieHistorica['rango'], { range: string; interval: string }> = {
+  '1D': { range: '1d', interval: '15m' },
+  '1S': { range: '5d', interval: '1h' },
+  '1M': { range: '1mo', interval: '1d' },
+  '1A': { range: '1y', interval: '1d' },
+  '5A': { range: '5y', interval: '1wk' },
+};
+
+const YAHOO_SYMBOLS: Record<string, string> = {
+  SPX: '^GSPC',
+  IXIC: '^IXIC',
+  'WTI/USD': 'CL=F',
+  'XAU/USD': 'GC=F',
+  'XAG/USD': 'SI=F',
+  'HG/USD': 'HG=F',
+  'BTC/USD': 'BTC-USD',
+};
+
+// Twelve Data (opcional): si hay clave configurada en .env, es la fuente
+// prioritaria de historia real para los 14 símbolos (Plan §4.3). Sin clave
+// se usa Binance (BTC/oro) y Yahoo vía proxy como respaldo.
+const TWELVE_DATA_KEY = import.meta.env.VITE_TWELVE_DATA_API_KEY;
+const TWELVE_DATA_CONFIGURADO = Boolean(TWELVE_DATA_KEY && TWELVE_DATA_KEY.trim().length > 0);
+
+const TWELVE_INTERVALS: Record<SerieHistorica['rango'], { interval: string; outputsize: number }> = {
+  '1D': { interval: '15min', outputsize: 96 },
+  '1S': { interval: '1h', outputsize: 168 },
+  '1M': { interval: '1day', outputsize: 30 },
+  '1A': { interval: '1day', outputsize: 365 },
+  '5A': { interval: '1week', outputsize: 260 },
+};
+
+// ETFs en Twelve Data (el plan Basic incluye acciones/ETFs) como proxy de
+// historia real para símbolos sin serie directa en ese plan; la serie se
+// ancla al precio en vivo de la tarjeta (Gold API / TradingView).
+const TWELVE_PROXY_ETFS: Record<string, string> = {
+  'XAG/USD': 'SLV',
+  'HG/USD': 'CPER',
+  'WTI/USD': 'USO',
+};
+
+// Cola de ritmo para Twelve Data (plan Basic: 8 créditos/min): serializa las
+// peticiones de historia con al menos 8,1 s entre llamadas para no agotar
+// la cuota en ráfagas; la caché de 5 minutos absorbe los montajes repetidos.
+let twelveQueue: Promise<unknown> = Promise.resolve();
+let lastTwelveAt = 0;
+
+function encolarTwelve<T>(fn: () => Promise<T>): Promise<T> {
+  const run = async (): Promise<T> => {
+    const espera = Math.max(0, lastTwelveAt + 8100 - Date.now());
+    if (espera > 0) await new Promise((resolve) => setTimeout(resolve, espera));
+    lastTwelveAt = Date.now();
+    return fn();
+  };
+  const ejecucion = twelveQueue.then(run, run);
+  twelveQueue = ejecucion.catch(() => undefined);
+  return ejecucion;
+}
+
+async function serieDesdeTwelve(
+  simbolo: string,
+  rango: SerieHistorica['rango'],
+  nombre: string,
+  twelveSymbol: string = simbolo,
+): Promise<SerieHistorica | null> {
+  if (!TWELVE_DATA_CONFIGURADO) return null;
+  return encolarTwelve(() => serieDesdeTwelveDirecta(simbolo, rango, nombre, twelveSymbol));
+}
+
+async function serieDesdeTwelveDirecta(
+  simbolo: string,
+  rango: SerieHistorica['rango'],
+  nombre: string,
+  twelveSymbol: string,
+): Promise<SerieHistorica | null> {
+  const { interval, outputsize } = TWELVE_INTERVALS[rango];
+  const res = await fetch(
+    `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(twelveSymbol)}&interval=${interval}&outputsize=${outputsize}&apikey=${TWELVE_DATA_KEY}`,
+    { signal: AbortSignal.timeout(10000) },
+  ).catch(() => null);
+  if (!res?.ok) return null;
+  const data = await res.json().catch(() => null);
+  const values: any[] = Array.isArray(data?.values) ? data.values : [];
+  if (values.length < 2) return null;
+  // Twelve Data devuelve las velas de más reciente a más antigua: invertir
+  const puntos: PuntoHistorico[] = values
+    .map((v: any) => ({ fecha: new Date(v.datetime).toISOString(), precio: parseFloat(v.close) }))
+    .filter((p: PuntoHistorico) => Number.isFinite(p.precio) && p.precio > 0 && !isNaN(new Date(p.fecha).getTime()))
+    .reverse();
+  return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos) : null;
+}
+
+async function serieDesdeBinance(
+  pair: string,
+  rango: SerieHistorica['rango'],
+  simbolo: string,
+  nombre: string,
+): Promise<SerieHistorica | null> {
+  const { interval, limit } = BINANCE_INTERVALS[rango];
+  const res = await fetch(
+    `https://api.binance.com/api/v3/klines?symbol=${pair}&interval=${interval}&limit=${limit}`,
+    { signal: AbortSignal.timeout(8000) },
+  ).catch(() => null);
+  if (!res?.ok) return null;
+  const filas = await res.json().catch(() => null);
+  if (!Array.isArray(filas)) return null;
+  const puntos: PuntoHistorico[] = filas
+    .map((f: any) => ({ fecha: new Date(f[0]).toISOString(), precio: parseFloat(f[4]) }))
+    .filter((p: PuntoHistorico) => Number.isFinite(p.precio) && p.precio > 0);
+  return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos) : null;
+}
+
+async function serieDesdeYahoo(
+  yahooSymbol: string,
+  rango: SerieHistorica['rango'],
+  simbolo: string,
+  nombre: string,
+): Promise<SerieHistorica | null> {
+  const { range, interval } = YAHOO_RANGES[rango];
+  const res = await fetch(
+    `/api/yahoo/${encodeURIComponent(yahooSymbol)}?range=${range}&interval=${interval}`,
+    { signal: AbortSignal.timeout(10000) },
+  ).catch(() => null);
+  if (!res?.ok) return null;
+  const data = await res.json().catch(() => null);
+  const result = data?.chart?.result?.[0];
+  const timestamps: number[] = Array.isArray(result?.timestamp) ? result.timestamp : [];
+  const closes: Array<number | null> = result?.indicators?.quote?.[0]?.close ?? [];
+  const puntos: PuntoHistorico[] = [];
+  timestamps.forEach((ts: number, i: number) => {
+    const c = closes[i];
+    if (typeof c === 'number' && Number.isFinite(c) && c > 0) {
+      puntos.push({ fecha: new Date(ts * 1000).toISOString(), precio: Number(c.toFixed(2)) });
+    }
+  });
+  return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos) : null;
+}
+
+/**
+ * Obtiene la serie histórica REAL para un símbolo y rango.
+ * Fuentes por símbolo: Twelve Data si hay clave configurada (.env);
+ * Binance klines (BTC y oro vía PAXG) y Yahoo Finance vía proxy propio
+ * (/api/yahoo: proxy de Vite en desarrollo, función serverless en Vercel
+ * en producción) como respaldos. Devuelve null si
+ * ninguna fuente responde con datos; el llamador debe usar
+ * generarSerieHistorica() como respaldo. Cachea 5 minutos por
+ * símbolo+rango y deduplica peticiones en vuelo.
+ */
+export function fetchSerieReal(
+  simbolo: string,
+  rango: SerieHistorica['rango'],
+): Promise<SerieHistorica | null> {
+  const clave = `${simbolo}|${rango}`;
+  const cacheada = histCache.get(clave);
+  if (cacheada && Date.now() - cacheada.ts < HIST_CACHE_TTL_MS) {
+    return Promise.resolve(cacheada.serie);
+  }
+  // Enfriamiento tras fallo: no reintentar en ráfaga (el llamador usa respaldo)
+  const ultimoFallo = histFailAt.get(clave);
+  if (ultimoFallo && Date.now() - ultimoFallo < 60000) {
+    return Promise.resolve(null);
+  }
+  const enVuelo = histInFlight.get(clave);
+  if (enVuelo) return enVuelo;
+
+  const nombre = MOCK_ACTIVOS.find((a) => a.simbolo === simbolo)?.nombre ?? simbolo;
+  const promesa = (async (): Promise<SerieHistorica | null> => {
+    try {
+      let serie: SerieHistorica | null = null;
+      // Orden de fuentes: Binance directo para BTC/oro (sin límite de créditos);
+      // Twelve Data ritmada para el resto, excepto índices SPX/IXIC que el
+      // plan Basic no incluye (van directo a Yahoo vía proxy).
+      const esIndice = simbolo === 'SPX' || simbolo === 'IXIC';
+      if (simbolo === 'BTC/USD') {
+        serie = await serieDesdeBinance('BTCUSDT', rango, simbolo, nombre);
+      } else if (simbolo === 'XAU/USD') {
+        serie = await serieDesdeBinance('PAXGUSDT', rango, simbolo, nombre);
+      }
+      if (!serie && TWELVE_DATA_CONFIGURADO && !esIndice) {
+        serie = await serieDesdeTwelve(simbolo, rango, nombre);
+      }
+      if (!serie && TWELVE_DATA_CONFIGURADO && TWELVE_PROXY_ETFS[simbolo]) {
+        serie = await serieDesdeTwelve(simbolo, rango, nombre, TWELVE_PROXY_ETFS[simbolo]);
+      }
+      if (!serie) {
+        serie = await serieDesdeYahoo(YAHOO_SYMBOLS[simbolo] ?? simbolo, rango, simbolo, nombre);
+      }
+      if (serie) {
+        histCache.set(clave, { serie, ts: Date.now() });
+        histFailAt.delete(clave);
+      } else {
+        histFailAt.set(clave, Date.now());
+      }
+      return serie;
+    } catch {
+      return null;
+    } finally {
+      histInFlight.delete(clave);
+    }
+  })();
+
+  histInFlight.set(clave, promesa);
+  return promesa;
+}

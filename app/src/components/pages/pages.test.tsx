@@ -67,7 +67,7 @@ describe('Renderizado de páginas (DOM real)', () => {
     expect(screen.getByText(/Cartera Agresiva/i)).toBeInTheDocument();
     expect(screen.getByText(/AAPL/i)).toBeInTheDocument();
     expect(screen.getByText(/BTC\/USD/i)).toBeInTheDocument();
-    expect(screen.getByText(/Modo simulación activado/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cotizaciones en vivo vía API/i)).toBeInTheDocument();
   });
 
   it('Login renderiza formulario con campos de correo y contraseña', () => {

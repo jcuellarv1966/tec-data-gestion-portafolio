@@ -3,6 +3,8 @@ import {
   generarSerieHistorica,
   obtenerPuntosSparkline,
   obtenerExtremos,
+  serieDesdePuntos,
+  reescalarSerie,
   type SerieHistorica,
 } from './useHistoricalData';
 
@@ -90,5 +92,28 @@ describe('useHistoricalData — generación de series históricas (RF-01, RF-02)
       expect(serie.puntos.every((p) => p.precio > 0)).toBe(true);
       expect(serie.puntos.every((p) => !isNaN(new Date(p.fecha).getTime()))).toBe(true);
     });
+  });
+});
+
+describe('serieDesdePuntos y reescalarSerie (fuentes reales)', () => {
+  it('construye serie con cambio porcentual correcto', () => {
+    const serie = serieDesdePuntos('BTC/USD', 'Bitcoin', '1D', [
+      { fecha: '2026-12-23T00:00:00.000Z', precio: 100 },
+      { fecha: '2026-12-23T01:00:00.000Z', precio: 110 },
+    ]);
+    expect(serie.precioActual).toBe(110);
+    expect(serie.cambioRango).toBe(10);
+    expect(serie.cambioPorcentual).toBe(10);
+  });
+
+  it('reescalarSerie ancla el último punto al precio vigente', () => {
+    const serie = serieDesdePuntos('XAU/USD', 'Oro', '1M', [
+      { fecha: '2026-12-01T00:00:00.000Z', precio: 100 },
+      { fecha: '2026-12-02T00:00:00.000Z', precio: 110 },
+    ]);
+    const escalada = reescalarSerie(serie, 55);
+    expect(escalada.puntos[1].precio).toBe(55);
+    expect(escalada.puntos[0].precio).toBe(50);
+    expect(escalada.cambioPorcentual).toBe(10);
   });
 });

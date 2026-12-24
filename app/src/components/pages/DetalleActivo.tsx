@@ -5,6 +5,9 @@ import { useLiveMarketData, type ActivoReal } from '../../hooks/useLiveMarketDat
 import {
   generarSerieHistorica,
   obtenerExtremos,
+  fetchSerieReal,
+  reescalarSerie,
+  type SerieHistorica,
 } from '../../hooks/useHistoricalData';
 import { ArrowLeft, TrendingUp, TrendingDown, Bell, Shield, RefreshCw } from 'lucide-react';
 
@@ -13,6 +16,7 @@ export default function DetalleActivo() {
   const [tipoGrafico, setTipoGrafico] = useState<'velas' | 'lineas' | 'puntos'>('lineas');
   const [rangoTemporal, setRangoTemporal] = useState<'1D' | '1S' | '1M' | '1A' | '5A'>('1S');
   const [activoEnVivoLocal, setActivoEnVivoLocal] = useState<ActivoReal | null>(null); // precio en vivo del símbolo seleccionado
+  const [serieReal, setSerieReal] = useState<SerieHistorica | null>(null); // serie histórica real (Binance/Yahoo vía proxy)
 
   const { activos, loading, error, fetchPrecioSimbolo } = useLiveMarketData();
 
@@ -24,14 +28,30 @@ export default function DetalleActivo() {
   // Prioridad: 1) precio en vivo obtenido por fetchPrecioSimbolo, 2) activo del estado global, 3) mock
   const activoBase = activoEnVivoLocal ?? activoEnVivo ?? mockActivo;
 
-  // Serie histórica determinística para el rango seleccionado (RF-02)
+  // Serie histórica real para el símbolo y rango seleccionados (RF-02)
+  useEffect(() => {
+    let cancelado = false;
+    fetchSerieReal(simboloURL, rangoTemporal).then((serie) => {
+      if (!cancelado) setSerieReal(serie);
+    });
+    return () => { cancelado = true; };
+  }, [simboloURL, rangoTemporal]);
+
+  // Serie del rango seleccionado (real si cargó; determinística como respaldo),
+  // anclada al precio vigente del activo
   const serieHistorica = useMemo(() => {
     try {
-      return generarSerieHistorica(simboloURL, rangoTemporal);
+      const valida =
+        serieReal && serieReal.simbolo === simboloURL && serieReal.rango === rangoTemporal
+          ? serieReal
+          : null;
+      const base = valida ?? generarSerieHistorica(simboloURL, rangoTemporal);
+      const precioVigente = parseFloat(String(activoBase.precio).replace(/\./g, '').replace(',', '.'));
+      return reescalarSerie(base, precioVigente);
     } catch {
       return null;
     }
-  }, [simboloURL, rangoTemporal]);
+  }, [serieReal, simboloURL, rangoTemporal, activoBase.precio]);
 
   // Cargar precio en vivo al montar o al cambiar el símbolo (FORZAR llamada real)
   useEffect(() => {

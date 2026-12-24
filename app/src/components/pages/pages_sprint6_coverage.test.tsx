@@ -118,6 +118,29 @@ describe('Mercado — tarjetas con sparkline y filtros (RF-01, RF-02, RF-03)', (
     const rangoButtons = screen.getAllByRole('button');
     expect(rangoButtons.length).toBeGreaterThan(0);
   });
+
+  it('clic en tarjeta navega al detalle del activo', async () => {
+    const Mercado = (await import('./Mercado')).default;
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ['/mercado'] },
+        React.createElement(
+          Routes,
+          null,
+          React.createElement(Route, { path: '/mercado', element: React.createElement(Mercado) }),
+          React.createElement(Route, {
+            path: '/mercado/:symbol',
+            element: React.createElement('div', null, 'DETALLE_ACTIVO'),
+          }),
+        ),
+      ),
+    );
+
+    const tarjetaAAPL = await screen.findByRole('button', { name: /Cotización de AAPL/i });
+    fireEvent.click(tarjetaAAPL);
+    await waitFor(() => expect(screen.getByText('DETALLE_ACTIVO')).toBeInTheDocument());
+  });
 });
 
 // ===========================================================================

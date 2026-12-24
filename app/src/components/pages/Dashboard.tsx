@@ -1,12 +1,19 @@
-import { ACTIVOS, CARTERAS } from '../../data/mockData.js';
+import { CARTERAS } from '../../data/mockData.js';
+import { useLiveMarketData } from '../../hooks/useLiveMarketData';
 
 export default function Dashboard() {
+  const { activos, loading, ultimaSincronizacion } = useLiveMarketData();
+  const hoy = new Date().toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-tec-text">Panel de mercado</h1>
-          <p className="text-tec-muted text-sm">14 activos en tiempo real · 19 de diciembre de 2026</p>
+          <p className="text-tec-muted text-sm">14 activos en tiempo real · {hoy}</p>
         </div>
         <div className="flex gap-2">
           <button className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors" aria-label="Nuevo activo">
@@ -34,7 +41,9 @@ export default function Dashboard() {
             <h2 className="text-lg font-bold text-tec-text">Cotizaciones</h2>
             <p className="text-tec-muted text-sm">Precio, variación 24h y tendencia intradía</p>
           </div>
-          <div className="text-xs text-tec-muted">Actualizado hace 2 min</div>
+          <div className="text-xs text-tec-muted">
+            {loading ? 'Actualizando cotizaciones…' : `Sincronizado: ${ultimaSincronizacion}`}
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -48,7 +57,7 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {ACTIVOS.map((a) => (
+              {activos.map((a) => (
                 <tr key={a.simbolo} className="border-b border-slate-50 hover:bg-slate-50/50">
                   <td className="py-3 text-sm font-medium text-tec-text">{a.simbolo}</td>
                   <td className="py-3 text-sm text-right text-tec-text">{a.precio}</td>
@@ -62,8 +71,8 @@ export default function Dashboard() {
           </table>
         </div>
         <div className="mt-4 flex justify-between items-center">
-          <span className="text-xs text-tec-warning"><span aria-label="Advertencia">⚠</span> Modo simulación activado — datos de referencia, no precio vigente.</span>
-          <span className="text-xs text-tec-muted">Actualizado hace 2 min</span>
+          <span className="text-xs text-tec-muted">Cotizaciones en vivo vía API (Gold API · Binance · Finnhub · TradingView).</span>
+          <span className="text-xs text-tec-muted">Últ. sync: {ultimaSincronizacion}</span>
         </div>
       </div>
     </div>

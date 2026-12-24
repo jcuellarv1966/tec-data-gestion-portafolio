@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useLiveMarketData } from '../../hooks/useLiveMarketData';
 import {
   Search,
@@ -11,6 +11,8 @@ import {
   generarSerieHistorica,
   obtenerPuntosSparkline,
   obtenerExtremos,
+  fetchSerieReal,
+  reescalarSerie,
   type SerieHistorica,
 } from '../../hooks/useHistoricalData';
 
@@ -98,6 +100,7 @@ export default function Mercado() {
   const [busqueda, setBusqueda] = useState('');
   const [rangoSeleccionado, setRangoSeleccionado] = useState<'1D' | '1S' | '1M' | '1A' | '5A'>('1M');
   const { activos, loading, refresh, ultimaSincronizacion } = useLiveMarketData();
+  const navigate = useNavigate();
 
   // Filtrado de activos por categoría y término de búsqueda (RF-03)
   const activosFiltrados = useMemo(() => {
@@ -123,32 +126,46 @@ export default function Mercado() {
     });
   }, [categoriaSeleccionada, busqueda, activos]);
 
-  // Generar series históricas determinísticas para los activos filtrados (RF-01, RF-02),
-  // reescaladas para que el último punto coincida con el precio vigente de la tarjeta
-  // (en vivo cuando viene de la API; de referencia cuando aún es mock).
+  // Series históricas reales por símbolo+rango (Binance/Yahoo vía proxy);
+  // respaldo determinista mientras cargan o si la fuente no responde.
+  // Todas se anclan para que el último punto coincida con el precio vigente.
+  const [seriesReales, setSeriesReales] = useState<Record<string, SerieHistorica>>({});
+  const simbolosVisiblesKey = activosFiltrados.map((a) => a.simbolo).join(',');
+
+  useEffect(() => {
+    let cancelado = false;
+    const simbolos = simbolosVisiblesKey ? simbolosVisiblesKey.split(',') : [];
+    // Secuencial con pausa breve: evita ráfagas que excedan los límites por
+    // minuto de las fuentes gratuitas (p. ej. Twelve Data: 8 req/min);
+    // la caché de 5 min en fetchSerieReal absorbe montajes repetidos.
+    (async () => {
+      for (const simbolo of simbolos) {
+        const serie = await fetchSerieReal(simbolo, rangoSeleccionado);
+        if (!cancelado && serie) {
+          const clave = `${simbolo}|${rangoSeleccionado}`;
+          setSeriesReales((prev) => (prev[clave] ? prev : { ...prev, [clave]: serie }));
+        }
+        await new Promise((resolve) => setTimeout(resolve, 350));
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+  }, [simbolosVisiblesKey, rangoSeleccionado]);
+
   const seriesHistoricas = useMemo(() => {
     return activosFiltrados.map((a) => {
       try {
-        const serie = generarSerieHistorica(a.simbolo, rangoSeleccionado);
+        const base =
+          seriesReales[`${a.simbolo}|${rangoSeleccionado}`] ??
+          generarSerieHistorica(a.simbolo, rangoSeleccionado);
         const precioVigente = parseFloat(a.precio.replace(/\./g, '').replace(',', '.'));
-        const ultimoPunto = serie.puntos[serie.puntos.length - 1]?.precio;
-        if (!precioVigente || !ultimoPunto) return serie;
-        const factor = precioVigente / ultimoPunto;
-        const puntos = serie.puntos.map((p) => ({ ...p, precio: Number((p.precio * factor).toFixed(2)) }));
-        const precioInicial = puntos[0].precio;
-        const precioFinal = puntos[puntos.length - 1].precio;
-        return {
-          ...serie,
-          puntos,
-          precioActual: precioVigente,
-          cambioRango: Number((precioFinal - precioInicial).toFixed(2)),
-          cambioPorcentual: Number((((precioFinal - precioInicial) / precioInicial) * 100).toFixed(2)),
-        };
+        return reescalarSerie(base, precioVigente);
       } catch {
         return null;
       }
     });
-  }, [activosFiltrados, rangoSeleccionado]);
+  }, [activosFiltrados, rangoSeleccionado, seriesReales]);
 
   return (
     <div className="space-y-6">
@@ -259,16 +276,16 @@ export default function Mercado() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
+                      navigate(`/mercado/${encodeURIComponent(a.simbolo)}`);
                     }
                   }}
-                  onClick={() => {
-                    // Navegar al detalle del activo
-                  }}
+                  onClick={() => navigate(`/mercado/${encodeURIComponent(a.simbolo)}`)}
                   aria-label={`Cotización de ${a.simbolo} · ${a.nombre} · ${a.precio}`}
                 >
                   <div className="flex items-start justify-between mb-3">
                     <Link
                       to={`/mercado/${encodeURIComponent(a.simbolo)}`}
+                      onClick={(e) => e.stopPropagation()}
                       className="text-tec-muted hover:text-tec-primary transition-colors"
                       aria-label={`Ver detalle de ${a.simbolo}`}
                     >
