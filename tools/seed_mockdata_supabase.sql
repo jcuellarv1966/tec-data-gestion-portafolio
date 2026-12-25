@@ -172,8 +172,7 @@ ON CONFLICT (portfolio_id, asset_id) DO UPDATE SET
   precio_ultimo = EXCLUDED.precio_ultimo,
   valor = EXCLUDED.valor,
   pnl = EXCLUDED.pnl,
-  up = EXCLUDED.up,
-  actualizado_en = now();
+  up = EXCLUDED.up;
 
 -- ============================================================================
 -- TABLA: transactions (movimientos: compra, venta, dividendos, comisiones)
