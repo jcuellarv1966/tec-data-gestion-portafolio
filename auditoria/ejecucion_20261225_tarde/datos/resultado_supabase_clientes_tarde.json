@@ -1,0 +1,176 @@
+{
+  "fecha": "2026-12-25T15:47:35.650Z",
+  "anon": {
+    "clients": {
+      "status": 200,
+      "ms": 247,
+      "filas": 0
+    }
+  },
+  "service": {
+    "clients": {
+      "status": 200,
+      "ms": 965,
+      "filas": 5,
+      "documentosUnicos": 5,
+      "duplicados": [],
+      "idsUnicos": 5,
+      "profileIdNulo": 5,
+      "perfilesInvalidos": [],
+      "kycInvalidos": [],
+      "estadoInvalidos": [],
+      "fechasInvalidas": [],
+      "correosConAcento": [
+        "maría.gabriela.rojas@tecdata.com",
+        "andrés.solís@tecdata.com",
+        "lucía.fernández@tecdata.com"
+      ],
+      "filas_resumen": [
+        {
+          "nombre": "María Gabriela Rojas",
+          "documento": "12.345.678-A",
+          "perfil": "moderado",
+          "kyc": "verificado",
+          "estado": "activo",
+          "fecha_contacto": "2026-12-18"
+        },
+        {
+          "nombre": "Andrés Solís",
+          "documento": "23.456.789-D",
+          "perfil": "moderado",
+          "kyc": "rechazado",
+          "estado": "bloqueado",
+          "fecha_contacto": "2026-12-14"
+        },
+        {
+          "nombre": "Lucía Fernández",
+          "documento": "45.123.789-C",
+          "perfil": "agresivo",
+          "kyc": "verificado",
+          "estado": "activo",
+          "fecha_contacto": "2026-12-15"
+        },
+        {
+          "nombre": "Elena Vargas",
+          "documento": "67.890.123-E",
+          "perfil": "conservador",
+          "kyc": "verificado",
+          "estado": "activo",
+          "fecha_contacto": "2026-12-13"
+        },
+        {
+          "nombre": "Carlos Mendoza",
+          "documento": "98.765.432-B",
+          "perfil": "conservador",
+          "kyc": "pendiente",
+          "estado": "activo",
+          "fecha_contacto": "2026-12-17"
+        }
+      ]
+    },
+    "assets": {
+      "status": 200,
+      "ms": 162,
+      "filas": 1,
+      "simbolosUnicos": 1,
+      "categorias": [
+        "accion"
+      ],
+      "simbolos": [
+        "SHOP"
+      ]
+    }
+  },
+  "estatico": {
+    "clientes": {
+      "leeSupabase": true,
+      "fallbackMock": true,
+      "botonEditar": true,
+      "botonEliminar": true,
+      "updateSupabase": true,
+      "deleteSupabase": true,
+      "confirmacionBorrado": true,
+      "columnaAcciones": true
+    },
+    "nuevoCliente": {
+      "sinHSreenCentrado": true,
+      "conPaddingSuperior": true,
+      "insertaSupabase": true
+    },
+    "seed": true
+  },
+  "rutas_local": [
+    {
+      "ruta": "/",
+      "status": 200,
+      "ms": 4,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/mercado",
+      "status": 200,
+      "ms": 4,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/clientes",
+      "status": 200,
+      "ms": 4,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/clientes/nuevo",
+      "status": 200,
+      "ms": 1,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/carteras",
+      "status": 200,
+      "ms": 1,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/alertas",
+      "status": 200,
+      "ms": 3,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/reportes",
+      "status": 200,
+      "ms": 2,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/auditoria",
+      "status": 200,
+      "ms": 2,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/ajustes",
+      "status": 200,
+      "ms": 1,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/fuentes",
+      "status": 200,
+      "ms": 2,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/login",
+      "status": 200,
+      "ms": 1,
+      "htmlRoot": true
+    },
+    {
+      "ruta": "/inicio",
+      "status": 200,
+      "ms": 1,
+      "htmlRoot": true
+    }
+  ]
+}

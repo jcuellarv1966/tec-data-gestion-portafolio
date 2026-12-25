@@ -1,0 +1,1424 @@
+{
+  "meta": {
+    "inicio": "2026-12-25T15:46:01.318Z",
+    "produccion": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+    "local": "http://127.0.0.1:5173",
+    "credenciales": {
+      "twelve_data": "a376…fdf9 (len=32)",
+      "finnhub": "cgpi…lvsg (len=40)"
+    },
+    "fin": "2026-12-25T15:46:28.322Z"
+  },
+  "mercado_real": [
+    {
+      "simbolo": "XAU/USD",
+      "activo": "Oro",
+      "proveedor": "Gold API",
+      "endpoint": "https://api.gold-api.com/price/XAU",
+      "status": 200,
+      "ms": 515.09,
+      "precio": 3636.98999,
+      "cambioPct": null,
+      "timestampFuente": "2026-12-25T15:45:42Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "XAG/USD",
+      "activo": "Plata",
+      "proveedor": "Gold API",
+      "endpoint": "https://api.gold-api.com/price/XAG",
+      "status": 200,
+      "ms": 480.62,
+      "precio": 42.622002,
+      "cambioPct": null,
+      "timestampFuente": "2026-12-25T15:45:41Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "HG/USD",
+      "activo": "Cobre",
+      "proveedor": "Gold API",
+      "endpoint": "https://api.gold-api.com/price/HG",
+      "status": 200,
+      "ms": 157.78,
+      "precio": 5.414683,
+      "cambioPct": null,
+      "timestampFuente": "2026-12-25T15:45:44Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "BTC/USD",
+      "activo": "Bitcoin",
+      "proveedor": "Binance",
+      "endpoint": "https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT",
+      "status": 200,
+      "ms": 294.84,
+      "precio": 49230.91,
+      "cambioPct": -0.054,
+      "high24h": 50704.68,
+      "low24h": 48201.01,
+      "timestampFuente": "2026-12-25T15:46:02.011Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "ETH/USD",
+      "activo": "Ethereum",
+      "proveedor": "Binance",
+      "endpoint": "https://api.binance.com/api/v3/ticker/24hr?symbol=ETHUSDT",
+      "status": 200,
+      "ms": 264.6,
+      "precio": 1566.43,
+      "cambioPct": -0.664,
+      "high24h": 1625.73,
+      "low24h": 1526.4,
+      "timestampFuente": "2026-12-25T15:46:02.013Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "SPX",
+      "activo": "S&P 500",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=SPX&token=***",
+      "status": 200,
+      "ms": 559.84,
+      "precio": null,
+      "cambioPct": null,
+      "high": null,
+      "low": null,
+      "open": null,
+      "timestampFuente": null,
+      "estado": "SIN_COTIZACION (c=0)"
+    },
+    {
+      "simbolo": "IXIC",
+      "activo": "NASDAQ",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=IXIC&token=***",
+      "status": 200,
+      "ms": 237.09,
+      "precio": null,
+      "cambioPct": null,
+      "high": null,
+      "low": null,
+      "open": null,
+      "timestampFuente": null,
+      "estado": "SIN_COTIZACION (c=0)"
+    },
+    {
+      "simbolo": "AAPL",
+      "activo": "Apple",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=AAPL&token=***",
+      "status": 200,
+      "ms": 241.45,
+      "precio": 345.71,
+      "cambioPct": 0.957860000584053,
+      "high": 345.83,
+      "low": 342.6005,
+      "open": 343.585,
+      "timestampFuente": "2026-12-24T21:00:00.000Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "MSFT",
+      "activo": "Microsoft",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=MSFT&token=***",
+      "status": 200,
+      "ms": 237.37,
+      "precio": 466.67,
+      "cambioPct": 1.403707003324577,
+      "high": 466.88,
+      "low": 462.58,
+      "open": 465.28999999999996,
+      "timestampFuente": "2026-12-24T21:00:00.000Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "GOOGL",
+      "activo": "Alphabet",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=GOOGL&token=***",
+      "status": 200,
+      "ms": 242.98,
+      "precio": 292.95,
+      "cambioPct": 1.2196807407919192,
+      "high": 293.52,
+      "low": 290.9,
+      "open": 291.51,
+      "timestampFuente": "2026-12-24T21:00:00.000Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "AMZN",
+      "activo": "Amazon",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=AMZN&token=***",
+      "status": 200,
+      "ms": 234.88,
+      "precio": 274.25,
+      "cambioPct": 0.36963841311667067,
+      "high": 275.6,
+      "low": 273.15,
+      "open": 274.67,
+      "timestampFuente": "2026-12-24T21:00:00.000Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "NVDA",
+      "activo": "NVIDIA",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=NVDA&token=***",
+      "status": 200,
+      "ms": 236.4,
+      "precio": 141.86,
+      "cambioPct": 0.7456856757332656,
+      "high": 143.5684,
+      "low": 139.88,
+      "open": 140.03,
+      "timestampFuente": "2026-12-24T21:00:00.000Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "META",
+      "activo": "Meta",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=META&token=***",
+      "status": 200,
+      "ms": 236.61,
+      "precio": 736.93,
+      "cambioPct": 0.9189011530771443,
+      "high": 744.64,
+      "low": 729.51,
+      "open": 731.775,
+      "timestampFuente": "2026-12-24T21:00:00.000Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "TSLA",
+      "activo": "Tesla",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=TSLA&token=***",
+      "status": 200,
+      "ms": 239.22,
+      "precio": 393.56,
+      "cambioPct": -0.11674534287599095,
+      "high": 399.5,
+      "low": 393,
+      "open": 399.26,
+      "timestampFuente": "2026-12-24T21:00:00.000Z",
+      "estado": "OK"
+    },
+    {
+      "simbolo": "WTI/USD",
+      "activo": "Petróleo WTI",
+      "proveedor": "Finnhub",
+      "endpoint": "https://finnhub.io/api/v1/quote?symbol=WTI/USD&token=***",
+      "status": 200,
+      "ms": 235.8,
+      "precio": null,
+      "cambioPct": null,
+      "high": null,
+      "low": null,
+      "open": null,
+      "timestampFuente": null,
+      "estado": "SIN_COTIZACION (c=0)"
+    },
+    {
+      "simbolo": "AAPL",
+      "activo": "Apple (cross-check)",
+      "proveedor": "Twelve Data",
+      "endpoint": "https://api.twelvedata.com/price?symbol=AAPL&apikey=***",
+      "status": 200,
+      "ms": 598.64,
+      "precio": 345.73999,
+      "cambioPct": null,
+      "estado": "OK",
+      "detalle": null
+    },
+    {
+      "simbolo": "SPX",
+      "activo": "SP:SPX (TradingView)",
+      "proveedor": "TradingView",
+      "endpoint": "https://scanner.tradingview.com/scan → SP:SPX",
+      "status": 200,
+      "ms": 347.82,
+      "precio": 7430.93,
+      "cambioPct": 0.7113969890654487,
+      "estado": "OK"
+    },
+    {
+      "simbolo": "IXIC",
+      "activo": "NASDAQ:IXIC (TradingView)",
+      "proveedor": "TradingView",
+      "endpoint": "https://scanner.tradingview.com/scan → NASDAQ:IXIC",
+      "status": 200,
+      "ms": 347.82,
+      "precio": 25187.1508,
+      "cambioPct": 0.6320214057295442,
+      "estado": "OK"
+    },
+    {
+      "simbolo": "WTI/USD",
+      "activo": "NYMEX:CL1! (TradingView)",
+      "proveedor": "TradingView",
+      "endpoint": "https://scanner.tradingview.com/scan → NYMEX:CL1!",
+      "status": 200,
+      "ms": 342.81,
+      "precio": 80.93,
+      "cambioPct": -0.4428589002337303,
+      "estado": "OK"
+    },
+    {
+      "simbolo": "XAU/USD",
+      "activo": "COMEX:GC1! (TradingView)",
+      "proveedor": "TradingView",
+      "endpoint": "https://scanner.tradingview.com/scan → COMEX:GC1!",
+      "status": 200,
+      "ms": 342.81,
+      "precio": null,
+      "cambioPct": 0.7765434145802219,
+      "estado": "OK"
+    },
+    {
+      "simbolo": "XAG/USD",
+      "activo": "COMEX:SI1! (TradingView)",
+      "proveedor": "TradingView",
+      "endpoint": "https://scanner.tradingview.com/scan → COMEX:SI1!",
+      "status": 200,
+      "ms": 342.81,
+      "precio": null,
+      "cambioPct": 2.2627789604611617,
+      "estado": "OK"
+    },
+    {
+      "simbolo": "HG/USD",
+      "activo": "COMEX:HG1! (TradingView)",
+      "proveedor": "TradingView",
+      "endpoint": "https://scanner.tradingview.com/scan → COMEX:HG1!",
+      "status": 200,
+      "ms": 342.81,
+      "precio": null,
+      "cambioPct": 0.7676139998172314,
+      "estado": "OK"
+    }
+  ],
+  "proveedores_salud": [
+    {
+      "proveedor": "Gold API",
+      "estado": "OK",
+      "ms": 515.09,
+      "fecha": "2026-12-25T15:46:01.319Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Gold API",
+      "estado": "OK",
+      "ms": 480.62,
+      "fecha": "2026-12-25T15:46:01.853Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Gold API",
+      "estado": "OK",
+      "ms": 157.78,
+      "fecha": "2026-12-25T15:46:02.334Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Binance",
+      "estado": "OK",
+      "ms": 294.84,
+      "fecha": "2026-12-25T15:46:02.492Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Binance",
+      "estado": "OK",
+      "ms": 264.6,
+      "fecha": "2026-12-25T15:46:02.788Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 559.84,
+      "fecha": "2026-12-25T15:46:03.053Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 237.09,
+      "fecha": "2026-12-25T15:46:03.613Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 241.45,
+      "fecha": "2026-12-25T15:46:03.850Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 237.37,
+      "fecha": "2026-12-25T15:46:04.092Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 242.98,
+      "fecha": "2026-12-25T15:46:04.330Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 234.88,
+      "fecha": "2026-12-25T15:46:04.574Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 236.4,
+      "fecha": "2026-12-25T15:46:04.809Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 236.61,
+      "fecha": "2026-12-25T15:46:05.046Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 239.22,
+      "fecha": "2026-12-25T15:46:05.283Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Finnhub",
+      "estado": "OK",
+      "ms": 235.8,
+      "fecha": "2026-12-25T15:46:05.523Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "Twelve Data",
+      "estado": "OK",
+      "ms": 598.64,
+      "fecha": "2026-12-25T15:46:05.759Z",
+      "detalle": "Respuesta válida"
+    },
+    {
+      "proveedor": "TradingView",
+      "estado": "OK",
+      "ms": 347.82
+    },
+    {
+      "proveedor": "TradingView",
+      "estado": "OK",
+      "ms": 342.81
+    }
+  ],
+  "consistencia": [
+    {
+      "simbolo": "XAU/USD",
+      "proveedorDeclarado": "Gold API",
+      "proveedorPrimarioHook": "Gold API",
+      "precioMock": "3.657,75",
+      "precioReal": "3636,99",
+      "desviacionPct": -0.57,
+      "mockDesactualizado": false,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "BTC/USD",
+      "proveedorDeclarado": "Binance WS",
+      "proveedorPrimarioHook": "Binance",
+      "precioMock": "97.432,10",
+      "precioReal": "49.230,91",
+      "desviacionPct": -49.47,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "SPX",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "TradingView",
+      "precioMock": "5.842,10",
+      "precioReal": "7430,93",
+      "desviacionPct": 27.2,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "IXIC",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "TradingView",
+      "precioMock": "18.350,20",
+      "precioReal": "25.187,15",
+      "desviacionPct": 37.26,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "WTI/USD",
+      "proveedorDeclarado": "Alpha Vantage",
+      "proveedorPrimarioHook": "TradingView",
+      "precioMock": "71,85",
+      "precioReal": "80,93",
+      "desviacionPct": 12.64,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "HG/USD",
+      "proveedorDeclarado": "Gold API",
+      "proveedorPrimarioHook": "Gold API",
+      "precioMock": "4,31",
+      "precioReal": "5,41",
+      "desviacionPct": 25.63,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "XAG/USD",
+      "proveedorDeclarado": "Gold API",
+      "proveedorPrimarioHook": "Gold API",
+      "precioMock": "30,12",
+      "precioReal": "42,62",
+      "desviacionPct": 41.51,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "AAPL",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "Finnhub",
+      "precioMock": "218,50",
+      "precioReal": "345,71",
+      "desviacionPct": 58.22,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "MSFT",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "Finnhub",
+      "precioMock": "382,10",
+      "precioReal": "466,67",
+      "desviacionPct": 22.13,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "GOOGL",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "Finnhub",
+      "precioMock": "168,40",
+      "precioReal": "292,95",
+      "desviacionPct": 73.96,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "AMZN",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "Finnhub",
+      "precioMock": "194,70",
+      "precioReal": "274,25",
+      "desviacionPct": 40.86,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "NVDA",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "Finnhub",
+      "precioMock": "134,20",
+      "precioReal": "141,86",
+      "desviacionPct": 5.71,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "META",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "Finnhub",
+      "precioMock": "512,30",
+      "precioReal": "736,93",
+      "desviacionPct": 43.85,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    },
+    {
+      "simbolo": "TSLA",
+      "proveedorDeclarado": "Twelve Data",
+      "proveedorPrimarioHook": "Finnhub",
+      "precioMock": "245,90",
+      "precioReal": "393,56",
+      "desviacionPct": 60.05,
+      "mockDesactualizado": true,
+      "formatoEs2Dec": true,
+      "rangoCoherente": true,
+      "signoCambioCoherente": true,
+      "estado": "REAL_DISPONIBLE"
+    }
+  ],
+  "cross_provider": [
+    {
+      "activo": "AAPL",
+      "fuente": "Finnhub",
+      "precio": 345.71,
+      "desviacionVsPrimariaPct": 0
+    },
+    {
+      "activo": "AAPL",
+      "fuente": "Twelve Data",
+      "precio": 345.73999,
+      "desviacionVsPrimariaPct": 0.01
+    },
+    {
+      "activo": "SPX (índice)",
+      "fuente": "TradingView SP:SPX",
+      "precio": 7430.93,
+      "desviacionVsPrimariaPct": 0
+    },
+    {
+      "activo": "SPX (índice)",
+      "fuente": "Mock (fallback Finnhub c=0)",
+      "precio": 5842.1,
+      "desviacionVsPrimariaPct": -21.38
+    },
+    {
+      "activo": "IXIC (índice)",
+      "fuente": "TradingView NASDAQ:IXIC",
+      "precio": 25187.1508,
+      "desviacionVsPrimariaPct": 0
+    },
+    {
+      "activo": "IXIC (índice)",
+      "fuente": "Mock (fallback Finnhub c=0)",
+      "precio": 18350.2,
+      "desviacionVsPrimariaPct": -27.14
+    },
+    {
+      "activo": "XAU/USD (oro spot vs futuros)",
+      "fuente": "Gold API XAU",
+      "precio": 3636.98999,
+      "desviacionVsPrimariaPct": 0
+    }
+  ],
+  "resiliencia": [
+    {
+      "prueba": "Símbolo inválido en proveedor real",
+      "status": 404,
+      "ms": 473.01,
+      "error": null,
+      "jsonValido": true,
+      "expectativa": "HTTP 4xx controlado → fallbackMock",
+      "resultado": "FALLO_CONTROLADO",
+      "resiliente": true
+    },
+    {
+      "prueba": "Proveedor inalcanzable (puerto cerrado)",
+      "status": 0,
+      "ms": 4.02,
+      "error": "fetch failed",
+      "jsonValido": true,
+      "expectativa": "Error de red → fallbackMock",
+      "resultado": "FALLO_CONTROLADO",
+      "resiliente": true
+    },
+    {
+      "prueba": "Timeout de proveedor (>8s)",
+      "status": 0,
+      "ms": 8004.56,
+      "error": "TIMEOUT",
+      "jsonValido": true,
+      "expectativa": "AbortSignal.timeout(8000) → fallbackMock",
+      "resultado": "FALLO_CONTROLADO",
+      "resiliente": true
+    },
+    {
+      "prueba": "HTTP 429 (rate limit)",
+      "status": 429,
+      "ms": 6.42,
+      "error": null,
+      "jsonValido": true,
+      "expectativa": "Detectado → fallbackMock + throttle",
+      "resultado": "FALLO_CONTROLADO",
+      "resiliente": true
+    },
+    {
+      "prueba": "HTTP 503 (caída proveedor)",
+      "status": 503,
+      "ms": 2.26,
+      "error": null,
+      "jsonValido": true,
+      "expectativa": "res.ok=false → fallbackMock",
+      "resultado": "FALLO_CONTROLADO",
+      "resiliente": true
+    },
+    {
+      "prueba": "JSON malformado",
+      "status": 200,
+      "ms": 1.13,
+      "error": null,
+      "jsonValido": false,
+      "expectativa": "res.json() falla → catch → fallbackMock",
+      "resultado": "FALLO_CONTROLADO",
+      "resiliente": true
+    },
+    {
+      "prueba": "Respuesta vacía / sin campo price",
+      "status": 200,
+      "ms": 1.08,
+      "error": null,
+      "jsonValido": true,
+      "expectativa": "data.price falsy → fallbackMock",
+      "resultado": "FALLO_CONTROLADO",
+      "resiliente": true
+    },
+    {
+      "prueba": "Finnhub símbolo no cotizado (SPX)",
+      "status": 200,
+      "ms": 559.07,
+      "error": null,
+      "jsonValido": true,
+      "expectativa": "c=0 es falsy → fallbackMock (degradación)",
+      "resultado": "FALLO_CONTROLADO",
+      "resiliente": true
+    },
+    {
+      "prueba": "Código: fallbackMock()",
+      "status": null,
+      "ms": null,
+      "resiliente": true,
+      "resultado": "PRESENTE",
+      "expectativa": "Defensa implementada"
+    },
+    {
+      "prueba": "Código: try/catch en fetchPrecioSimbolo",
+      "status": null,
+      "ms": null,
+      "resiliente": true,
+      "resultado": "PRESENTE",
+      "expectativa": "Defensa implementada"
+    },
+    {
+      "prueba": "Código: AbortSignal.timeout(8000)",
+      "status": null,
+      "ms": null,
+      "resiliente": true,
+      "resultado": "PRESENTE",
+      "expectativa": "Defensa implementada"
+    },
+    {
+      "prueba": "Código: Caché TTL",
+      "status": null,
+      "ms": null,
+      "resiliente": true,
+      "resultado": "PRESENTE",
+      "expectativa": "Defensa implementada"
+    },
+    {
+      "prueba": "Código: Rate limiting por proveedor",
+      "status": null,
+      "ms": null,
+      "resiliente": true,
+      "resultado": "PRESENTE",
+      "expectativa": "Defensa implementada"
+    },
+    {
+      "prueba": "Código: Deduplicación in-flight",
+      "status": null,
+      "ms": null,
+      "resiliente": true,
+      "resultado": "PRESENTE",
+      "expectativa": "Defensa implementada"
+    },
+    {
+      "prueba": "Código: Persistencia best-effort localStorage",
+      "status": null,
+      "ms": null,
+      "resiliente": true,
+      "resultado": "PRESENTE",
+      "expectativa": "Defensa implementada"
+    },
+    {
+      "prueba": "Código: Sync Supabase best-effort",
+      "status": null,
+      "ms": null,
+      "resiliente": true,
+      "resultado": "PRESENTE",
+      "expectativa": "Defensa implementada"
+    }
+  ],
+  "endpoints": [
+    {
+      "ruta": "/api/market-update",
+      "metodo": "GET",
+      "status": 405,
+      "ms": 986.82,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "{\"error\":\"Método no permitido. Use POST.\"}",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-vercel-cache": "MISS"
+      }
+    },
+    {
+      "ruta": "/api/market-update",
+      "metodo": "POST",
+      "status": 401,
+      "ms": 587.33,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "{\"error\":\"No autorizado. Se requiere Bearer token válido.\"}",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-vercel-cache": "MISS"
+      }
+    },
+    {
+      "ruta": "/api/market-update",
+      "metodo": "DELETE",
+      "status": 405,
+      "ms": 392.62,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "{\"error\":\"Método no permitido. Use POST.\"}",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-vercel-cache": "MISS"
+      }
+    },
+    {
+      "ruta": "/api/market-webhook",
+      "metodo": "GET",
+      "status": 405,
+      "ms": 644.12,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "{\"error\":\"Método no permitido. Use POST.\"}",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-vercel-cache": "MISS"
+      }
+    },
+    {
+      "ruta": "/api/market-webhook",
+      "metodo": "POST",
+      "status": 401,
+      "ms": 382.06,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "{\"error\":\"No autorizado. Se requiere Bearer token válido.\"}",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-vercel-cache": "MISS"
+      }
+    },
+    {
+      "ruta": "/api/market-webhook",
+      "metodo": "POST",
+      "status": 401,
+      "ms": 225.77,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "{\"error\":\"No autorizado. Se requiere Bearer token válido.\"}",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-vercel-cache": "MISS"
+      }
+    },
+    {
+      "ruta": "/api/market-webhook",
+      "metodo": "POST",
+      "status": 401,
+      "ms": 249.16,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "{\"error\":\"No autorizado. Se requiere Bearer token válido.\"}",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-vercel-cache": "MISS"
+      }
+    },
+    {
+      "ruta": "/api/yahoo/AAPL?range=1mo&interval=1d",
+      "metodo": "GET",
+      "status": 429,
+      "ms": 427.02,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "Too Many Requests ",
+      "headers": {
+        "cache-control": "s-maxage=300, stale-while-revalidate=600",
+        "x-vercel-cache": "MISS"
+      }
+    },
+    {
+      "ruta": "/api/yahoo/AAPL%20%3B%20DROP%20TABLE",
+      "metodo": "GET",
+      "status": 429,
+      "ms": 264.91,
+      "contentType": "application/json; charset=utf-8",
+      "esHtmlSPA": false,
+      "cuerpo": "Too Many Requests ",
+      "headers": {
+        "cache-control": "s-maxage=300, stale-while-revalidate=600",
+        "x-vercel-cache": "MISS"
+      }
+    }
+  ],
+  "browser": [],
+  "rutas": [
+    {
+      "ruta": "/",
+      "prod": {
+        "status": 200,
+        "ms": 439.81,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 0.61,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/login",
+      "prod": {
+        "status": 200,
+        "ms": 240.14,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.44,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/login/verify",
+      "prod": {
+        "status": 200,
+        "ms": 95.49,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.2,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/login/recover",
+      "prod": {
+        "status": 200,
+        "ms": 95.34,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.43,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/mercado",
+      "prod": {
+        "status": 200,
+        "ms": 99.17,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.67,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/mercado/AAPL",
+      "prod": {
+        "status": 200,
+        "ms": 98.54,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.76,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/mercado/BTC/USD",
+      "prod": {
+        "status": 200,
+        "ms": 95.45,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 2.25,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/clientes",
+      "prod": {
+        "status": 200,
+        "ms": 96.21,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.6,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/carteras",
+      "prod": {
+        "status": 200,
+        "ms": 95.58,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.78,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/carteras/1",
+      "prod": {
+        "status": 200,
+        "ms": 98.03,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.21,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/alertas",
+      "prod": {
+        "status": 200,
+        "ms": 105.51,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.6,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/reportes",
+      "prod": {
+        "status": 200,
+        "ms": 96.43,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.42,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/auditoria",
+      "prod": {
+        "status": 200,
+        "ms": 96.02,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.51,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/ajustes",
+      "prod": {
+        "status": 200,
+        "ms": 97.45,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.64,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/fuentes",
+      "prod": {
+        "status": 200,
+        "ms": 95.62,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.43,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/leads",
+      "prod": {
+        "status": 200,
+        "ms": 96.25,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.2,
+        "html": false,
+        "error": "fetch failed"
+      }
+    },
+    {
+      "ruta": "/ruta-inexistente-xyz",
+      "prod": {
+        "status": 200,
+        "ms": 97.46,
+        "html": true,
+        "ct": "text/html; charset=utf-8"
+      },
+      "local": {
+        "status": 0,
+        "ms": 1.94,
+        "html": false,
+        "error": "fetch failed"
+      }
+    }
+  ],
+  "stress": [
+    {
+      "nombre": "SPA /mercado · concurrencia 10",
+      "url": "https://tec-data-gestion-portafolio-r1ym.vercel.app/mercado",
+      "concurrencia": 10,
+      "total": 50,
+      "totalMs": 694.48,
+      "oks": 50,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 72,
+      "min": 90.25,
+      "max": 323.88,
+      "promedio": 132.54,
+      "p50": 96.25,
+      "p90": 284.14,
+      "p95": 295.94,
+      "p99": 323.88,
+      "estados": {
+        "200": 50
+      }
+    },
+    {
+      "nombre": "SPA /mercado · concurrencia 25",
+      "url": "https://tec-data-gestion-portafolio-r1ym.vercel.app/mercado",
+      "concurrencia": 25,
+      "total": 100,
+      "totalMs": 599.53,
+      "oks": 100,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 166.8,
+      "min": 90.11,
+      "max": 296.09,
+      "promedio": 133.58,
+      "p50": 96.26,
+      "p90": 286.86,
+      "p95": 293.04,
+      "p99": 295.87,
+      "estados": {
+        "200": 100
+      }
+    },
+    {
+      "nombre": "SPA /mercado · concurrencia 50",
+      "url": "https://tec-data-gestion-portafolio-r1ym.vercel.app/mercado",
+      "concurrencia": 50,
+      "total": 150,
+      "totalMs": 490.77,
+      "oks": 150,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 305.64,
+      "min": 89.81,
+      "max": 320.94,
+      "promedio": 142.31,
+      "p50": 97.67,
+      "p90": 299.08,
+      "p95": 306.5,
+      "p99": 318.82,
+      "estados": {
+        "200": 150
+      }
+    },
+    {
+      "nombre": "SPA /mercado · concurrencia 100",
+      "url": "https://tec-data-gestion-portafolio-r1ym.vercel.app/mercado",
+      "concurrencia": 100,
+      "total": 200,
+      "totalMs": 465.92,
+      "oks": 200,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 429.26,
+      "min": 90.05,
+      "max": 355.93,
+      "promedio": 173.55,
+      "p50": 107.53,
+      "p90": 302.71,
+      "p95": 307.97,
+      "p99": 326.12,
+      "estados": {
+        "200": 200
+      }
+    },
+    {
+      "nombre": "RNF-13 · 500 VUs /mercado (ráfaga)",
+      "url": "https://tec-data-gestion-portafolio-r1ym.vercel.app/mercado",
+      "concurrencia": 500,
+      "total": 500,
+      "totalMs": 529.94,
+      "oks": 500,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 943.5,
+      "min": 102.64,
+      "max": 503.31,
+      "promedio": 328.97,
+      "p50": 399.05,
+      "p90": 431.54,
+      "p95": 440.07,
+      "p99": 449.57,
+      "estados": {
+        "200": 500
+      }
+    },
+    {
+      "nombre": "Rutas mezcladas (50 concurrentes)",
+      "url": "https://tec-data-gestion-portafolio-r1ym.vercel.app/{6 rutas}",
+      "concurrencia": 50,
+      "total": 150,
+      "totalMs": 380.8,
+      "oks": 150,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 393.91,
+      "min": 91.43,
+      "max": 240.65,
+      "promedio": 98.88,
+      "p50": 96.68,
+      "p90": 103.12,
+      "p95": 106.15,
+      "p99": 174.24,
+      "estados": {
+        "200": 150
+      }
+    },
+    {
+      "nombre": "Proveedor real · Gold API (10 concurrentes)",
+      "url": "https://api.gold-api.com/price/XAU",
+      "concurrencia": 10,
+      "total": 10,
+      "totalMs": 505.07,
+      "oks": 10,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 19.8,
+      "min": 472.02,
+      "max": 502.18,
+      "promedio": 486.28,
+      "p50": 486.88,
+      "p90": 498.31,
+      "p95": 502.18,
+      "p99": 502.18,
+      "estados": {
+        "200": 10
+      }
+    },
+    {
+      "nombre": "Proveedor real · Binance (10 concurrentes)",
+      "url": "https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT",
+      "concurrencia": 10,
+      "total": 10,
+      "totalMs": 326.67,
+      "oks": 10,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 30.61,
+      "min": 312.01,
+      "max": 321.77,
+      "promedio": 315.39,
+      "p50": 313.97,
+      "p90": 319.73,
+      "p95": 321.77,
+      "p99": 321.77,
+      "estados": {
+        "200": 10
+      }
+    },
+    {
+      "nombre": "Proveedor real · Finnhub (8 concurrentes)",
+      "url": "https://finnhub.io/api/v1/quote?symbol=AAPL&token=cgpirk9r01qo64fglvs0cgpirk9r01qo64fglvsg",
+      "concurrencia": 8,
+      "total": 8,
+      "totalMs": 560.81,
+      "oks": 8,
+      "fallos": 0,
+      "tasaExito": 100,
+      "rps": 14.27,
+      "min": 542.39,
+      "max": 559.44,
+      "promedio": 550.71,
+      "p50": 549.04,
+      "p90": 559.44,
+      "p95": 559.44,
+      "p99": 559.44,
+      "estados": {
+        "200": 8
+      }
+    }
+  ],
+  "hallazgos": [
+    {
+      "id": "H-02",
+      "severidad": "ALTO",
+      "titulo": "Símbolos de índices y crudo mapeados a Finnhub devuelven c=0",
+      "evidencia": "Finnhub devuelve c=0 para: SPX, IXIC, WTI/USD. useLiveMarketData.ts:71 los asigna a 'finnhub' y :351 exige data.c truthy.",
+      "impacto": "fetchPrecioSimbolo(simbolo) cae siempre a mockData obsoleto para esos 3 activos (p. ej. SPX mock 5.842,10 vs TradingView real 7.430,93). El refresh completo los corrige vía TradingView, pero el detalle individual no.",
+      "remediacion": "Usar TradingView como proveedor primario de SPX/IXIC/WTI/USD dentro de fetchPrecioSimbolo, o añadir mapeo a símbolos válidos de Finnhub/OANDA antes de consultar."
+    },
+    {
+      "id": "H-03",
+      "severidad": "ALTO",
+      "titulo": "mockData con precios semilla muy desviados del mercado real (fallback silencioso)",
+      "evidencia": "13/14 activos con desviación >=5% respecto al precio real. Caso extremo: GOOGL mock 168,40 vs real 292,95 (73.96%).",
+      "impacto": "Cuando un proveedor falla o está rate-limited, el usuario ve precios falsos etiquetados como estado \"live\" sin aviso de staleness.",
+      "remediacion": "Marcar los activos en fallback con estado=\"stale\"/\"fallback\" y mostrar aviso; actualizar semillas o eliminar precios semilla en favor de \"—\" hasta obtener dato real."
+    },
+    {
+      "id": "H-07",
+      "severidad": "INFORMATIVO",
+      "titulo": "Servidor de desarrollo local no activo durante la auditoría",
+      "evidencia": "17/17 rutas locales devolvieron error de conexión (http://127.0.0.1:5173).",
+      "impacto": "No se pudo contrastar disponibilidad local vs producción en esta ejecución (el despliegue de producción sí respondió 100%).",
+      "remediacion": "Iniciar npm run dev antes de ejecutar la suite para habilitar la comparativa local."
+    }
+  ],
+  "api_contract": [
+    {
+      "ruta": "/api/yahoo/AAPL?range=1mo&interval=1d",
+      "metodo": "GET",
+      "esperado": "JSON de Yahoo Finance",
+      "obtenido": "application/json; charset=utf-8",
+      "status": 429,
+      "conforme": true
+    },
+    {
+      "ruta": "/api/market-update",
+      "metodo": "GET",
+      "esperado": "405 Method Not Allowed",
+      "obtenido": "application/json; charset=utf-8",
+      "status": 405,
+      "conforme": true
+    },
+    {
+      "ruta": "/api/market-webhook",
+      "metodo": "GET",
+      "esperado": "405 Method Not Allowed",
+      "obtenido": "application/json; charset=utf-8",
+      "status": 405,
+      "conforme": true
+    }
+  ]
+}
