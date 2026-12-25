@@ -11,6 +11,7 @@ import {
   type SerieHistorica,
 } from '../../hooks/useHistoricalData';
 import { ArrowLeft, TrendingUp, TrendingDown, Bell, Shield, RefreshCw } from 'lucide-react';
+import { EjeX } from '../layout/EjeX';
 
 export default function DetalleActivo() {
   const { symbol } = useParams<{ symbol: string }>();
@@ -410,13 +411,7 @@ export default function DetalleActivo() {
                 </div>
               )}
 
-              <div className="flex justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-800 font-mono">
-                <span>00:00</span>
-                <span>06:00</span>
-                <span>12:00</span>
-                <span>18:00</span>
-                <span>En vivo</span>
-              </div>
+              <EjeX rangoTemporal={rangoTemporal} puntos={serieHistorica?.puntos ?? []} />
             </div>
           </div>
         </div>

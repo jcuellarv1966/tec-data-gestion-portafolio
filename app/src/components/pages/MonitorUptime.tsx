@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { Shield, Clock, Activity, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 
@@ -45,6 +45,8 @@ export default function MonitorUptime() {
   const [registros, setRegistros] = useState<RegistroUptime[]>([]);
   const [cargando, setCargando] = useState(true);
   const [ultimaActualizacion, setUltimaActualizacion] = useState<string>('—');
+  const enCursoRef = useRef(false);
+  const montadoRef = useRef(true);
 
   // Calcular disponibilidad general del mes
   const disponibilidadGeneral = servicios.reduce(
@@ -94,52 +96,59 @@ export default function MonitorUptime() {
         error,
       };
     },
-    [supabase]
+    []
   );
 
   const ejecutarChequeos = useCallback(async () => {
+    if (enCursoRef.current) return;
+    enCursoRef.current = true;
     setCargando(true);
-    const ahora = new Date().toISOString();
-    const nuevosRegistros: RegistroUptime[] = [];
+    try {
+      const ahora = new Date().toISOString();
+      const resultados = await Promise.all(
+        SERVICIOS_CRITICOS.map((s) => verificarServicio(s.nombre, s.endpoint))
+      );
+      if (!montadoRef.current) return;
 
-    const resultados = await Promise.all(
-      SERVICIOS_CRITICOS.map((s) => verificarServicio(s.nombre, s.endpoint))
-    );
+      setServicios((prev) =>
+        prev.map((s) => {
+          const resultado = resultados.find((r) => r.servicio === s.nombre);
+          if (!resultado) return s;
 
-    const serviciosActualizados = servicios.map((s) => {
-      const resultado = resultados.find((r) => r.servicio === s.nombre);
-      if (!resultado) return s;
+          const totalChequeos = s.totalChequeos + 1;
+          const chequeosExitosos = s.chequeosExitosos + (resultado.estado === 'ok' ? 1 : 0);
+          const disponibilidadMes = (chequeosExitosos / totalChequeos) * 100;
+          const estado: EstadoServicio['estado'] = resultado.estado === 'ok' ? 'operativo' : 'caido';
 
-      const totalChequeos = s.totalChequeos + 1;
-      const chequeosExitosos = s.chequeosExitosos + (resultado.estado === 'ok' ? 1 : 0);
-      const disponibilidadMes = (chequeosExitosos / totalChequeos) * 100;
+          return {
+            ...s,
+            estado,
+            latenciaMs: resultado.latenciaMs,
+            ultimoChequeo: ahora,
+            disponibilidadMes,
+            totalChequeos,
+            chequeosExitosos,
+          };
+        })
+      );
+      setRegistros((prev) => [...resultados, ...prev].slice(0, 100)); // Mantener últimos 100
+      setUltimaActualizacion(ahora);
+    } finally {
+      enCursoRef.current = false;
+      if (montadoRef.current) setCargando(false);
+    }
+  }, [verificarServicio]);
 
-      nuevosRegistros.push(resultado);
-
-      return {
-        ...s,
-        estado: resultado.estado === 'ok' ? 'operativo' : 'caido',
-        latenciaMs: resultado.latenciaMs,
-        ultimoChequeo: ahora,
-        disponibilidadMes,
-        totalChequeos,
-        chequeosExitosos,
-      };
-    });
-
-    setServicios(serviciosActualizados);
-    setRegistros((prev) => [...nuevosRegistros, ...prev].slice(0, 100)); // Mantener últimos 100
-    setUltimaActualizacion(ahora);
-    setCargando(false);
-  }, [servicios, verificarServicio]);
-
-  // Ejecutar chequeo inicial al montar
+  // Ejecutar chequeo inicial al montar y programar intervalo periódico estable (cada 5 min)
   useEffect(() => {
+    montadoRef.current = true;
     ejecutarChequeos();
 
-    // Configurar intervalo para chequeos periódicos (cada 5 min)
     const intervalo = setInterval(ejecutarChequeos, CHECK_INTERVAL_MS);
-    return () => clearInterval(intervalo);
+    return () => {
+      montadoRef.current = false;
+      clearInterval(intervalo);
+    };
   }, [ejecutarChequeos]);
 
   const estadoColor = (estado: string) => {

@@ -31,13 +31,9 @@ const INITIAL_ACTIVOS: ActivoReal[] = MOCK_ACTIVOS.map(a => ({
   rangoDia: a.rangoDia || { min: a.precio, max: a.precio }
 }));
 
-// Claves de API — Solo Twelve Data y Finnhub requieren clave. Las demás son públicas.
-// IMPORTANTE: Nunca hardcodear claves reales. Configurar en .env (local) o en Vercel (producción).
-const TWELVE_DATA_KEY = import.meta.env.VITE_TWELVE_DATA_API_KEY;
-const TWELVE_DATA_CONFIGURADO = Boolean(TWELVE_DATA_KEY && TWELVE_DATA_KEY.trim().length > 0);
-
-const FINNHUB_KEY = import.meta.env.VITE_FINNHUB_API_KEY;
-const FINNHUB_CONFIGURADO = Boolean(FINNHUB_KEY && FINNHUB_KEY.trim().length > 0);
+// Las claves de Finnhub/Twelve Data viven SOLO en servidor (variables sin
+// prefijo VITE_): el navegador pide cotizaciones al proxy /api/quote y nunca
+// recibe las credenciales. Gold API, Binance y TradingView son públicos.
 
 // Rate limiting por proveedor para evitar 429
 const RATE_LIMITS: Record<string, number> = {
@@ -291,7 +287,7 @@ export function useLiveMarketData() {
 
       // Gold API (oro, plata, cobre)
       if (proveedor === 'gold') {
-        const res = await fetch(`https://api.gold-api.com/price/${s}`, {
+        const res = await fetch(`https://api.gold-api.com/price/${s.split('/')[0]}`, {
           signal: AbortSignal.timeout(8000),
         });
         if (res.ok) {
@@ -308,7 +304,7 @@ export function useLiveMarketData() {
 
       // Binance (cripto)
       if (proveedor === 'binance') {
-        const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${s.replace('/', '')}`, {
+        const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(s.replace('/', 'USDT'))}`, {
           signal: AbortSignal.timeout(8000),
         });
         if (res.ok) {
@@ -332,28 +328,33 @@ export function useLiveMarketData() {
         return fallbackMock(mockActivo);
       }
 
-      // Twelve Data (acciones, índices, commodities, etc.)
-      if (proveedor === 'twelve' && TWELVE_DATA_CONFIGURADO) {
-        const res = await fetch(`https://api.twelvedata.com/price?symbol=${s}&apikey=${TWELVE_DATA_KEY}`, {
+      // Acciones: cotización vía proxy serverless /api/quote (Finnhub o
+      // Twelve Data según configuración del servidor; sin clave en cliente).
+      if (proveedor === 'finnhub') {
+        const res = await fetch(`/api/quote/${encodeURIComponent(s)}`, {
           signal: AbortSignal.timeout(8000),
-        });
-
-        if (res.status === 429) {
-          return fallbackMock(mockActivo);
+        }).catch(() => null);
+        if (res?.ok) {
+          const data: any = await res.json().catch(() => null);
+          const precioNum = Number(data?.price);
+          if (Number.isFinite(precioNum) && precioNum > 0) {
+            const cambioNum = typeof data.changePct === 'number' ? data.changePct : null;
+            const resultado: ActivoReal = {
+              ...mockActivo,
+              precio: formatearPrecio(precioNum),
+              cambio: cambioNum !== null ? `${cambioNum >= 0 ? '+' : ''}${cambioNum.toFixed(2)}%`.replace('.', ',') : mockActivo.cambio,
+              up: cambioNum !== null ? cambioNum >= 0 : mockActivo.up,
+              proveedor: `${data.provider || 'Finnhub'} (Live)`,
+              estado: 'live',
+              rangoDia: {
+                min: typeof data.low === 'number' ? formatearPrecio(data.low) : (mockActivo.rangoDia?.min ?? formatearPrecio(precioNum)),
+                max: typeof data.high === 'number' ? formatearPrecio(data.high) : (mockActivo.rangoDia?.max ?? formatearPrecio(precioNum)),
+              },
+            };
+            precioCache[s] = { data: resultado, timestamp: ahora };
+            return resultado;
+          }
         }
-
-        if (!res.ok) {
-          return fallbackMock(mockActivo);
-        }
-
-        const data = await res.json();
-        if (data && data.price && !data.msg) {
-          const precioNum = parseFloat(data.price);
-          const resultado = construirActivo(mockActivo, precioNum, 'Twelve Data');
-          precioCache[s] = { data: resultado, timestamp: ahora };
-          return resultado;
-        }
-
         return fallbackMock(mockActivo);
       }
 
@@ -364,7 +365,7 @@ export function useLiveMarketData() {
         // 1. Intentar Gold API para metales preciosos
         const metales = ['XAU/USD', 'XAG/USD', 'HG/USD'];
         if (metales.includes(s)) {
-          const res = await fetch(`https://api.gold-api.com/price/${s.replace('/', '')}`, {
+          const res = await fetch(`https://api.gold-api.com/price/${s.split('/')[0]}`, {
             signal: AbortSignal.timeout(8000),
           });
           if (res.ok) {
@@ -381,7 +382,7 @@ export function useLiveMarketData() {
         // 2. Intentar Binance para cripto
         const cripto = ['BTC/USD'];
         if (cripto.includes(s)) {
-          const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${s.replace('/', '')}`, {
+          const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(s.replace('/', 'USDT'))}`, {
             signal: AbortSignal.timeout(8000),
           });
           if (res.ok) {
@@ -404,43 +405,14 @@ export function useLiveMarketData() {
           }
         }
 
-        // 3. Intentar Finnhub para acciones e índices (solo si está configurado)
-        if (proveedor === 'finnhub' && FINNHUB_CONFIGURADO) {
-          const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${s}&token=${FINNHUB_KEY}`, {
-            signal: AbortSignal.timeout(8000),
-            headers: { 'User-Agent': 'tec-data-app/1.0' },
-          });
-          if (res.ok) {
-            const data = await res.json();
-            // Finnhub quote devuelve: c (precio actual), h (high), l (low), o (open), pc (previous close)
-            if (data && data.c && typeof data.c === 'number') {
-              const precioNum = data.c;
-              const precioAnterior = data.pc || precioNum;
-              const cambioNum = ((precioNum - precioAnterior) / precioAnterior) * 100;
-              const resultado: ActivoReal = {
-                ...mockActivo,
-                precio: formatearPrecio(precioNum),
-                cambio: `${cambioNum >= 0 ? '+' : ''}${cambioNum.toFixed(2)}%`.replace('.', ','),
-                up: cambioNum >= 0,
-                proveedor: 'Finnhub (Live)',
-                estado: 'live',
-                rangoDia: {
-                  min: formatearPrecio(data.l || precioNum),
-                  max: formatearPrecio(data.h || precioNum),
-                },
-              };
-              precioCache[s] = { data: resultado, timestamp: ahora };
-              return resultado;
-            }
-          }
-        }
+        // 3. Acciones (Finnhub/Twelve Data): ya resueltas arriba vía /api/quote.
       }
 
       return fallbackMock(mockActivo);
     } catch {
       return fallbackMock(mockActivo);
     }
-  }, [TWELVE_DATA_KEY, FINNHUB_KEY]);
+  }, []);
 
   const fetchLivePrices = useCallback(async (force = false): Promise<void> => {
     // Dedupe: si ya hay una carga en vuelo (p. ej. React StrictMode monta dos
@@ -486,9 +458,9 @@ export function useLiveMarketData() {
       ];
       const [goldResponses, btcRes] = await Promise.all([
         Promise.all(
-          goldSymbols.map((g) => fetch(`https://api.gold-api.com/price/${g.endpoint}`).catch(() => null)),
+          goldSymbols.map((g) => fetch(`https://api.gold-api.com/price/${g.endpoint}`, { signal: AbortSignal.timeout(8000) }).catch(() => null)),
         ),
-        fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT').catch(() => null),
+        fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT', { signal: AbortSignal.timeout(8000) }).catch(() => null),
       ]);
 
       for (let i = 0; i < goldSymbols.length; i++) {
@@ -528,26 +500,9 @@ export function useLiveMarketData() {
         }
       }
 
-      // Twelve Data (AAPL) — solo si hay clave configurada y cupo disponible
-      if (TWELVE_DATA_CONFIGURADO && puedeLlamar('twelve')) {
-        registrarLlamada('twelve');
-        const twRes = await fetch(`https://api.twelvedata.com/price?symbol=AAPL&apikey=${TWELVE_DATA_KEY}`, {
-          signal: AbortSignal.timeout(8000),
-        }).catch(() => null);
-        if (twRes?.ok && twRes.status !== 429) {
-          const twData = await twRes.json().catch(() => null);
-          if (twData?.price && !twData.msg) {
-            const idx = updatedActivos.findIndex((a) => a.simbolo === 'AAPL');
-            if (idx !== -1) {
-              updatedActivos[idx] = construirActivo(updatedActivos[idx], parseFloat(twData.price), 'Twelve Data');
-              huboDatosEnVivo = true;
-            }
-          }
-        }
-      }
-
-      // Finnhub — acciones (índices y WTI los cubre TradingView a continuación)
-      if (FINNHUB_CONFIGURADO) {
+      // Acciones vía proxy /api/quote (Finnhub con respaldo Twelve en servidor;
+      // AAPL incluida). Índices y WTI los cubre TradingView a continuación.
+      {
         const finnhubSymbols = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'];
         const results = await Promise.all(finnhubSymbols.map((sym) => fetchPrecioSimbolo(sym, true)));
         results.forEach((r, i) => {

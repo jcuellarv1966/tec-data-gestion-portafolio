@@ -55,7 +55,7 @@ export default function NuevoCliente() {
   };
 
   return (
-    <div className="flex h-screen items-center justify-center bg-slate-50">
+    <div className="flex flex-col items-center justify-start min-h-full py-8 md:py-12 sm:py-16">
       <div className="w-full max-w-2xl p-8 bg-white border border-slate-200 rounded-2xl shadow-sm">
         <div className="mb-8 text-center">
           <div className="w-12 h-12 bg-tec-primary rounded-lg flex items-center justify-center mx-auto mb-4" aria-label="Logo Tec Data">

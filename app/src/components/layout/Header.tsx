@@ -32,7 +32,7 @@ export default function Header({ className }: { className?: string }) {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <header className={`h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-6 z-50 ${className || ''}`}>
+    <header className={`h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-6 z-50 sticky top-0 shadow-sm ${className || ''}`}>
       {/* Logo */}
       <Link to="/inicio" className="flex items-center gap-3" aria-label="Tec Data — Inicio">
         <div className="w-9 h-9 bg-tec-primary rounded-lg flex items-center justify-center" aria-hidden="true">

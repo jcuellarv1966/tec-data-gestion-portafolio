@@ -17,6 +17,8 @@ export interface SerieHistorica {
   precioActual: number;
   cambioRango: number;
   cambioPorcentual: number;
+  /** 'real' si viene de un proveedor; 'sintetica' si es el respaldo determinista local. */
+  fuente: 'real' | 'sintetica';
 }
 
 /**
@@ -38,7 +40,7 @@ export function generarSerieHistorica(
     throw new Error(`Símbolo no encontrado en catálogo: ${simbolo}`);
   }
 
-  const precioBase = parseFloat(mockActivo.precio.replace(/[^0-9.,-]/g, '').replace(',', '.')) || 100;
+  const precioBase = parseFloat(mockActivo.precio.replace(/[^0-9.,-]/g, '').replace(/\./g, '').replace(',', '.')) || 100;
   const ahora = new Date();
 
   // Número de puntos según rango
@@ -113,6 +115,7 @@ export function generarSerieHistorica(
     precioActual: precioBase,
     cambioRango: Number(cambioRango.toFixed(2)),
     cambioPorcentual: Number(cambioPorcentual.toFixed(2)),
+    fuente: 'sintetica',
   };
 }
 
@@ -152,6 +155,7 @@ export function serieDesdePuntos(
   nombre: string,
   rango: SerieHistorica['rango'],
   puntos: PuntoHistorico[],
+  fuente: SerieHistorica['fuente'] = 'real',
 ): SerieHistorica {
   const precioInicial = puntos[0]?.precio ?? 0;
   const precioFinal = puntos[puntos.length - 1]?.precio ?? 0;
@@ -164,6 +168,7 @@ export function serieDesdePuntos(
     precioActual: precioFinal,
     cambioRango: Number(cambioRango.toFixed(2)),
     cambioPorcentual: Number((precioInicial > 0 ? (cambioRango / precioInicial) * 100 : 0).toFixed(2)),
+    fuente,
   };
 }
 
@@ -183,7 +188,7 @@ export function reescalarSerie(serie: SerieHistorica, precioVigente: number): Se
     ...(p.high !== undefined ? { high: Number((p.high * factor).toFixed(2)) } : {}),
     ...(p.low !== undefined ? { low: Number((p.low * factor).toFixed(2)) } : {}),
   }));
-  return serieDesdePuntos(serie.simbolo, serie.nombre, serie.rango, puntos);
+  return serieDesdePuntos(serie.simbolo, serie.nombre, serie.rango, puntos, serie.fuente);
 }
 
 /**
@@ -249,11 +254,9 @@ const YAHOO_SYMBOLS: Record<string, string> = {
   'BTC/USD': 'BTC-USD',
 };
 
-// Twelve Data (opcional): si hay clave configurada en .env, es la fuente
-// prioritaria de historia real para los 14 símbolos (Plan §4.3). Sin clave
-// se usa Binance (BTC/oro) y Yahoo vía proxy como respaldo.
-const TWELVE_DATA_KEY = import.meta.env.VITE_TWELVE_DATA_API_KEY;
-const TWELVE_DATA_CONFIGURADO = Boolean(TWELVE_DATA_KEY && TWELVE_DATA_KEY.trim().length > 0);
+// Twelve Data vía proxy serverless /api/twelve-history (la clave vive solo
+// en servidor). Si el servidor no tiene credenciales, el proxy responde 503
+// y se cae a Binance/Yahoo; la cola de ritmo del cliente se conserva.
 
 const TWELVE_INTERVALS: Record<SerieHistorica['rango'], { interval: string; outputsize: number }> = {
   '1D': { interval: '15min', outputsize: 96 },
@@ -296,7 +299,6 @@ async function serieDesdeTwelve(
   nombre: string,
   twelveSymbol: string = simbolo,
 ): Promise<SerieHistorica | null> {
-  if (!TWELVE_DATA_CONFIGURADO) return null;
   return encolarTwelve(() => serieDesdeTwelveDirecta(simbolo, rango, nombre, twelveSymbol));
 }
 
@@ -308,7 +310,7 @@ async function serieDesdeTwelveDirecta(
 ): Promise<SerieHistorica | null> {
   const { interval, outputsize } = TWELVE_INTERVALS[rango];
   const res = await fetch(
-    `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(twelveSymbol)}&interval=${interval}&outputsize=${outputsize}&apikey=${TWELVE_DATA_KEY}`,
+    `/api/twelve-history/${encodeURIComponent(twelveSymbol)}?interval=${interval}&outputsize=${outputsize}`,
     { signal: AbortSignal.timeout(10000) },
   ).catch(() => null);
   if (!res?.ok) return null;
@@ -431,10 +433,10 @@ export function fetchSerieReal(
       } else if (simbolo === 'XAU/USD') {
         serie = await serieDesdeBinance('PAXGUSDT', rango, simbolo, nombre);
       }
-      if (!serie && TWELVE_DATA_CONFIGURADO && !esIndice) {
+      if (!serie && !esIndice) {
         serie = await serieDesdeTwelve(simbolo, rango, nombre);
       }
-      if (!serie && TWELVE_DATA_CONFIGURADO && TWELVE_PROXY_ETFS[simbolo]) {
+      if (!serie && TWELVE_PROXY_ETFS[simbolo]) {
         serie = await serieDesdeTwelve(simbolo, rango, nombre, TWELVE_PROXY_ETFS[simbolo]);
       }
       if (!serie) {

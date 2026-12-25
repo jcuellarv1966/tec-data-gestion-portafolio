@@ -47,7 +47,7 @@ const PaginaNoEncontrada = lazy(() => import('./components/pages/PaginaNoEncontr
 
 function App() {
   return (
-    <div className="flex flex-col h-screen bg-slate-50">
+    <div className="flex flex-col min-h-screen bg-slate-50">
       {/* Header superior (solo escritorio) */}
       <Header className="hidden md:flex" />
 

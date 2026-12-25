@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { Bell } from 'lucide-react';
 
@@ -31,71 +31,91 @@ async function medir(url: string, options?: RequestInit): Promise<{ ok: boolean;
 
 export default function EstadoFuentes() {
   const [fuentes, setFuentes] = useState<Fuente[]>([]);
-  const [fuentesPrevias, setFuentesPrevias] = useState<Fuente[]>([]);
   const [loading, setLoading] = useState(false);
   const [ultimaSync, setUltimaSync] = useState<string>('—');
   const [alertasCaida, setAlertasCaida] = useState<{ nombre: string; hora: string }[]>([]);
+  const fuentesPreviasRef = useRef<Fuente[]>([]);
+  const enCursoRef = useRef(false);
+  const montadoRef = useRef(true);
 
   const verificar = useCallback(async () => {
+    if (enCursoRef.current) return;
+    enCursoRef.current = true;
     setLoading(true);
-    const doceKey = import.meta.env.VITE_TWELVE_DATA_API_KEY;
-    const alphaKey = import.meta.env.VITE_ALPHA_VANTAGE_API_KEY;
-    const finnhubKey = import.meta.env.VITE_FINNHUB_API_KEY;
+    try {
+      const doceKey = import.meta.env.VITE_TWELVE_DATA_API_KEY;
+      const alphaKey = import.meta.env.VITE_ALPHA_VANTAGE_API_KEY;
+      const finnhubKey = import.meta.env.VITE_FINNHUB_API_KEY;
 
-    const checks: Record<string, Promise<{ ok: boolean; ms: number } | null>> = {
-      Supabase: (async () => {
-        const inicio = performance.now();
-        const { error } = await supabase.from('profiles').select('id').limit(1);
-        return { ok: !error, ms: Math.round(performance.now() - inicio) };
-      })(),
-      'Gold API': medir('https://api.gold-api.com/price/XAU'),
-      Binance: medir('https://api.binance.com/api/v3/ping'),
-      'Twelve Data': doceKey ? medir(`https://api.twelvedata.com/price?symbol=AAPL&apikey=${doceKey}`) : Promise.resolve(null),
-      'Alpha Vantage': alphaKey ? medir(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=${alphaKey}`) : Promise.resolve(null),
-      Finnhub: finnhubKey ? medir(`https://finnhub.io/api/v1/quote?symbol=AAPL&token=${finnhubKey}`) : Promise.resolve(null),
-    };
-
-    const resultados = await Promise.all(Object.values(checks));
-
-    const nuevasFuentes = FUENTES_BASE.map((f, i) => {
-      const r = resultados[i];
-      if (!r) return { ...f, estado: 'Sin credenciales', latencia: '—', ms: null };
-      return {
-        ...f,
-        estado: r.ok ? 'Operativa' : 'No disponible',
-        latencia: `${r.ms} ms`,
-        ms: r.ms,
+      const checks: Record<string, Promise<{ ok: boolean; ms: number } | null>> = {
+        Supabase: (async () => {
+          const inicio = performance.now();
+          try {
+            const { error } = await supabase.from('profiles').select('id').limit(1);
+            return { ok: !error, ms: Math.round(performance.now() - inicio) };
+          } catch {
+            return { ok: false, ms: Math.round(performance.now() - inicio) };
+          }
+        })(),
+        'Gold API': medir('https://api.gold-api.com/price/XAU'),
+        Binance: medir('https://api.binance.com/api/v3/ping'),
+        'Twelve Data': doceKey ? medir(`https://api.twelvedata.com/price?symbol=AAPL&apikey=${doceKey}`) : Promise.resolve(null),
+        'Alpha Vantage': alphaKey ? medir(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=${alphaKey}`) : Promise.resolve(null),
+        Finnhub: finnhubKey ? medir(`https://finnhub.io/api/v1/quote?symbol=AAPL&token=${finnhubKey}`) : Promise.resolve(null),
       };
-    });
 
-    // Detectar caídas: proveedor que estaba Operativa y ahora es No disponible
-    const nuevasAlertas: { nombre: string; hora: string }[] = [];
-    const ahora = new Date().toLocaleTimeString('es-ES');
+      const resultados = await Promise.all(Object.values(checks));
+      if (!montadoRef.current) return;
 
-    if (fuentesPrevias.length > 0) {
-      nuevasFuentes.forEach((nueva) => {
-        const previa = fuentesPrevias.find((f) => f.nombre === nueva.nombre);
-        if (
-          previa &&
-          previa.estado === 'Operativa' &&
-          nueva.estado === 'No disponible'
-        ) {
-          nuevasAlertas.push({ nombre: nueva.nombre, hora: ahora });
-        }
+      const nuevasFuentes: Fuente[] = FUENTES_BASE.map((f, i) => {
+        const r = resultados[i];
+        if (!r) return { ...f, estado: 'Sin credenciales', latencia: '—', ms: null };
+        return {
+          ...f,
+          estado: r.ok ? 'Operativa' : 'No disponible',
+          latencia: `${r.ms} ms`,
+          ms: r.ms,
+        };
       });
+
+      // Detectar caídas: proveedor que estaba Operativa y ahora es No disponible
+      const previas = fuentesPreviasRef.current;
+      const nuevasAlertas: { nombre: string; hora: string }[] = [];
+      const ahora = new Date().toLocaleTimeString('es-ES');
+
+      if (previas.length > 0) {
+        nuevasFuentes.forEach((nueva) => {
+          const previa = previas.find((f) => f.nombre === nueva.nombre);
+          if (
+            previa &&
+            previa.estado === 'Operativa' &&
+            nueva.estado === 'No disponible'
+          ) {
+            nuevasAlertas.push({ nombre: nueva.nombre, hora: ahora });
+          }
+        });
+      }
+
+      if (nuevasAlertas.length > 0) {
+        setAlertasCaida((prev) => [...nuevasAlertas, ...prev].slice(0, 10));
+      }
+
+      fuentesPreviasRef.current = nuevasFuentes;
+      setFuentes(nuevasFuentes);
+      setUltimaSync(new Date().toLocaleTimeString('es-ES'));
+    } finally {
+      enCursoRef.current = false;
+      if (montadoRef.current) setLoading(false);
     }
+  }, []);
 
-    if (nuevasAlertas.length > 0) {
-      setAlertasCaida((previas) => [...nuevasAlertas, ...previas].slice(0, 10));
-    }
-
-    setFuentesPrevias(nuevasFuentes as Fuente[]);
-    setFuentes(nuevasFuentes as Fuente[]);
-    setUltimaSync(new Date().toLocaleTimeString('es-ES'));
-    setLoading(false);
-  }, [fuentesPrevias]);
-
-  useEffect(() => { verificar(); }, [verificar]);
+  useEffect(() => {
+    montadoRef.current = true;
+    verificar();
+    return () => {
+      montadoRef.current = false;
+    };
+  }, [verificar]);
 
   const operativas = fuentes.filter((f) => f.estado === 'Operativa').length;
 
