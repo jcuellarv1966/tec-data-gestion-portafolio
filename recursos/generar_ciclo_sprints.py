@@ -261,6 +261,28 @@ SPRINTS = [
                ("C-S7-02", "Acta de licencia comercial vigente", "findings.md"),
                ("C-S7-03", "Aviso de riesgo y limitaciones visible", "Captura de UI"),
                ("C-S7-04", "Plan de respuesta a incidentes y playbook", "Documento")]),
+    dict(id="S7_EXT", weeks="16+", pts="17", gate="PRODUCCIÓN", origin="Auditoría 25/12/2026 · task_plan.md §22",
+         goal="Hardening de producción post-auditoría: rewrite /api/*, auth fail-closed, precios stale, redespliegue y verificación con datos reales de 6 proveedores.",
+         tasks=[
+             ("T7.14", "Excluir /api/* del rewrite SPA; corregir JSDoc market-update.ts; añadir @vercel/node + @types/node", "Arquitecto / DevOps", 4),
+             ("T7.15", "Autenticación fail-closed en /api/market-update y /api/market-webhook + validación de price", "Backend / Seguridad", 3),
+             ("T7.16", "Precios de referencia marcados stale; HG/USD a 2 decimales; TradingView para SPX/IXIC/WTI/USD", "Frontend / Datos", 5),
+             ("T7.17", "Auditoría resiliencia/consistencia/stress con 6 proveedores + redespliegue y verificación post-corrección", "QA / DevOps", 5),
+         ],
+         kpis=[("Endpoints /api/*", "index.html", "JSON (405/401/429)", "Verificación post-corrección"),
+               ("Cotizaciones (Live)", "2/14", "14/14", "Navegador Chrome 25/12/2026"),
+               ("Resiliencia Playwright", "6/6 (build antiguo)", "6/6 (build corregido)", "0 pageErrors"),
+               ("RNF-13 500 VUs", "—", "100% OK, p95 462ms", "Reporte 05_stress_carga.md")],
+         tests=[("UT-S7-EXT-01", "Endpoints /api/* responden JSON, no index.html", "curl + verificación", "RNF-01", "100%"),
+                ("UT-S7-EXT-02", "Auth fail-closed: 401 sin secreto", "curl POST sin token", "RNF-03", "0 accesos no autorizados"),
+                ("UT-S7-EXT-03", "Precios stale con badge/banner visible", "Playwright Chromium", "RF-01", "14 badges + banner"),
+                ("UT-S7-EXT-04", "Vitest tras cambios de mercado", "Vitest", "", "147/152, 0 fallidas")],
+         ac=[("AC-S7-EXT-01", "Endpoints /api/* ejecutan Functions (no SPA)", "Reporte 10_verificacion_post_correccion.md", "DevOps"),
+             ("AC-S7-EXT-02", "Auth fail-closed en endpoints de mercado", "mismo reporte", "Seguridad"),
+             ("AC-S7-EXT-03", "Precios no verificados marcados stale", "mismo reporte", "Frontend"),
+             ("AC-S7-EXT-04", "RNF-13: 500 VUs, 100% éxito", "mismo reporte", "QA")],
+         comp=[("C-S7-EXT-01", "Despliegue dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn", "auditoria/ejecucion_20261225/"),
+               ("C-S7-EXT-02", "Producción sincronizada con código fuente", "task_plan.md §22")]),
 ]
 
 RF = [
@@ -328,17 +350,17 @@ def save(fig, name):
 # 1 Gantt
 fig, ax = plt.subplots(figsize=(10, 4.2))
 sids = [s["id"] for s in SPRINTS]
-starts = [0, 2, 4, 6, 8, 10, 12, 14]
-colors_b = ["#6B7280", "#111827", "#0F766E", "#C08A1E", "#0F766E", "#111827", "#C08A1E", "#B91C1C"]
+starts = [0, 2, 4, 6, 8, 10, 12, 14, 16]
+colors_b = ["#6B7280", "#111827", "#0F766E", "#C08A1E", "#0F766E", "#111827", "#C08A1E", "#B91C1C", "#0F766E"]
 for i, s in enumerate(SPRINTS):
     ax.barh(i, 2, left=starts[i], height=0.6, color=colors_b[i])
     ax.text(starts[i]+0.08, i, s["gate"].split(" · ")[0], va="center", fontsize=7.5, color="white", fontweight="bold")
-ax.set_yticks(range(8)); ax.set_yticklabels([f"{s['id']} · {s['weeks']} sem" for s in SPRINTS], fontsize=8)
+ax.set_yticks(range(9)); ax.set_yticklabels([f"{s['id']} · {s['weeks']} sem" for s in SPRINTS], fontsize=8)
 ax.invert_yaxis()
 for x, g in [(4, "H1"), (8, "H2"), (10, "H3"), (14, "H4"), (16, "GO-LIVE")]:
     ax.axvline(x, color="#B91C1C", lw=1, alpha=0.5)
     ax.text(x-0.1, -0.8, g, ha="right", fontsize=7, color="#B91C1C")
-ax.set_xlim(0, 16.5); ax.set_xticks(range(0, 17, 2)); ax.set_xlabel("Semanas")
+ax.set_xlim(0, 18.5); ax.set_xticks(range(0, 19, 2)); ax.set_xlabel("Semanas")
 ax.set_title("Figura 1 · Cronograma de 8 sprints y hitos", fontsize=11, fontweight="bold")
 ax.grid(axis="x", color="#E5E7EB", lw=0.7); ax.set_axisbelow(True)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
@@ -346,18 +368,18 @@ save(fig, "fig_gantt.png")
 
 # 2 velocity / burndown
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(9.6, 3.4))
-pts = [0, 15, 14, 17, 16, 15, 18, 17]
-cum = np.cumsum([0] + [15, 14, 17, 16, 15, 18, 17])
+pts = [0, 15, 14, 17, 16, 15, 18, 17, 17]
+cum = np.cumsum([0] + [15, 14, 17, 16, 15, 18, 17, 17])
 rem = [120 - c for c in cum]
-a1.plot(range(8), rem, "-o", color="#0F766E", label="Real planificado")
+a1.plot(range(9), rem, "-o", color="#0F766E", label="Real planificado")
 a1.plot(range(8), [120-15*i for i in range(8)], "--", color="#9CA3AF", label="Ideal")
-a1.set_xticks(range(8)); a1.set_xticklabels(sids); a1.set_xlabel("Sprint")
+a1.set_xticks(range(9)); a1.set_xticklabels(sids); a1.set_xlabel("Sprint")
 a1.set_ylabel("Puntos pendientes"); a1.legend(frameon=False, fontsize=8)
 a1.set_title("Burndown", fontsize=10, fontweight="bold")
 a1.grid(color="#E5E7EB", lw=0.6)
-a2.bar(range(1, 8), pts[1:], color=["#111827", "#0F766E", "#C08A1E", "#0F766E", "#111827", "#C08A1E", "#B91C1C"])
+a2.bar(range(1, 9), pts[1:], color=["#111827", "#0F766E", "#C08A1E", "#0F766E", "#111827", "#C08A1E", "#B91C1C", "#0F766E"])
 a2.axhline(np.mean(pts[1:]), color="#B91C1C", ls="--", lw=1)
-a2.set_xticks(range(1, 8)); a2.set_xticklabels(sids[1:]); a2.set_ylabel("Puntos")
+a2.set_xticks(range(1, 9)); a2.set_xticklabels(sids[1:]); a2.set_ylabel("Puntos")
 a2.set_title("Velocidad por sprint (media 16)", fontsize=10, fontweight="bold")
 a2.grid(axis="y", color="#E5E7EB", lw=0.6)
 fig.suptitle("Figura 2 · Planificación ágil: burndown y velocidad", fontsize=11, fontweight="bold", y=1.02)
