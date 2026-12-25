@@ -26,9 +26,10 @@ export default async function handler(
     return;
   }
 
-  // Validar secreto de autenticación del webhook
+  // Validar secreto de autenticación del webhook.
+  // Fail-closed: si el secreto no está configurado, rechazar toda petición.
   const authHeader = req.headers['authorization'];
-  if (MARKET_WEBHOOK_SECRET && authHeader !== `Bearer ${MARKET_WEBHOOK_SECRET}`) {
+  if (!MARKET_WEBHOOK_SECRET || authHeader !== `Bearer ${MARKET_WEBHOOK_SECRET}`) {
     res.status(401).json({ error: 'No autorizado. Se requiere Bearer token válido.' });
     return;
   }
@@ -58,6 +59,12 @@ export default async function handler(
       return;
     }
 
+    const precioNum = Number(price);
+    if (!Number.isFinite(precioNum) || precioNum <= 0) {
+      res.status(400).json({ error: 'El campo price debe ser un número positivo.' });
+      return;
+    }
+
     // Aquí se integraría la lógica para guardar el precio en Supabase
     // Ejemplo: await supabase.from('quotes').insert({ ... })
 
@@ -66,10 +73,11 @@ export default async function handler(
       received_at: new Date().toISOString(),
       provider,
       symbol,
-      price,
+      price: precioNum,
       timestamp,
       status: 'procesado',
-      message: 'Webhook de mercado procesado correctamente.',
+      persisted: false,
+      message: 'Webhook validado; pendiente de conectar la persistencia en Supabase.',
     };
 
     console.log('[market-webhook] Webhook procesado:', JSON.stringify(resultado, null, 2));

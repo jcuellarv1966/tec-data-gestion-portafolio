@@ -1,0 +1,155 @@
+{
+  "fecha": "2026-12-25T11:13:46.943Z",
+  "resultados": [
+    {
+      "nombre": "Producción · carga normal con datos reales",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tarjetas (build actual)",
+      "interceptadas": 0,
+      "navegacion": "OK",
+      "elapsedMs": 5179,
+      "tarjetas": 14,
+      "cotizacionesLive": 14,
+      "fallback": 0,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "live 3636,99 +0,78% Oro Gold API (Live) +1.46% Últ. sync: 6:13:18 AM",
+        "live 50.229,90 +4,12% Bitcoin Binance WS (Live) -17.08% Últ. sync: 6:13:18 AM",
+        "live 7430,93 +0,71% S&P 500 TradingView (Live) +3.45% Últ. sync: 6:13:18 AM"
+      ]
+    },
+    {
+      "nombre": "Producción · bloqueo total de 6 proveedores (fallback completo)",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tarjetas (build actual)",
+      "interceptadas": 17,
+      "navegacion": "OK",
+      "elapsedMs": 5063,
+      "tarjetas": 14,
+      "cotizacionesLive": 0,
+      "fallback": 14,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "redFallidaProveedores": 17,
+      "aprobado": true,
+      "muestraPrecios": [
+        "stale · referencia 3.657,75 +0,27% Oro Gold API (referencia) +0.00% Últ. sync: 6:13:22 AM",
+        "stale · referencia 97.432,10 -1,15% Bitcoin Binance WS (referencia) -1.33% Últ. sync: 6:13",
+        "stale · referencia 5.842,10 +0,42% S&P 500 Twelve Data (referencia) +1.83% Últ. sync: 6:13"
+      ]
+    },
+    {
+      "nombre": "Producción · JSON malformado en Gold API",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tarjetas (build actual)",
+      "interceptadas": 3,
+      "navegacion": "OK",
+      "elapsedMs": 5051,
+      "tarjetas": 14,
+      "cotizacionesLive": 11,
+      "fallback": 3,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "stale · referencia 3.657,75 +0,78% Oro Gold API (referencia) +1.46% Últ. sync: 6:13:28 AM",
+        "live 50.227,09 +4,11% Bitcoin Binance WS (Live) -17.09% Últ. sync: 6:13:28 AM",
+        "live 7430,93 +0,71% S&P 500 TradingView (Live) +3.45% Últ. sync: 6:13:28 AM"
+      ]
+    },
+    {
+      "nombre": "Producción · HTTP 429 (rate limit) en Binance",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tarjetas (build actual)",
+      "interceptadas": 3,
+      "navegacion": "OK",
+      "elapsedMs": 5088,
+      "tarjetas": 14,
+      "cotizacionesLive": 13,
+      "fallback": 1,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "live 3636,99 +0,78% Oro Gold API (Live) -2.25% Últ. sync: 6:13:34 AM",
+        "stale · referencia 97.432,10 -1,15% Bitcoin Binance WS (referencia) -1.33% Últ. sync: 6:13",
+        "live 7430,93 +0,71% S&P 500 TradingView (Live) +1.83% Últ. sync: 6:13:34 AM"
+      ]
+    },
+    {
+      "nombre": "Producción · proveedor Gold API con latencia > timeout (8s)",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tarjetas (build actual)",
+      "interceptadas": 3,
+      "navegacion": "OK",
+      "elapsedMs": 5150,
+      "tarjetas": 14,
+      "cotizacionesLive": 0,
+      "fallback": 14,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "stale · referencia 3.657,75 +0,27% Oro Gold API (referencia) +1.46% Últ. sync: Hace un mom",
+        "stale · referencia 97.432,10 -1,15% Bitcoin Binance WS (referencia) -17.15% Últ. sync: Hac",
+        "stale · referencia 5.842,10 +0,42% S&P 500 Twelve Data (referencia) +3.45% Últ. sync: Hace"
+      ]
+    },
+    {
+      "nombre": "Local (Vite) · carga normal con datos reales",
+      "target": "http://127.0.0.1:5173",
+      "layout": "tarjetas (build actual)",
+      "interceptadas": 0,
+      "navegacion": "OK",
+      "elapsedMs": 4614,
+      "tarjetas": 14,
+      "cotizacionesLive": 14,
+      "fallback": 0,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Failed to load resource: the server responded with a status of 401 ()"
+      ],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "live 3636,99 +0,78% Oro Gold API (Live) +1.46% Últ. sync: 6:13:44 AM",
+        "live 50.148,98 +3,96% Bitcoin Binance WS (Live) -17.22% Últ. sync: 6:13:44 AM",
+        "live 7430,93 +0,71% S&P 500 TradingView (Live) +1.83% Últ. sync: 6:13:44 AM"
+      ]
+    }
+  ]
+}

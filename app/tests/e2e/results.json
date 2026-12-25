@@ -4,11 +4,11 @@
       "/opt/homebrew/Cellar/node/24.10.0/bin/node",
       "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/node_modules/.bin/playwright",
       "test",
-      "--config",
-      "playwright.temp.config.ts",
-      "tests/e2e/sprint6.e2e.ts"
+      "tests/e2e/compatibilidad.e2e.ts",
+      "--config=playwright.config.local.ts",
+      "--project=chromium-chrome"
     ],
-    "configFile": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/playwright.temp.config.ts",
+    "configFile": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/playwright.config.local.ts",
     "rootDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
@@ -31,8 +31,56 @@
         "metadata": {
           "actualWorkers": 1
         },
-        "id": "chromium",
-        "name": "chromium",
+        "id": "chromium-chrome",
+        "name": "chromium-chrome",
+        "testDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.e2e\\.ts$/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium-edge",
+        "name": "chromium-edge",
+        "testDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.e2e\\.ts$/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.e2e\\.ts$/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit-safari",
+        "name": "webkit-safari",
         "testDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e",
         "testIgnore": [],
         "testMatch": [
@@ -51,7 +99,7 @@
         "metadata": {
           "actualWorkers": 1
         },
-        "name": "chromium",
+        "name": "chromium-chrome",
         "testDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e",
         "snapshotDir": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e",
         "testIgnore": [],
@@ -79,7 +127,7 @@
         "dependencies": [],
         "ignoreSnapshots": false,
         "webServer": [],
-        "__projectId": "chromium"
+        "__projectId": "chromium-chrome"
       }
     ],
     "quiet": false,
@@ -111,20 +159,20 @@
   },
   "suites": [
     {
-      "title": "sprint6.e2e.ts",
-      "file": "sprint6.e2e.ts",
+      "title": "compatibilidad.e2e.ts",
+      "file": "compatibilidad.e2e.ts",
       "column": 0,
       "line": 0,
       "specs": [],
       "suites": [
         {
-          "title": "Sprint 6 — Reportes, Exportación, CRM y Notificaciones",
-          "file": "sprint6.e2e.ts",
-          "line": 15,
+          "title": "Compatibilidad entre navegadores — Rutas con sesión",
+          "file": "compatibilidad.e2e.ts",
+          "line": 13,
           "column": 6,
           "specs": [
             {
-              "title": "Panel de mercado muestra tarjetas con sparkline para los activos",
+              "title": "Dashboard carga correctamente",
               "ok": true,
               "tags": [],
               "tests": [
@@ -132,19 +180,19 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
                   "results": [
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 315,
+                      "duration": 388,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-24T03:42:12.108Z",
+                      "startTime": "2026-12-25T02:16:41.756Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -152,13 +200,13 @@
                   "status": "expected"
                 }
               ],
-              "id": "fb1a8a973015b5a591fb-453b4ad410b5e176accb",
-              "file": "sprint6.e2e.ts",
-              "line": 24,
+              "id": "5c23c4f2afff9d7c0452-c6425aaf40e52f5591ba",
+              "file": "compatibilidad.e2e.ts",
+              "line": 14,
               "column": 3
             },
             {
-              "title": "Detalle de activo muestra gráfico con rangos hasta 5 años",
+              "title": "Dashboard muestra tabla de activos con precios",
               "ok": true,
               "tags": [],
               "tests": [
@@ -166,19 +214,19 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
                   "results": [
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 355,
+                      "duration": 240,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-24T03:42:12.529Z",
+                      "startTime": "2026-12-25T02:16:42.382Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -186,13 +234,13 @@
                   "status": "expected"
                 }
               ],
-              "id": "fb1a8a973015b5a591fb-0293dd9ba4e6b971fb27",
-              "file": "sprint6.e2e.ts",
-              "line": 33,
+              "id": "5c23c4f2afff9d7c0452-55f570d0512351404e78",
+              "file": "compatibilidad.e2e.ts",
+              "line": 21,
               "column": 3
             },
             {
-              "title": "Página de reportes renderiza configurador y genera PDF",
+              "title": "Mercado muestra tarjetas de activos",
               "ok": true,
               "tags": [],
               "tests": [
@@ -200,19 +248,19 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
                   "results": [
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1134,
+                      "duration": 238,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-24T03:42:12.886Z",
+                      "startTime": "2026-12-25T02:16:42.624Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -220,65 +268,205 @@
                   "status": "expected"
                 }
               ],
-              "id": "fb1a8a973015b5a591fb-ffd50b9f6445c8ad901e",
-              "file": "sprint6.e2e.ts",
-              "line": 46,
+              "id": "5c23c4f2afff9d7c0452-9bc3a5b9508015ff9743",
+              "file": "compatibilidad.e2e.ts",
+              "line": 29,
               "column": 3
             },
             {
-              "title": "Genera descarga CSV de carteras desde Supabase",
+              "title": "Navegación por rutas principales funciona",
               "ok": true,
               "tags": [],
               "tests": [
                 {
                   "timeout": 30000,
-                  "annotations": [
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
+                  "results": [
                     {
-                      "type": "skip",
-                      "location": {
-                        "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                        "line": 56,
-                        "column": 8
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2762,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T02:16:42.864Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5c23c4f2afff9d7c0452-cf11aba4f144113951cb",
+              "file": "compatibilidad.e2e.ts",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "Renderizado responsivo en móvil",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 194,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T02:16:45.628Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5c23c4f2afff9d7c0452-803b082810316715a46d",
+              "file": "compatibilidad.e2e.ts",
+              "line": 49,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Compatibilidad entre navegadores — Rutas públicas sin sesión",
+          "file": "compatibilidad.e2e.ts",
+          "line": 57,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Página de login es accesible",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 494,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T02:16:45.824Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "5c23c4f2afff9d7c0452-2b75ea27b284c83f8b7d",
+              "file": "compatibilidad.e2e.ts",
+              "line": 58,
+              "column": 3
+            },
+            {
+              "title": "Página 404 muestra mensaje de error",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 5442,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Página no encontrada')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Página no encontrada') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Página no encontrada')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Página no encontrada')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Página no encontrada') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Página no encontrada')\u001b[22m\n\n    at /Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/compatibilidad.e2e.ts:68:58",
+                        "location": {
+                          "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/compatibilidad.e2e.ts",
+                          "column": 58,
+                          "line": 68
+                        },
+                        "snippet": " \u001b[90m 66 |\u001b[39m   test(\u001b[32m'Página 404 muestra mensaje de error'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 67 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/ruta-inexistente-xyz'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 68 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m'Página no encontrada'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 69 |\u001b[39m     \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'link'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Volver al Dashboard'\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 71 |\u001b[39m })\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/compatibilidad.e2e.ts",
+                            "column": 58,
+                            "line": 68
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Página no encontrada')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Página no encontrada') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Página no encontrada')\u001b[22m\n\n\n  66 |   test('Página 404 muestra mensaje de error', async ({ page }) => {\n  67 |     await page.goto('/ruta-inexistente-xyz');\n> 68 |     await expect(page.getByText('Página no encontrada')).toBeVisible();\n     |                                                          ^\n  69 |     await expect(page.getByRole('link', { name: 'Volver al Dashboard' })).toBeVisible();\n  70 |   });\n  71 | });\n    at /Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/compatibilidad.e2e.ts:68:58"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-25T02:16:46.320Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/test-results/compatibilidad.e2e.ts-Comp-56421-04-muestra-mensaje-de-error-chromium-chrome/test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/test-results/compatibilidad.e2e.ts-Comp-56421-04-muestra-mensaje-de-error-chromium-chrome/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/test-results/compatibilidad.e2e.ts-Comp-56421-04-muestra-mensaje-de-error-chromium-chrome/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/compatibilidad.e2e.ts",
+                        "column": 58,
+                        "line": 68
                       }
                     }
                   ],
-                  "expectedStatus": "skipped",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": -1,
-                      "parallelIndex": -1,
-                      "status": "skipped",
-                      "duration": 0,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-24T03:42:14.022Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "location": {
-                            "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                            "line": 56,
-                            "column": 8
-                          }
-                        }
-                      ],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "skipped"
+                  "status": "unexpected"
                 }
               ],
-              "id": "fb1a8a973015b5a591fb-26b8bea1cc120e147c98",
-              "file": "sprint6.e2e.ts",
-              "line": 56,
-              "column": 8
-            },
+              "id": "5c23c4f2afff9d7c0452-582cf6ff25f0b35bd5c6",
+              "file": "compatibilidad.e2e.ts",
+              "line": 66,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Compatibilidad entre navegadores — Reportes y Carteras",
+          "file": "compatibilidad.e2e.ts",
+          "line": 73,
+          "column": 6,
+          "specs": [
             {
-              "title": "Exporta movimientos a CSV con filtro de fecha",
+              "title": "Página de reportes renderiza configurador",
               "ok": true,
               "tags": [],
               "tests": [
@@ -286,19 +474,19 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2266,
+                      "duration": 1063,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-24T03:42:14.022Z",
+                      "startTime": "2026-12-25T02:16:52.044Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -306,117 +494,47 @@
                   "status": "expected"
                 }
               ],
-              "id": "fb1a8a973015b5a591fb-ae37e6d027c0b1b76438",
-              "file": "sprint6.e2e.ts",
-              "line": 68,
+              "id": "5c23c4f2afff9d7c0452-23963a55ed739c3f0041",
+              "file": "compatibilidad.e2e.ts",
+              "line": 74,
               "column": 3
             },
             {
-              "title": "CRM: crear lead y persistir en Supabase",
+              "title": "Carteras muestra tarjetas de inversión",
               "ok": true,
               "tags": [],
               "tests": [
                 {
                   "timeout": 30000,
-                  "annotations": [
-                    {
-                      "type": "skip",
-                      "location": {
-                        "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                        "line": 83,
-                        "column": 8
-                      }
-                    }
-                  ],
-                  "expectedStatus": "skipped",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
                   "results": [
                     {
-                      "workerIndex": -1,
-                      "parallelIndex": -1,
-                      "status": "skipped",
-                      "duration": 0,
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1076,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-24T03:42:16.290Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "location": {
-                            "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                            "line": 83,
-                            "column": 8
-                          }
-                        }
-                      ],
+                      "startTime": "2026-12-25T02:16:53.199Z",
+                      "annotations": [],
                       "attachments": []
                     }
                   ],
-                  "status": "skipped"
+                  "status": "expected"
                 }
               ],
-              "id": "fb1a8a973015b5a591fb-d7d40c0972045c168c64",
-              "file": "sprint6.e2e.ts",
+              "id": "5c23c4f2afff9d7c0452-8af4d3774bd0e2ee7b92",
+              "file": "compatibilidad.e2e.ts",
               "line": 83,
-              "column": 8
+              "column": 3
             },
             {
-              "title": "CRM: cambiar estado de lead a Convertido",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [
-                    {
-                      "type": "skip",
-                      "location": {
-                        "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                        "line": 97,
-                        "column": 8
-                      }
-                    }
-                  ],
-                  "expectedStatus": "skipped",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": -1,
-                      "parallelIndex": -1,
-                      "status": "skipped",
-                      "duration": 0,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-24T03:42:16.290Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "location": {
-                            "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                            "line": 97,
-                            "column": 8
-                          }
-                        }
-                      ],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "skipped"
-                }
-              ],
-              "id": "fb1a8a973015b5a591fb-9280a20503d76577b4b4",
-              "file": "sprint6.e2e.ts",
-              "line": 97,
-              "column": 8
-            },
-            {
-              "title": "Estado de fuentes muestra latencia y estado por proveedor",
+              "title": "Estado de fuentes muestra proveedores",
               "ok": true,
               "tags": [],
               "tests": [
@@ -424,19 +542,19 @@
                   "timeout": 30000,
                   "annotations": [],
                   "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
+                  "projectId": "chromium-chrome",
+                  "projectName": "chromium-chrome",
                   "results": [
                     {
-                      "workerIndex": 0,
+                      "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1220,
+                      "duration": 1038,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-24T03:42:16.290Z",
+                      "startTime": "2026-12-25T02:16:54.277Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -444,166 +562,10 @@
                   "status": "expected"
                 }
               ],
-              "id": "fb1a8a973015b5a591fb-70fb1358366573d2f864",
-              "file": "sprint6.e2e.ts",
-              "line": 116,
+              "id": "5c23c4f2afff9d7c0452-ec1cd702de721b815aad",
+              "file": "compatibilidad.e2e.ts",
+              "line": 90,
               "column": 3
-            },
-            {
-              "title": "Bandeja de notificaciones muestra alerta disparada",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [
-                    {
-                      "type": "skip",
-                      "location": {
-                        "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                        "line": 128,
-                        "column": 8
-                      }
-                    }
-                  ],
-                  "expectedStatus": "skipped",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": -1,
-                      "parallelIndex": -1,
-                      "status": "skipped",
-                      "duration": 0,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-24T03:42:17.511Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "location": {
-                            "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                            "line": 128,
-                            "column": 8
-                          }
-                        }
-                      ],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "skipped"
-                }
-              ],
-              "id": "fb1a8a973015b5a591fb-0f3c95f0a68d7bbc3ccf",
-              "file": "sprint6.e2e.ts",
-              "line": 128,
-              "column": 8
-            },
-            {
-              "title": "Alerta dispara correo real y registro en notification_queue",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [
-                    {
-                      "type": "skip",
-                      "location": {
-                        "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                        "line": 132,
-                        "column": 8
-                      }
-                    }
-                  ],
-                  "expectedStatus": "skipped",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": -1,
-                      "parallelIndex": -1,
-                      "status": "skipped",
-                      "duration": 0,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-24T03:42:17.511Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "location": {
-                            "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                            "line": 132,
-                            "column": 8
-                          }
-                        }
-                      ],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "skipped"
-                }
-              ],
-              "id": "fb1a8a973015b5a591fb-112e342c87331cc02c51",
-              "file": "sprint6.e2e.ts",
-              "line": 132,
-              "column": 8
-            },
-            {
-              "title": "Programar publicación y enviarla a Meta Graph API",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [
-                    {
-                      "type": "skip",
-                      "location": {
-                        "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                        "line": 139,
-                        "column": 8
-                      }
-                    }
-                  ],
-                  "expectedStatus": "skipped",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": -1,
-                      "parallelIndex": -1,
-                      "status": "skipped",
-                      "duration": 0,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-24T03:42:17.511Z",
-                      "annotations": [
-                        {
-                          "type": "skip",
-                          "location": {
-                            "file": "/Users/jorgeeduardocuellarvelasquez/_SistemasPracticas/_tec-data-gestion-portafolio/app/tests/e2e/sprint6.e2e.ts",
-                            "line": 139,
-                            "column": 8
-                          }
-                        }
-                      ],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "skipped"
-                }
-              ],
-              "id": "fb1a8a973015b5a591fb-4f2ffd765700ac0c2e4e",
-              "file": "sprint6.e2e.ts",
-              "line": 139,
-              "column": 8
             }
           ]
         }
@@ -612,11 +574,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-24T03:42:11.797Z",
-    "duration": 5735.738,
-    "expected": 5,
-    "skipped": 6,
-    "unexpected": 0,
+    "startTime": "2026-12-25T02:16:41.456Z",
+    "duration": 13880.088,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 1,
     "flaky": 0
   }
 }

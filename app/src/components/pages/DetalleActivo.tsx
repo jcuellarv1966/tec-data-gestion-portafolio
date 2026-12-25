@@ -226,9 +226,19 @@ export default function DetalleActivo() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Precio actual</span>
-                  <span className="bg-tec-success-l text-tec-success font-bold px-2 py-0.5 rounded-full text-xs flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-tec-success animate-pulse"></span>
-                    En vivo ({activoBase.proveedor})
+                  <span
+                    className={`font-bold px-2 py-0.5 rounded-full text-xs flex items-center gap-1 ${
+                      activoBase.estado === 'live'
+                        ? 'bg-tec-success-l text-tec-success'
+                        : 'bg-tec-warning-l text-tec-warning'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        activoBase.estado === 'live' ? 'bg-tec-success animate-pulse' : 'bg-tec-warning'
+                      }`}
+                    ></span>
+                    {activoBase.estado === 'live' ? 'En vivo' : 'Referencia (stale)'} ({activoBase.proveedor})
                   </span>
                 </div>
                 <p className="text-3xl font-extrabold text-tec-text mt-1">USD {activoBase.precio}</p>

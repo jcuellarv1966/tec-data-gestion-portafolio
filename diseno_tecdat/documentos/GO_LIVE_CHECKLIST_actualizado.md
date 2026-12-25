@@ -6,7 +6,8 @@
 **Fecha de go-live planificada:** Condicionada a firma y contrato/factura de Twelve Data  
 **Responsable:** Product Owner / Arquitecto  
 **Versión de la aplicación:** 1.0.0  
-**Fecha de actualización:** 24 de diciembre de 2026
+**Fecha de actualización:** 25 de diciembre de 2026  
+**Estado del Sprint 7:** ✅ EJECUTADO + EXTENSIÓN POST-S7 (T7.14–T7.17) DESPLEGADA (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`)
 
 ---
 
@@ -93,18 +94,30 @@ Al firmar este documento, el Product Owner y el Arquitecto confirman que han rev
 |-----------|--------|--------|-----------------|
 | Contrato/factura de compra de Twelve Data | `ACTA_LICENCIA_TWELVE_DATA.md` §5, ADR-06 §5 | Pendiente | ✅ Sí |
 | Rotación de claves locales expuestas | `architecture/task_plan.md` | Pendiente | No |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `MARKET_UPDATE_SECRET`, `MARKET_WEBHOOK_SECRET` en Vercel | Reporte 18 §8 | Pendiente | No |
-| Activación de crons en Vercel | `GO_LIVE_CHECKLIST.md` §5 | Pendiente | No |
+| `CRON_SECRET`/`MARKET_UPDATE_SECRET`, `MARKET_WEBHOOK_SECRET` y `VITE_TWELVE_DATA_API_KEY` en Vercel | Reporte 18 §8 · T7.15 | Pendiente (Functions fail-closed: `401`) | No |
+| Cron de actualización en Vercel | T7.14 | Activo en modo diario `0 6 * * *` (plan Hobby); 15 min requiere Pro | No |
 | Pentest OWASP ZAP | Reporte 18 §8 | Pendiente | No |
-| Prueba de carga k6 (Sprint 7, T7.10) | `architecture/task_plan.md` §17 | Pendiente | No |
+| Respaldo diario + PITR 7 días (T7.8) | RNF-09 | Pendiente | Nivel Rojo / Plan Pro Supabase |
+| Observabilidad Sentry (T7.9) | RNF-10 | Pendiente | Nivel Rojo / Cuenta Sentry |
 
-**Notas:**
-- Este checklist debe completarse antes de cada despliegue a producción.
-- Cualquier cambio en las variables de entorno requiere un nuevo despliegue en Vercel.
-- En caso de incidente post-go-live, activar el protocolo de rollback definido en el runbook de despliegue.
-- Verificación 10 (cotizaciones en vivo) quedó ✅ el 24/12/2026 con 14/14 tarjetas `(Live)` verificadas en navegador (commit `1eb2309`).
-- Antes de la firma definitiva quedan pendientes: contrato/factura de Twelve Data, rotación de claves, configuración de variables en Vercel, activación de crons y ejecución de pentest OWASP ZAP y prueba de carga k6 (Sprint 7).
+**Estado del Sprint 7:** 9 de 12 tareas completadas (9 tareas no bloqueadas por Nivel Rojo). Tareas bloqueadas: T7.8 (backup/PITR), T7.9 (Sentry), T7.10 (contrato Twelve Data). Requisitos cumplidos: 27/38 (71.1 %). RNF-11 (licencia Twelve Data) sigue bloqueando el go-live definitivo.
 
 ---
 
-**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.0 · 24 de diciembre de 2026**
+---
+
+## 7. Verificaciones añadidas tras la auditoría del 25/12/2026 (T7.14–T7.17)
+
+| # | Verificación | Estado | Evidencia | Responsable |
+|---|--------------|--------|-----------|-------------|
+| 22 | Endpoints `/api/*` atendidos por Functions (no SPA `index.html`) | ✅ | `/api/yahoo/AAPL` → `429 JSON`; `GET /api/market-update` y `/api/market-webhook` → `405 JSON` | DevOps |
+| 23 | Autenticación fail-closed en endpoints de mercado | ✅ | `POST` sin token → `401 JSON` en ambos endpoints (T7.15) | Seguridad |
+| 24 | Despliegue sincronizado con código fuente | ✅ | 14/14 cotizaciones `(Live)` en producción (antes 2/14); `dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn` | Frontend |
+| 25 | Precios de referencia marcados `stale` con aviso visible | ✅ | 14 badges `stale · referencia` + banner con proveedores bloqueados (T7.16) | Frontend |
+| 26 | Resiliencia navegador y carga tras el despliegue | ✅ | Playwright 6/6 (0 pageErrors); Vitest 147/152 (0 fallidas); RNF-13 500 VUs 100 % OK, p95 462 ms | QA |
+
+Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccion.md` · `architecture/task_plan.md` §22.
+
+---
+
+**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.1 · 25 de diciembre de 2026**

@@ -6,6 +6,7 @@ import {
   Shield,
   RefreshCw,
   Activity,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   generarSerieHistorica,
@@ -258,6 +259,20 @@ export default function Mercado() {
           </div>
         </div>
 
+        {/* Aviso explícito cuando hay precios de referencia sin confirmar en vivo */}
+        {activosFiltrados.some((a) => a.estado === 'stale') && (
+          <div
+            role="status"
+            className="mb-4 flex items-center gap-2 rounded-xl bg-tec-warning-l px-4 py-2.5 text-xs font-medium text-tec-warning"
+          >
+            <AlertTriangle size={15} />
+            <span>
+              Precios marcados como <strong>stale</strong>: son valores de referencia porque el proveedor
+              no respondió o está limitado. No los use como cotizaciones en vivo.
+            </span>
+          </div>
+        )}
+
         {/* Tarjetas de cotización con sparkline (RF-01) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {activosFiltrados.length === 0 ? (
@@ -293,10 +308,16 @@ export default function Mercado() {
                     </Link>
                     <span
                       className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                        a.up ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
+                        a.estado === 'stale'
+                          ? 'bg-tec-warning-l text-tec-warning'
+                          : a.estado === 'manual'
+                            ? 'bg-slate-100 text-slate-600'
+                            : a.up
+                              ? 'bg-tec-success-l text-tec-success'
+                              : 'bg-tec-danger-l text-tec-danger'
                       }`}
                     >
-                      {a.estado}
+                      {a.estado === 'stale' ? 'stale · referencia' : a.estado}
                     </span>
                   </div>
 

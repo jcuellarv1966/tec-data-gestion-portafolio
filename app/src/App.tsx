@@ -5,6 +5,7 @@ import { Routes as ReactRouterRoutes, Route as ReactRouterRoute } from 'react-ro
 import Sidebar from './components/layout/Sidebar';
 import Navbar from './components/layout/Navbar';
 import Header from './components/layout/Header';
+import Footer from './components/layout/Footer';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import ErrorFallback from './components/layout/ErrorFallback';
 import ProtectedRoute from './components/layout/ProtectedRoute';
@@ -21,6 +22,7 @@ const NuevoActivo = lazy(() => import('./components/pages/NuevoActivo'));
 const VerificacionDosPasos = lazy(() => import('./components/pages/VerificacionDosPasos'));
 const RecuperarContrasena = lazy(() => import('./components/pages/RecuperarContrasena'));
 const SaludSupabase = lazy(() => import('./components/pages/SaludSupabase'));
+const MonitorUptime = lazy(() => import('./components/pages/MonitorUptime'));
 const Clientes = lazy(() => import('./components/pages/Clientes'));
 const NuevoCliente = lazy(() => import('./components/pages/NuevoCliente'));
 const Carteras = lazy(() => import('./components/pages/Carteras'));
@@ -76,6 +78,7 @@ function App() {
                   <ReactRouterRoute element={<ProtectedRoute />}>
                   {/* Utilidades / diagnóstico */}
                   <ReactRouterRoute path="/salud-supabase" element={<SaludSupabase />} />
+<ReactRouterRoute path="/monitor-uptime" element={<MonitorUptime />} />
 
                   {/* Dashboard principal */}
                   <ReactRouterRoute path="/" element={<Dashboard />} />
@@ -129,6 +132,9 @@ function App() {
           </div>
         </main>
       </div>
+
+      {/* Footer global (aviso de riesgo y licencia de datos) */}
+      <Footer />
 
       {/* Navbar global (solo móvil - se coloca arriba del contenido en móvil) */}
       <Navbar className="md:hidden" />

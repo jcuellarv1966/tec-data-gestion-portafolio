@@ -22,10 +22,12 @@ export interface ActivoReal {
   rangoDia: { min: string; max: string };
 }
 
+// Los precios semilla del catálogo NO son cotizaciones verificadas: se marcan
+// como 'stale' hasta que un proveedor real confirme el dato.
 const INITIAL_ACTIVOS: ActivoReal[] = MOCK_ACTIVOS.map(a => ({
   ...a,
-  proveedor: a.proveedor || 'Twelve Data',
-  estado: a.estado || 'live',
+  proveedor: `${a.proveedor || 'Sin proveedor'} (referencia)`,
+  estado: 'stale',
   rangoDia: a.rangoDia || { min: a.precio, max: a.precio }
 }));
 
@@ -39,10 +41,11 @@ const FINNHUB_CONFIGURADO = Boolean(FINNHUB_KEY && FINNHUB_KEY.trim().length > 0
 
 // Rate limiting por proveedor para evitar 429
 const RATE_LIMITS: Record<string, number> = {
-  gold: 10000,      // 10s entre llamadas a Gold API
-  binance: 5000,    // 5s entre llamadas a Binance
-  twelve: 120000,   // 120s entre llamadas a Twelve Data (plan gratuito: 8 req/min)
-  finnhub: 60000,   // 60s entre llamadas a Finnhub (plan gratuito: 60 req/min)
+  gold: 10000,       // 10s entre llamadas a Gold API
+  binance: 5000,     // 5s entre llamadas a Binance
+  twelve: 120000,    // 120s entre llamadas a Twelve Data (plan gratuito: 8 req/min)
+  finnhub: 60000,    // 60s entre llamadas a Finnhub (plan gratuito: 60 req/min)
+  tradingview: 10000, // 10s entre llamadas al scanner de TradingView
 };
 
 const lastCallByProvider: Record<string, number> = {};
@@ -94,15 +97,44 @@ function construirActivo(mockActivo: any, precioNum: number, proveedor: string):
 
 /**
  * Devuelve el activo con datos del mock (fallback cuando la API falla).
+ * Se etiqueta explícitamente como 'stale' para no presentar precios de
+ * referencia como si fueran cotizaciones en vivo.
  */
 function fallbackMock(mockActivo: any): ActivoReal {
   return {
     ...mockActivo,
-    proveedor: mockActivo.proveedor ?? 'Twelve Data',
-    estado: mockActivo.estado ?? 'live',
+    proveedor: `Referencia · ${mockActivo.proveedor ?? 'sin conexión'}`,
+    estado: 'stale',
     rangoDia: mockActivo.rangoDia ?? { min: mockActivo.precio, max: mockActivo.precio },
   };
 }
+
+/** Indica si el precio mostrado es de referencia (no verificado en vivo). */
+export function esPrecioStale(activo: Pick<ActivoReal, 'estado'>): boolean {
+  return activo.estado === 'stale';
+}
+
+/**
+ * Consulta el scanner de TradingView (text/plain para evitar preflight CORS).
+ * Fuente primaria de índices (SPX, IXIC) y crudo (WTI/USD).
+ */
+async function consultarTradingView(market: string, tickers: string[]): Promise<any[]> {
+  const res = await fetch(`https://scanner.tradingview.com/${market}/scan`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({
+      symbols: { tickers, query: { types: [] } },
+      columns: ['name', 'close', 'change', 'high', 'low'],
+    }),
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  if (!res?.ok) return [];
+  const data = await res.json().catch(() => null);
+  return Array.isArray(data?.data) ? data.data : [];
+}
+
+const formatoCambioTV = (change: number) =>
+  `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`.replace('.', ',');
 
 function leerActivosPersistidos(): ActivoReal[] | null {
   try {
@@ -214,6 +246,39 @@ export function useLiveMarketData() {
       if (cacheEntry && ahora - cacheEntry.timestamp < CACHE_TTL_MS) {
         return cacheEntry.data;
       }
+    }
+
+    // Índices y crudo: Finnhub no cotiza SPX/IXIC/WTI/USD (devuelve c=0).
+    // TradingView es la fuente primaria también en consultas individuales.
+    const TV_INDIVIDUAL: Record<string, { market: string; ticker: string }> = {
+      'SPX': { market: 'america', ticker: 'SP:SPX' },
+      'IXIC': { market: 'america', ticker: 'NASDAQ:IXIC' },
+      'WTI/USD': { market: 'futures', ticker: 'NYMEX:CL1!' },
+    };
+    if (TV_INDIVIDUAL[s]) {
+      if (!force && !puedeLlamar('tradingview')) return fallbackMock(mockActivo);
+      if (!force) registrarLlamada('tradingview');
+      const { market, ticker } = TV_INDIVIDUAL[s];
+      const filas = await consultarTradingView(market, [ticker]);
+      const d = filas.find((f) => f?.s === ticker)?.d;
+      const close = d?.[1], change = d?.[2];
+      if (typeof close === 'number' && close > 0) {
+        const resultado: ActivoReal = {
+          ...mockActivo,
+          precio: formatearPrecio(close),
+          cambio: typeof change === 'number' ? formatoCambioTV(change) : mockActivo.cambio,
+          up: typeof change === 'number' ? change >= 0 : mockActivo.up,
+          proveedor: 'TradingView (Live)',
+          estado: 'live',
+          rangoDia: {
+            min: formatearPrecio(d[4] ?? close),
+            max: formatearPrecio(d[3] ?? close),
+          },
+        };
+        precioCache[s] = { data: resultado, timestamp: ahora };
+        return resultado;
+      }
+      return fallbackMock(mockActivo);
     }
 
     // Verificar rate limit (solo si no es force)
@@ -481,9 +546,9 @@ export function useLiveMarketData() {
         }
       }
 
-      // Finnhub — acciones e índices (reutiliza fetchPrecioSimbolo por símbolo)
+      // Finnhub — acciones (índices y WTI los cubre TradingView a continuación)
       if (FINNHUB_CONFIGURADO) {
-        const finnhubSymbols = ['SPX', 'IXIC', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA', 'WTI/USD'];
+        const finnhubSymbols = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'];
         const results = await Promise.all(finnhubSymbols.map((sym) => fetchPrecioSimbolo(sym, true)));
         results.forEach((r, i) => {
           if (!r || !r.proveedor.includes('(Live)')) return;
@@ -498,26 +563,9 @@ export function useLiveMarketData() {
       // TradingView scanner — índices (SPX, IXIC), crudo WTI y cambio 24h de
       // metales. Se envía como text/plain para evitar preflight CORS con
       // Content-Type application/json (TradingView no lo permite).
-      const tvFetch = async (market: string, tickers: string[]): Promise<any[]> => {
-        const res = await fetch(`https://scanner.tradingview.com/${market}/scan`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({
-            symbols: { tickers, query: { types: [] } },
-            columns: ['name', 'close', 'change', 'high', 'low'],
-          }),
-          signal: AbortSignal.timeout(8000),
-        }).catch(() => null);
-        if (!res?.ok) return [];
-        const data = await res.json().catch(() => null);
-        return Array.isArray(data?.data) ? data.data : [];
-      };
-      const formatoCambioTV = (change: number) =>
-        `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`.replace('.', ',');
-
       const [tvIndices, tvFuturos] = await Promise.all([
-        tvFetch('america', ['SP:SPX', 'NASDAQ:IXIC']),
-        tvFetch('futures', ['NYMEX:CL1!', 'COMEX:GC1!', 'COMEX:SI1!', 'COMEX:HG1!']),
+        consultarTradingView('america', ['SP:SPX', 'NASDAQ:IXIC']),
+        consultarTradingView('futures', ['NYMEX:CL1!', 'COMEX:GC1!', 'COMEX:SI1!', 'COMEX:HG1!']),
       ]);
 
       const aplicarTradingView = (

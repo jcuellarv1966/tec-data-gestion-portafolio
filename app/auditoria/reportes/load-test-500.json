@@ -1,0 +1,25 @@
+{
+  "modulo": "Load Test k6",
+  "fecha": "2026-12-25T02:34:06.006Z",
+  "requisito": "RNF-13",
+  "sprint": "S7",
+  "tarea": "T7.11",
+  "baseURL": "http://localhost:5173",
+  "vus": 500,
+  "duracionSegundos": 60,
+  "rondasEjecutadas": 54,
+  "totalPeticiones": 27000,
+  "totalExitos": 25844,
+  "totalFallos": 1156,
+  "tasaExito": 95.7,
+  "throughput": 447.68,
+  "tiempoMin": 13,
+  "tiempoMax": 132,
+  "tiempoPromedio": 61.77,
+  "tiempoP95": 115,
+  "estados": {
+    "0": 1156,
+    "200": 25844
+  },
+  "cumpleRNF13": true
+}

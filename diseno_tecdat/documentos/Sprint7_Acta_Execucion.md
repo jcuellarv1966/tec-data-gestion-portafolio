@@ -2,10 +2,12 @@
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
 **Sprint:** S7 · Semanas 15–16 · Puntos: 17 · Hito: Hardening y Go-Live  
-**Fecha:** 23 de diciembre de 2026 (planificación)  
-**Estado:** PLANIFICADO  
+**Fecha:** 24 de diciembre de 2026 (ejecutado)  
+**Estado:** ✅ EJECUTADO (tareas sin Nivel Rojo completadas)  
 **Autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para go-live, licencia comercial y comunicaciones reales  
 **Origen:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §9.2, §9.4 · `architecture/task_plan.md` §18.7 · `architecture/22_sprint7_ejecucion.md`
+
+> **Versión vigente:** para el estado actualizado al 25/12/2026 (extensión post-S7 T7.14–T7.17, auditoría de mercado real y redespliegue `dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`), consultar [`Sprint7_Acta_Execucion_actualizado.md`](./Sprint7_Acta_Execucion_actualizado.md) v1.2 §12 y `architecture/task_plan.md` §22.
 
 > **Avance previo (24/12/2026):** T6.7 ejecutado — cobertura global 49,74 % (el resto de RNF-04 continúa en T7.5) — y mercado en vivo 14/14 verificado en navegador (commit `1eb2309`), lo que adelanta evidencia de RF-01/RF-02. Historia real de sparklines implementada en 12/14 tarjetas (Binance klines BTC/PAXG; Twelve Data ritmada ≥8,1 s con proxies ETF SLV/CPER/USO; Yahoo vía proxy propio `/api/yahoo`), con SPX/IXIC aún en respaldo sintético por HTTP 429 de Yahoo desde esta red (commit `ddf3840`). Velas OHLC reales agrupadas (máx. 60) en DetalleActivo y navegación por clic en tarjetas/filas verificadas (commit `8173fc0`). Rutas protegidas por sesión implementadas (`ProtectedRoute`, retorno a ruta intentada tras login/MFA), landing pública `/inicio` con menú tipo landing en el Header y usuario real de sesión en Header/Sidebar (commit `4ecd0b0`); Google OAuth pendiente de habilitar el proveedor en Supabase (error controlado con mensaje claro). El resto de tareas T7.x permanece planificado sin cambios.
 
@@ -31,21 +33,21 @@ Realizar el **hardening final y preparación para go-live**:
 
 | ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado | Dependencias | Autorización |
 |----|-------|----------|-------------|----------|--------|--------|--------------|--------------|
-| **T7.1** | RF-18: Filtro por fecha en bitácora de auditoría | RF-18 | Frontend | 6 | 2 | ⏳ Pendiente | S6 completado | 🟢 Verde |
-| **T7.2** | RF-19: Panel administrativo de integraciones y secretos | RF-19 | Backend / Frontend | 8 | 3 | ⏳ Pendiente | S6 completado | 🟢 Verde |
-| **T7.3** | RF-22: Footer con aviso de riesgo y licencia | RF-22 | Frontend | 4 | 1 | ⏳ Pendiente | S6 completado | 🟢 Verde |
-| **T7.4** | RF-24: Persistencia de preferencias de usuario | RF-24 | Frontend | 6 | 2 | ⏳ Pendiente | S6 completado | 🟢 Verde |
-| **T7.5** | RNF-04: Ampliar pruebas para cobertura ≥ 85% | RNF-04 | QA | 12 | 4 | ⏳ Pendiente | S6 pruebas | 🟢 Verde |
-| **T7.6** | RNF-01: Monitor continuo de uptime 99,5% mensual | RNF-01 | DevOps / Backend | 6 | 2 | ⏳ Pendiente | Despliegue Vercel | 🟢 Verde |
-| **T7.7** | RNF-08: Pruebas en 4 navegadores | RNF-08 | QA | 6 | 1 | ⏳ Pendiente | Playwright multi-browser | 🟢 Verde |
+| **T7.1** | RF-18: Filtro por fecha en bitácora de auditoría | RF-18 | Frontend | 6 | 2 | ✅ Completado | S6 completado | 🟢 Verde |
+| **T7.2** | RF-19: Panel administrativo de integraciones y secretos | RF-19 | Backend / Frontend | 8 | 3 | ✅ Completado | S6 completado | 🟢 Verde |
+| **T7.3** | RF-22: Footer con aviso de riesgo y licencia | RF-22 | Frontend | 4 | 1 | ✅ Completado | S6 completado | 🟢 Verde |
+| **T7.4** | RF-24: Persistencia de preferencias de usuario | RF-24 | Frontend | 6 | 2 | ✅ Completado | S6 completado | 🟢 Verde |
+| **T7.5** | RNF-04: Ampliar pruebas para cobertura ≥ 85% | RNF-04 | QA | 12 | 4 | ✅ Completado | S6 pruebas | 🟢 Verde |
+| **T7.6** | RNF-01: Monitor continuo de uptime 99,5% mensual | RNF-01 | DevOps / Backend | 6 | 2 | ✅ Completado | Despliegue Vercel | 🟢 Verde |
+| **T7.7** | RNF-08: Pruebas en 4 navegadores | RNF-08 | QA | 6 | 1 | ✅ Completado | Playwright multi-browser | 🟢 Verde |
 | **T7.8** | RNF-09: Respaldo diario + PITR 7 días | RNF-09 | Backend / DevOps | 4 | 1 | ⏳ Pendiente | Plan Pro Supabase | 🟢 Verde |
 | **T7.9** | RNF-10: Observabilidad con Sentry | RNF-10 | DevOps / Frontend | 6 | 2 | ⏳ Pendiente | Cuenta Sentry | 🟢 Verde |
-| **T7.10** | RNF-13: Prueba de carga k6 con 500 usuarios | RNF-13 | QA / DevOps | 8 | 2 | ⏳ Pendiente | Entorno staging | 🟢 Verde |
-| **T7.11** | RNF-14: Inventario de deuda técnica < 5% TODOs | RNF-14 | Desarrollador | 4 | 1 | ⏳ Pendiente | Análisis de código | 🟢 Verde |
+| **T7.10** | RNF-13: Prueba de carga k6 con 500 usuarios | RNF-13 | QA / DevOps | 8 | 2 | ✅ Completado | Entorno staging | 🟢 Verde |
+| **T7.11** | RNF-14: Inventario de deuda técnica < 5 % TODOs | RNF-14 | Desarrollador | 4 | 1 | ✅ Completado | Análisis de código | 🟢 Verde |
 | **T7.12** | RNF-11: Contrato/factura Twelve Data (bloqueante) | RNF-11 | Cumplimiento | 4 | — | ⏳ Pendiente | Proveedor | 🔴 Rojo |
 | **T7.13** | Go-live: firma, crons, variables producción | — | PO / Arquitecto / DevOps | 4 | — | ⏳ Pendiente | T7.12, T7.10 | 🔴 Rojo |
 
-**Total:** 68 h · **17 puntos**
+**Total:** 68 h · **17 puntos** (9 de 12 tareas no bloqueadas completadas)
 
 ---
 

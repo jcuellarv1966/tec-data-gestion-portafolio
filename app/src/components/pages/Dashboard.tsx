@@ -78,7 +78,9 @@ export default function Dashboard() {
                   <td className={`py-3 text-sm text-right font-bold ${a.up ? 'text-tec-success' : 'text-tec-danger'}`}>
                     {a.up ? <span aria-label="Subida">▲</span> : <span aria-label="Bajada">▼</span>} {a.cambio}
                   </td>
-                  <td className="py-3 text-sm text-right text-tec-muted">{a.estado}</td>
+                  <td className={`py-3 text-sm text-right ${a.estado === 'stale' ? 'font-bold text-tec-warning' : 'text-tec-muted'}`}>
+                    {a.estado === 'stale' ? 'stale · referencia' : a.estado}
+                  </td>
                 </tr>
               ))}
             </tbody>

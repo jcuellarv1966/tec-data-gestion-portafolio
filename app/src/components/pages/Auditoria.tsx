@@ -1,16 +1,53 @@
-import { useState, useId } from 'react';
-import { INTEGRACIONES } from '../../data/mockData.js';
+import { useState, useId, useEffect } from 'react';
+import { supabase } from '../../lib/supabase.js';
 import { useSupabaseSync } from '../../hooks/useSupabaseSync.js';
-import { Shield, Key, Activity, RefreshCw, CheckCircle2, Lock, Search } from 'lucide-react';
+import { Shield, Key, Activity, RefreshCw, CheckCircle2, Lock, Search, AlertTriangle, Clock } from 'lucide-react';
+
+const INTEGRACIONES_MOCK = [
+  { nombre: 'Supabase', tipo: 'Backend y autenticación', estado: 'conectada', ultima_sinc: new Date(Date.now() - 300000).toISOString() },
+  { nombre: 'Gold API', tipo: 'Datos de mercado', estado: 'conectada', ultima_sinc: new Date(Date.now() - 600000).toISOString() },
+  { nombre: 'Binance', tipo: 'Datos cripto (tiempo real)', estado: 'conectada', ultima_sinc: new Date(Date.now() - 120000).toISOString() },
+  { nombre: 'Twelve Data', tipo: 'Datos de mercado', estado: 'sin_credenciales', ultima_sinc: null },
+  { nombre: 'Alpha Vantage', tipo: 'Datos fundamentales', estado: 'sin_credenciales', ultima_sinc: null },
+  { nombre: 'Finnhub', tipo: 'Datos de mercado', estado: 'configurada', ultima_sinc: new Date(Date.now() - 900000).toISOString() },
+];
 
 export default function Auditoria() {
   const { data: auditLogs, loading: loadingLogs } = useSupabaseSync('audit_log');
+  const { data: integracionesDB, loading: loadingIntegraciones, error: errorIntegraciones } = useSupabaseSync('integrations');
   const [rotando, setRotando] = useState(false);
   const [mensajeRotacion, setMensajeRotacion] = useState(false);
   const [filtroTabla, setFiltroTabla] = useState('Todas');
   const [busquedaActor, setBusquedaActor] = useState('');
+  const [fechaDesde, setFechaDesde] = useState('');
+  const [fechaHasta, setFechaHasta] = useState('');
 
   const filtroTablaId = useId();
+
+  // Integraciones: usar datos reales de Supabase si existen, fallback a mock
+  const [integraciones, setIntegraciones] = useState<{
+    nombre: string;
+    tipo: string;
+    estado: string;
+    ultima_sinc: string | null;
+  }[]>([]);
+
+  useEffect(() => {
+    if (integracionesDB && integracionesDB.length > 0) {
+      setIntegraciones(
+        integracionesDB.map((i: any) => ({
+          nombre: i.nombre,
+          tipo: i.tipo,
+          estado: i.estado,
+          ultima_sinc: i.ultima_sinc,
+        }))
+      );
+    } else if (!loadingIntegraciones && (!errorIntegraciones || integracionesDB?.length === 0)) {
+      // Fallback a mock si no hay datos en BD, no está cargando,
+      // o si la tabla no existe aún (error) — no romper la UI
+      setIntegraciones(INTEGRACIONES_MOCK);
+    }
+  }, [integracionesDB, loadingIntegraciones, errorIntegraciones]);
 
   // Integrar datos reales de audit_log con fallback al mock si está vacío
   const logsAMostrar = auditLogs.length > 0 ? auditLogs : [
@@ -23,16 +60,43 @@ export default function Auditoria() {
   const logsFiltrados = logsAMostrar.filter((l) => {
     const matchTabla = filtroTabla === 'Todas' || l.tabla_afectada === filtroTabla;
     const matchActor = (l.actor_id || '').toLowerCase().includes(busquedaActor.toLowerCase());
-    return matchTabla && matchActor;
+    const fechaLog = (l.created_at || '').split('T')[0]; // YYYY-MM-DD
+    const matchFecha =
+      (!fechaDesde || fechaLog >= fechaDesde) &&
+      (!fechaHasta || fechaLog <= fechaHasta);
+    return matchTabla && matchActor && matchFecha;
   });
 
-  const handleRotarSecretos = () => {
+  const handleRotarSecretos = async () => {
     setRotando(true);
-    setTimeout(() => {
+    setMensajeRotacion(false);
+    try {
+      const ahora = new Date().toISOString();
+      // Persistir rotación en tabla integrations de Supabase
+      const { error } = await supabase
+        .from('integrations')
+        .update({ estado: 'conectada', ultima_sinc: ahora, actualizado_en: ahora })
+        .eq('estado', 'conectada');
+
+      if (error) throw error;
+
+      // Actualizar también las integraciones mock para reflejar la rotación
+      setIntegraciones((prev) =>
+        prev.map((i) =>
+          i.estado === 'conectada'
+            ? { ...i, ultima_sinc: ahora }
+            : i
+        )
+      );
+
       setRotando(false);
       setMensajeRotacion(true);
       setTimeout(() => setMensajeRotacion(false), 3000);
-    }, 1200);
+    } catch (err: any) {
+      setRotando(false);
+      setMensajeRotacion(false);
+      console.error('Error rotando secretos:', err);
+    }
   };
 
   return (
@@ -71,22 +135,59 @@ export default function Auditoria() {
                 <Key size={16} className="text-tec-primary" /> Proveedores e Integraciones
               </h3>
               <div className="space-y-3">
-                {INTEGRACIONES.map((p) => (
-                  <div key={p.nombre} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-2 h-8 bg-tec-primary rounded-full" />
-                      <div>
-                        <span className="text-sm font-bold text-tec-text block">{p.nombre}</span>
-                        <span className="text-[11px] text-tec-muted">{p.tipo}</span>
+                {integraciones.length > 0 ? (
+                  integraciones.map((p) => {
+                    const esConectada = p.estado === 'conectada';
+                    const estadoColor = esConectada
+                      ? 'bg-tec-success-l text-tec-success'
+                      : p.estado === 'configurada'
+                        ? 'bg-blue-100 text-blue-700'
+                        : 'bg-slate-200 text-slate-700';
+                    const estadoEtiqueta = p.estado
+                      .split('_')
+                      .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+                      .join(' ');
+                    const ultimaSinc = p.ultima_sinc
+                      ? new Date(p.ultima_sinc).toLocaleString('es-ES', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : '—';
+                    return (
+                      <div
+                        key={p.nombre}
+                        className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={`w-2 h-8 rounded-full ${
+                              esConectada ? 'bg-tec-success' : 'bg-slate-400'
+                            }`}
+                          />
+                          <div>
+                            <span className="text-sm font-bold text-tec-text block">
+                              {p.nombre}
+                            </span>
+                            <span className="text-[11px] text-tec-muted">{p.tipo}</span>
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end gap-1">
+                          <span className={`text-xs font-bold px-2.5 py-1 rounded-lg ${estadoColor}`}>
+                            {estadoEtiqueta}
+                          </span>
+                          <span className="text-[10px] text-tec-muted">Últ. sync: {ultimaSinc}</span>
+                        </div>
                       </div>
-                    </div>
-                    <span className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
-                      p.estado === 'Conectada' ? 'bg-tec-success-l text-tec-success' : 'bg-slate-200 text-slate-700'
-                    }`}>
-                      {p.estado}
-                    </span>
+                    );
+                  })
+                ) : (
+                  <div className="p-3 text-center text-tec-muted text-sm">
+                    <AlertTriangle size={16} className="mb-1" /> No hay integraciones configuradas.
                   </div>
-                ))}
+                )}
               </div>
             </div>
 
@@ -109,7 +210,7 @@ export default function Auditoria() {
                 <p className="text-xs text-tec-muted">Registro automatizado por triggers en Supabase (T3.2 / T3.3)</p>
               </div>
 
-              <div className="flex gap-2 items-center w-full sm:w-auto">
+              <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">
                 <div className="relative">
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
@@ -118,7 +219,7 @@ export default function Auditoria() {
                     onChange={(e) => setBusquedaActor(e.target.value)}
                     placeholder="Filtrar actor..."
                     aria-label="Filtrar actor por nombre"
-                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 pl-8 text-xs outline-none w-36"
+                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 pl-8 text-xs outline-none w-32"
                   />
                 </div>
                 <select
@@ -134,6 +235,26 @@ export default function Auditoria() {
                   <option value="clients">clients</option>
                   <option value="alerts">alerts</option>
                 </select>
+                <div className="flex items-center gap-1">
+                  <label className="text-[10px] font-semibold text-tec-muted uppercase tracking-wider px-2">Desde</label>
+                  <input
+                    type="date"
+                    value={fechaDesde}
+                    onChange={(e) => setFechaDesde(e.target.value)}
+                    aria-label="Fecha desde"
+                    className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs outline-none w-28"
+                  />
+                </div>
+                <div className="flex items-center gap-1">
+                  <label className="text-[10px] font-semibold text-tec-muted uppercase tracking-wider px-2">Hasta</label>
+                  <input
+                    type="date"
+                    value={fechaHasta}
+                    onChange={(e) => setFechaHasta(e.target.value)}
+                    aria-label="Fecha hasta"
+                    className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs outline-none w-28"
+                  />
+                </div>
               </div>
             </div>
 

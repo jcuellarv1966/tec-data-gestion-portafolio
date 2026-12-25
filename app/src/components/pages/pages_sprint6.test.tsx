@@ -97,9 +97,22 @@ beforeEach(() => {
       close: vi.fn(),
     },
   }) as any));
+  // Mock de URL.createObjectURL / revokeObjectURL (requerido por descargarCSV en Reportes.tsx)
+  Object.defineProperty(globalThis.URL, 'createObjectURL', {
+    value: vi.fn(() => 'mock-blob-url'),
+    writable: true,
+    configurable: true,
+  });
+  Object.defineProperty(globalThis.URL, 'revokeObjectURL', {
+    value: vi.fn(),
+    writable: true,
+    configurable: true,
+  });
 });
 
 afterEach(() => {
+  try { delete globalThis.URL.createObjectURL; } catch {}
+  try { delete globalThis.URL.revokeObjectURL; } catch {}
   vi.unstubAllGlobals();
 });
 

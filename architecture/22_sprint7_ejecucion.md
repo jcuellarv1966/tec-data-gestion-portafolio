@@ -175,4 +175,19 @@ Realizar el **hardening final y preparación para go-live**:
 
 ---
 
-*Actualizado: 23 de diciembre de 2026 · Sprint 6 completado · Sprint 7 planificado.*
+## 11. Extensión post-ejecución (25/12/2026 — T7.14…T7.17)
+
+Tras la auditoría de resiliencia, consistencia y stress con datos reales de 6 proveedores (`auditoria/ejecucion_20261225/`), se añadieron y completaron cuatro tareas de hardening de producción, integradas en `architecture/task_plan.md` §22 y en `diseno_tecdat/documentos/Sprint7_Acta_Execucion_actualizado.md` §12:
+
+| ID | Tarea | Resultado |
+|----|-------|-----------|
+| T7.14 | Excluir `/api/(.*)` del rewrite + corregir JSDoc/tipado de Functions | ✅ `/api/*` responde JSON (antes `index.html`) |
+| T7.15 | Auth fail-closed en `/api/market-update` y `/api/market-webhook` | ✅ `401` sin secreto |
+| T7.16 | Marcado `stale` de precios de referencia, `HG/USD` 2 decimales y TradingView para índices/WTI | ✅ 14/14 `(Live)` en producción; 14 badges `stale` al fallar proveedores |
+| T7.17 | Auditoría integral + redespliegue y verificación post-corrección | ✅ `dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`; Playwright 6/6; Vitest 147/152; RNF-13 100 % OK, p95 462 ms |
+
+Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccion.md`.
+
+---
+
+*Actualizado: 25 de diciembre de 2026 · Sprint 7 completado + extensión post-S7 (T7.14–T7.17) desplegada.*

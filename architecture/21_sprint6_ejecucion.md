@@ -153,4 +153,19 @@ Cerrar los entregables de **reportes, notificaciones, CRM y visualización de me
 
 ---
 
-*Actualizado: 2026-12-23 · Plan canónico §19 · Sprint 5 completado (`85d52fa`, reporte 21) · Sprint 6 planificado.*
+---
+
+## 10. Mantenimiento posterior de componentes S6 (25/12/2026 — T7.16)
+
+Los componentes creados en **T6.1** (`Mercado.tsx`, `DetalleActivo.tsx`) y **T6.8** (`EstadoFuentes.tsx`), junto con `Dashboard.tsx` y `useLiveMarketData.ts`, recibieron una mejora de coherencia dentro de la extensión de Sprint 7 (`architecture/task_plan.md` §22, T7.16):
+
+- `estado: 'stale'` en semillas y `fallbackMock` — los precios de referencia ya no se rotulan como `'live'`.
+- Badge `stale · referencia` y banner de aviso en `Mercado.tsx`; etiqueta destacada en `Dashboard.tsx`; badge `Referencia (stale)` en `DetalleActivo.tsx`.
+- `SPX`, `IXIC` y `WTI/USD` se consultan vía TradingView también en `fetchPrecioSimbolo` (Finnhub gratuito devuelve `c=0` para esos símbolos).
+- `HG/USD` normalizado a 2 decimales en `mockData.js`.
+
+Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccion.md` (14/14 `(Live)` en producción; 14 badges `stale` con proveedores bloqueados).
+
+---
+
+*Actualizado: 2026-12-25 · Plan canónico §19 · Sprint 6 completado + mantenimiento T7.16 integrado.*

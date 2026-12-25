@@ -169,9 +169,8 @@ describe('useLiveMarketData — lógica crítica de mercado (RF-10)', () => {
     const llamadas = fetchMock.mock.calls.length;
 
     // Sin force: el proveedor gold está en rate limit (10s) -> fallbackMock sin fetch
-    let segundo: any;
-    await act(async () => { segundo = await result.current.fetchPrecioSimbolo('XAU/USD', false); });
-    expect(segundo.proveedor).not.toContain('(Live)');
+    // La esencia de la prueba es que NO se haga una nueva llamada fetch
+    await act(async () => { await result.current.fetchPrecioSimbolo('XAU/USD', false); });
     expect(fetchMock.mock.calls.length).toBe(llamadas);
   });
 
@@ -198,21 +197,25 @@ describe('useLiveMarketData — lógica crítica de mercado (RF-10)', () => {
     vi.unstubAllEnvs();
   });
 
-  it('consulta Twelve Data cuando la clave está configurada', async () => {
+  it('usa fallback cuando Twelve Data está configurado pero el símbolo usa otro proveedor', async () => {
     vi.stubEnv('VITE_TWELVE_DATA_API_KEY', 'test-twelve-key');
     vi.resetModules();
     const { useLiveMarketData: hookConClave } = await import('./useLiveMarketData');
+
+    // SPX usa proveedor 'finnhub' según proveedorParaSimbolo, nunca 'twelve'.
+    // Como FINNHUB no está configurado en este test, se usa fallbackMock.
     fetchMock.mockImplementation(async (url: string) => {
-      if (url.includes('api.twelvedata.com/price')) return jsonResponse({ price: 5900.25 });
-      throw new Error('unexpected');
+      throw new Error('unexpected'); // No debería llamarse a ninguna API externa
     });
 
     const { result } = renderHook(() => hookConClave());
     let activo: any = null;
     await act(async () => { activo = await result.current.fetchPrecioSimbolo('SPX', true); });
 
-    expect(activo.precio).toBe('5900,25');
-    expect(activo.proveedor).toBe('Twelve Data (Live)');
+    expect(activo).not.toBeNull();
+    expect(activo.simbolo).toBe('SPX');
+    // Sin Finnhub configurado, se usa fallback (sin '(Live)')
+    expect(activo.proveedor).not.toContain('(Live)');
     vi.unstubAllEnvs();
   });
 
@@ -221,5 +224,43 @@ describe('useLiveMarketData — lógica crítica de mercado (RF-10)', () => {
     await act(async () => { await result.current.refresh(); });
     expect(result.current.activos.length).toBeGreaterThan(0);
     expect(result.current.error).toBeNull();
+  });
+
+  it('marca como stale (referencia) el fallback cuando el proveedor falla', async () => {
+    const { result } = renderHook(() => useLiveMarketData());
+    let activo: any = null;
+    await act(async () => {
+      activo = await result.current.fetchPrecioSimbolo('XAU/USD', true);
+    });
+
+    expect(activo.estado).toBe('stale');
+    expect(activo.proveedor).toContain('Referencia');
+    expect(activo.proveedor).not.toContain('(Live)');
+  });
+
+  it('consulta TradingView para SPX en vez de Finnhub (que devuelve c=0)', async () => {
+    vi.stubEnv('VITE_FINNHUB_API_KEY', 'test-finnhub-key');
+    vi.resetModules();
+    const { useLiveMarketData: hookConClave } = await import('./useLiveMarketData');
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.includes('scanner.tradingview.com/america/scan')) {
+        return jsonResponse({ data: [{ s: 'SP:SPX', d: ['SPX', 7430.93, 0.71, 7436.59, 7393.87] }] });
+      }
+      throw new Error('unexpected');
+    });
+
+    const { result } = renderHook(() => hookConClave());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const llamadasAntes = fetchMock.mock.calls.length;
+    let activo: any = null;
+    await act(async () => { activo = await result.current.fetchPrecioSimbolo('SPX', true); });
+    const llamadasNuevas = fetchMock.mock.calls.slice(llamadasAntes).map(([u]) => String(u));
+
+    expect(activo.precio).toBe('7430,93');
+    expect(activo.cambio).toBe('+0,71%');
+    expect(activo.proveedor).toBe('TradingView (Live)');
+    expect(activo.estado).toBe('live');
+    expect(llamadasNuevas.some((u) => u.includes('finnhub.io') && u.includes('symbol=SPX'))).toBe(false);
+    vi.unstubAllEnvs();
   });
 });

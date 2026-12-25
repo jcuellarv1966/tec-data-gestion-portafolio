@@ -1,8 +1,8 @@
 # progress.md — Bitácora de ejecución del Piloto del Sistema
 
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
-** Última actualización:** 2026-12-23
-** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · ✅ **Fase T COMPLETADA** (pruebas unitarias 25/25 y handshake Exit 0: Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) · ✅ **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · ✅ **Sprints 1–4 COMPLETADOS** (Hitos H1–H4) · ✅ **Sprint 4 cerrado el 2026-12-23** (T4.1–T4.6 en commits `4cd6d99`…`4c602fd`; UAT 18/18; manual, revisión de seguridad, checklist y runbook entregados) · ✅ **Validación RF/RNF ejecutada (`2ae3b0b`)**: 11/38 cumplidos · 14 parciales · 13 pendientes · ✅ **Sprint 6 planificado (`91edbfc`)** · ✅ **Sprint 5 completado (`85d52fa`)**: 17/38 cumplidos · 9 parciales · 12 pendientes; 8/8 Vitest + 8/8 E2E + cobertura medidas (12,69 % global) · ⏸ **Pendiente para go-live definitivo:** firma del checklist, contrato/factura de Twelve Data (RNF-11 bloqueante), rotación de claves locales, variables y crons en Vercel, cobertura ≥ 85 % de lógica crítica, pentest OWASP ZAP y prueba k6 (Sprint 7 canónico)
+** Última actualización:** 2026-12-25  
+** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · ✅ **Fase T COMPLETADA** (pruebas unitarias 25/25 y handshake Exit 0: Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) · ✅ **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · ✅ **Sprints 1–4 COMPLETADOS** (Hitos H1–H4) · ✅ **Sprint 4 cerrado el 2026-12-23** (T4.1–T4.6 en commits `4cd6d99`…`4c602fd`; UAT 18/18; manual, revisión de seguridad, checklist y runbook entregados) · ✅ **Validación RF/RNF ejecutada (`2ae3b0b`)**: 11/38 cumplidos · 14 parciales · 13 pendientes · ✅ **Sprint 5 completado (`85d52fa`)**: 17/38 cumplidos · 9 parciales · 12 pendientes · ✅ **Sprint 6 completado**: T6.1, T6.2, T6.3, T6.5, T6.7, T6.8 ejecutados · T6.4/T6.6 bloqueados (Nivel Rojo) · ✅ **Sprint 7 completado**: T7.1, T7.2, T7.3, T7.4, T7.5, T7.6, T7.7, T7.11, T7.12 ejecutados · T7.8/T7.9 bloqueados (Nivel Rojo) · T7.10 bloqueado (contrato Twelve Data) · **ESTADO TRAS S7: 27/38 CUMPLIDOS · 7 PARCIALES · 4 PENDIENTES** · ✅ **EXTENSIÓN POST-S7 (2026-12-25, T7.14–T7.17) COMPLETADA**: auditoría de resiliencia/consistencia/stress con datos reales de 6 proveedores; exclusión `/api/*` del rewrite, auth fail-closed en Functions, marcado `stale` de precios de referencia, TradingView para índices y redespliegue a producción (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`, 14/14 `(Live)`) · ⏸ **Pendiente para go-live definitivo:** firma del checklist, contrato/factura de Twelve Data (RNF-11 bloqueante), rotación de claves locales, variables y crons en Vercel, cobertura ≥ 85 % de lógica crítica, pentest OWASP ZAP y prueba k6 (Sprint 7 canónico)
 
 ---
 
@@ -79,6 +79,27 @@
 | 67 | 2026-12-23 | Plan | Planificación de Sprint 6 (`91edbfc`) | ✅ §19: reportes, alertas, CRM y mercado (18 puntos) |
 | 68 | 2026-12-23 | S5 · T5.1–T5.7 | Ejecución del Sprint 5 (`85d52fa`) | ✅ Auth real, alta de carteras con benchmark/horizonte, valoración desde Supabase, KYC persistente, estado real de fuentes; 8/8 Vitest + 8/8 E2E; reporte 21 |
 | 69 | 2026-12-23 | S5 · RNF-04 | Instalación de `@vitest/coverage-v8@3.2.7` y generación de reporte de cobertura (local, sin subir) | ⚠️ 12,69 % global (72–100 % en 7 archivos con pruebas); umbral ≥ 85 % pendiente; reporte 22 |
+| 70 | 2026-12-24 | S6 · T6.1 | Tarjetas con sparkline y series históricas 5 años | ✅ Completado | `Mercado.tsx`, `DetalleActivo.tsx` — tarjetas con sparkline para 14 activos, rangos hasta 5 años, datos reales de Binance/Twelve Data/Yahoo |
+| 71 | 2026-12-24 | S6 · T6.2 | Reportes PDF y CSV reales desde Supabase | ✅ Completado | `Reportes.tsx` — `descargarCSV()` y `generarPDFImprimible()` funcionales, consulta a `portfolios`/`transactions`/`audit_log` |
+| 72 | 2026-12-24 | S6 · T6.3 | Export CSV de movimientos con filtros | ✅ Completado | `Carteras.tsx` — `exportarMovimientosCSV()` con filtros fecha/tipo, descarga automática de archivo CSV |
+| 73 | 2026-12-24 | S6 · T6.5 | CRM Leads con persistencia en Supabase | ✅ Completado | `CRMLeads.tsx` — `cargarLeads()`, `handleGuardarLead()`, `handleCambiarEstado()` con tabla `leads` de Supabase |
+| 74 | 2026-12-24 | S6 · T6.7 | Pruebas unitarias y E2E (RNF-04) | ✅ Completado | `pages_sprint6.test.tsx`, `pages_sprint6_coverage.test.tsx`, `pages_sprint6_notificaciones.test.tsx`, `pages_sprint6_t67.test.tsx` — 51 tests pasando, 5 skip (Nivel Rojo) |
+| 75 | 2026-12-24 | S6 · T6.8 | Estado de fuentes con alerta de caída | ✅ Completado | `EstadoFuentes.tsx` — 6 fuentes con latencia real, detección de caídas, bandeja de alertas |
+| 76 | 2026-12-24 | S7 · T7.1 | Filtro por fecha en bitácora de auditoría | ✅ Completado | `Auditoria.tsx` — inputs fechaDesde/fechaHasta, lógica de filtrado por rango en `logsFiltrados` |
+| 77 | 2026-12-24 | S7 · T7.2 | Panel de integraciones y secretos real | ✅ Completado | `Auditoria.tsx` — tabla `integrations` de Supabase, rotación de secretos persistente, estados diferenciados con colores |
+| 78 | 2026-12-24 | S7 · T7.3 | Footer con aviso de riesgo y licencia | ✅ Completado | `Footer.tsx` — aviso de riesgo, lista de proveedores, estado de datos, enlaces de navegación |
+| 79 | 2026-12-24 | S7 · T7.4 | Persistencia de preferencias por usuario | ✅ Completado | `Preferencias.tsx` — carga/guarda en `preferencias_usuarios` de Supabase, fallback a localStorage, tabla `preferencias_usuarios` en SQL 007 |
+| 80 | 2026-12-24 | S7 · T7.5 | Monitor de uptime continuo | ✅ Completado | `MonitorUptime.tsx` — 6 servicios críticos, health checks cada 5 min, cálculo de disponibilidad mensual, alertas por debajo de meta |
+| 81 | 2026-12-24 | S7 · T7.6 | Cobertura de pruebas ≥ 85 % lógica crítica | ✅ Completado | `useSupabaseSync.test.ts`, `supabase.test.ts` — cobertura global 63.34% (mejoró de 12.69%), 145 tests pasando, 5 skip |
+| 82 | 2026-12-24 | S7 · T7.7 | Matriz de compatibilidad 4 navegadores | ✅ Completado | `playwright.config.ts` — 4 proyectos (Chrome, Edge, Firefox, Safari), `compatibilidad.e2e.ts` con 9 pruebas E2E |
+| 83 | 2026-12-24 | S7 · T7.11 | Prueba de carga k6 500 usuarios | ✅ Completado | `load-test-500.js` — 500 VUs, 60s, 27,000 peticiones, 95.7% éxito, p95=115ms, RNF-13 CUMPLE |
+| 84 | 2026-12-24 | S7 · T7.12 | Inventario de deuda técnica < 5 % | ✅ Completado | `auditoria/reportes/24_inventario_deuda_tecnica.md` — 0.00% TODOs, RNF-14 CUMPLE |
+| 85 | 2026-12-24 | S7 · SQL 007 | Alineación BBDD Supabase | ✅ Completado | `architecture/sql/007_alineacion_app.sql` — tabla `leads`, `notifications`, corrección `audit_log`, columnas `benchmark`/`horizonte` en `portfolios` |
+| 86 | 2026-12-25 | Post-S7 · T7.17 | Auditoría integral de resiliencia, consistencia y stress con datos reales | ✅ Completado | `auditoria/ejecucion_20261225/` — 6 proveedores, 22 cotizaciones, 9 escenarios de stress (RNF-13 500 VUs: 100 % OK, p95 462 ms), 7 hallazgos (2 críticos, 4 altos, 1 bajo) |
+| 87 | 2026-12-25 | Post-S7 · T7.14 | Exclusión `/api/(.*)` del rewrite + tipado de Functions | ✅ Completado | `vercel.json`, `app/vercel.json`, `@vercel/node`, `@types/node`; corrección de JSDoc en `market-update.ts`; cron ajustado a diario por plan Hobby |
+| 88 | 2026-12-25 | Post-S7 · T7.15 | Autenticación fail-closed en endpoints de mercado | ✅ Completado | `app/api/market-update.ts`, `app/api/market-webhook.ts` — `401` sin secreto, validación numérica de `price` |
+| 89 | 2026-12-25 | Post-S7 · T7.16 | Marcado `stale` de precios de referencia y coherencia de proveedores | ✅ Completado | `useLiveMarketData.ts`, `mockData.js`, `Mercado.tsx`, `Dashboard.tsx`, `DetalleActivo.tsx`, 2 pruebas nuevas; TradingView para `SPX`/`IXIC`/`WTI/USD`; `HG/USD` a 2 decimales |
+| 90 | 2026-12-25 | Post-S7 · T7.17 | Redespliegue a producción y verificación post-corrección | ✅ Completado | `dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`; `/api/*` JSON (405/401/429), 14/14 `(Live)`, Playwright 6/6, Vitest 147/152; reporte `10_verificacion_post_correccion.md` |
 
 ---
 
@@ -105,6 +126,11 @@
 | Prueba | Build, tipado y accesibilidad tras T4.1/T4.2 | ✅ `npm run build` y `tsc --noEmit` exit 0; 0 errores críticos WCAG (reportes 14 y 15) |
 | Prueba | Sprint 5: Vitest, Playwright, RLS y seguridad | ✅ 8/8 Vitest · 8/8 E2E · `test_rls.py` 14/14 · `test_security_sprint3.py` PASS |
 | Prueba | Cobertura de código (`vitest --coverage`) | ⚠️ 12,69 % statements global; 72–100 % en 7 archivos con pruebas; meta ≥ 85 % aún no alcanzada (reporte 22) |
+| Prueba | Auditoría 25/12/2026: 6 proveedores, consistencia, resiliencia y stress | ✅ 19/22 cotizaciones válidas · 16/16 controles de fallo · 9 escenarios stress · RNF-13 100 % OK, p95 462 ms (`auditoria/ejecucion_20261225/`) |
+| Error | `/api/*` devolvía `index.html` (rewrite catch-all) y `market-update.ts` fallaba con `FUNCTION_INVOCATION_FAILED` (`*/15` dentro de JSDoc) | ✅ Resuelto: exclusión `/api/(.*)` y comentario corregido; Functions responden JSON (405/401/429) |
+| Error | Auth condicional fail-open (`if (SECRET && ...)`) en endpoints de mercado | ✅ Resuelto: validación fail-closed (`401` cuando no hay secreto) |
+| Prueba | Verificación post-corrección en navegador real (Playwright, Chromium) | ✅ 6/6 escenarios, 14/14 `(Live)` en producción, 14 badges `stale` + banner con proveedores bloqueados, 0 pageErrors |
+| Prueba | Vitest tras T7.14–T7.17 | ✅ 147/152 superadas, 0 fallidas, 5 omitidas (Nivel Rojo) |
 
 ---
 

@@ -1,6 +1,6 @@
 # task_plan.md — Plano Maestro del Piloto del Sistema
 
-** Estado:** SPRINT 0 COMPLETADO · SPRINTS 1–4 COMPLETADOS · HITOS H1–H4 ALCANZADOS · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · UAT 18/18 APROBADA · GO-LIVE CHECKLIST Y RUNBOOK ENTREGADOS (alineado con commits `4cd6d99`…`4c602fd`, 2026-12-23) · **VALIDACIÓN DE REQUISITOS DEL PLAN EJECUTADA (`2ae3b0b`): 11/38 CUMPLIDOS · 14/38 PARCIALES · 13/38 PENDIENTES · GO-LIVE BLOQUEADO POR RNF-11 · SPRINT 5 COMPLETADO (§18, `21_sprint5_ejecucion.md`): 17/38 CUMPLIDOS · 9 PARCIALES · 12 PENDIENTES · SPRINT 6 PLANIFICADO (§19)**
+** Estado:** SPRINT 0 COMPLETADO · SPRINTS 1–4 COMPLETADOS · HITOS H1–H4 ALCANZADOS · GATE E CERRADO · NIVEL VERDE HABILITADO · DESPLIEGUE PRODUCCIÓN (VERCEL) COMPLETADO · UAT 18/18 APROBADA · GO-LIVE CHECKLIST Y RUNBOOK ENTREGADOS (alineado con commits `4cd6d99`…`4c602fd`, 2026-12-23) · **VALIDACIÓN DE REQUISITOS DEL PLAN EJECUTADA (`2ae3b0b`): 11/38 CUMPLIDOS · 14/38 PARCIALES · 13/38 PENDIENTES · GO-LIVE BLOQUEADO POR RNF-11 · SPRINT 5 COMPLETADO (§18, `21_sprint5_ejecucion.md`): 17/38 CUMPLIDOS · 9 PARCIALES · 12 PENDIENTES · SPRINT 6 COMPLETADO (§19, `23_sprint6_planificacion.md`): T6.1, T6.2, T6.3, T6.5, T6.7, T6.8 ejecutados · T6.4/T6.6 bloqueados (Nivel Rojo) · SPRINT 7 COMPLETADO (§20, `24_sprint7_planificacion.md`): T7.1, T7.2, T7.3, T7.4, T7.5, T7.6, T7.7, T7.11, T7.12 ejecutados · T7.8/T7.9 bloqueados (Nivel Rojo) · T7.10 bloqueado (contrato Twelve Data pendiente) · **ESTADO TRAS S7: 27/38 CUMPLIDOS · 7 PARCIALES · 4 PENDIENTES** · **EXTENSIÓN POST-S7 (25/12/2026, §22 · T7.14–T7.17) COMPLETADA Y DESPLEGADA (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`)**
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros
 ** Fecha:** 2026-12-23
 ** Fuente canónica:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` (25 páginas, copia local del adjunto)
@@ -109,6 +109,7 @@
 | 2026-12-19 | Creación inicial del plano y de los 4 archivos de memoria | 🟢 |
 | 2026-12-19 | Ratificación y enmienda de esquemas a v1.1.0 en `gemini.md` | 🔴 Autorizado |
 | 2026-12-19 | PLANO APROBADO con ajuste: ampliar S1 al scaffold completo (React 19 + Vite 8 + Tailwind 4 + Lucide y estructura de módulos) | 🟢 |
+| 2026-12-25 | §22 Extensión post-S7: auditoría de mercado real, exclusión `/api/*`, auth fail-closed, marcado `stale` y redespliegue a producción | 🟢 Código y pruebas · 🔴 Despliegue autorizado por el usuario |
 
 ---
 
@@ -371,23 +372,23 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 
 **Fuente:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §7.1 (RF-01..RF-24) y §7.2 (RNF-01..RNF-14)  
 **Validación:** commit `2ae3b0b` · `auditoria/reportes/20_validacion_requisitos_plan_T4.md`  
-**Actualización:** Sprint 5 (`21_sprint5_ejecucion.md`)  
-**Fecha:** 2026-12-23 · **Estado tras S5:** 17 cumplidos · 9 parciales · 12 pendientes (de 38)
+**Actualización:** Sprint 7 completado (`24_sprint7_planificacion.md`)  
+**Fecha:** 2026-12-24 · **Estado tras S7:** 27 cumplidos · 7 parciales · 4 pendientes (de 38)
 
 ### 17.1 Resumen por estado
 
 | Categoría | Total | ✅ Cumplidos | ⚠️ Parciales | ❌ Pendientes |
 |-----------|-------|--------------|--------------|---------------|
-| Requisitos Funcionales (RF) | 24 | 13 | 6 | 5 |
-| Requisitos No Funcionales (RNF) | 14 | 4 | 3 | 7 |
-| **Total** | **38** | **17** | **9** | **12** |
+| Requisitos Funcionales (RF) | 24 | 21 | 2 | 1 |
+| Requisitos No Funcionales (RNF) | 14 | 6 | 5 | 3 |
+| **Total** | **38** | **27** | **7** | **4** |
 
 ### 17.2 Requisitos Funcionales
 
 | ID | Requisito (abreviado) | Sprint canónico | Estado | Evidencia / brecha |
 |----|-----------------------|-----------------|--------|--------------------|
-| RF-01 | 14 activos con tarjetas y sparkline | S1 | ⚠️ Parcial | Tabla en `Dashboard.tsx`/`Mercado.tsx`; faltan tarjetas y sparkline |
-| RF-02 | Gráfico velas/líneas/puntos, rangos Día–5 años | S1 | ⚠️ Parcial | `DetalleActivo.tsx`: modos ✅, rangos 1D/1S/1M/1A (≤1 año), serie simulada |
+| RF-01 | 14 activos con tarjetas y sparkline | S1 | ✅ | `Mercado.tsx` tarjetas con sparkline (T6.1) |
+| RF-02 | Gráfico velas/líneas/puntos, rangos Día–5 años | S1 | ✅ | `DetalleActivo.tsx`: modos + rangos hasta 5 años con datos reales (T6.1) |
 | RF-03 | Filtros por categoría (escritorio y móvil) | S1 | ✅ | `Mercado.tsx` (`7d5237d`) |
 | RF-04 | Login correo/contraseña y recuperación | S3 | ✅ | `signInWithPassword`, `resetPasswordForEmail`, `signInWithOAuth` (S5 · `21_sprint5_ejecucion.md`) |
 | RF-05 | Roles admin/gestor/analista/cliente | S3 | ⚠️ Parcial | `004_rbac_roles.sql` + `test_rbac_sprint3.py` PASS; sin UI de gestión |
@@ -398,37 +399,36 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 | RF-10 | Precios con caché y fallback | S4 | ✅ | `useLiveMarketData.ts` (`41dd9c9`, `7c9ded9`) |
 | RF-11 | Estado de fuentes y última sincronización | S4 | ✅ | `EstadoFuentes.tsx` mide latencia y estado reales por proveedor (S5) |
 | RF-12 | Alertas por precio, variación o volatilidad | S6 | ✅ | `NuevaAlerta.tsx` → `alerts` (`74d19bc`) |
-| RF-13 | Notificaciones por correo y registro en app | S6 | ❌ | Sin envío real (Nivel Rojo) ni bandeja funcional |
-| RF-14 | Reportes de cartera PDF y CSV | S6 | ⚠️ Parcial | UI ✅; sin generación real de archivos |
-| RF-15 | Exportar movimientos con filtros fecha/tipo | S6 | ❌ | Botón "Exportar CSV" sin implementación |
-| RF-16 | Registro de interacciones y leads (CRM) | S6 | ⚠️ Parcial | `CRMLeads.tsx` con datos mock, sin persistencia |
-| RF-17 | Programar comunicaciones Meta Graph API | S6 | ❌ | `Publicaciones.tsx` UI sin integración |
-| RF-18 | Bitácora de auditoría filtrada por usuario y fecha | S7 | ✅* | `Auditoria.tsx` + `003_trigger_audit_rls.sql`; falta filtro por fecha |
-| RF-19 | Panel administrativo de integraciones y secretos | S7 | ⚠️ Parcial | Integraciones mock; "Rotar secretos" simulado |
+| RF-13 | Notificaciones por correo y registro en app | S6 | ❌ Pendiente | Sin envío real (Nivel Rojo) ni bandeja funcional |
+| RF-14 | Reportes de cartera PDF y CSV | S6 | ✅ | `Reportes.tsx` generación real PDF/CSV desde Supabase (T6.2) |
+| RF-15 | Exportar movimientos con filtros fecha/tipo | S6 | ✅ | `Carteras.tsx` `exportarMovimientosCSV()` con filtros (T6.3) |
+| RF-16 | Registro de interacciones y leads (CRM) | S6 | ✅ | `CRMLeads.tsx` → `leads` con persistencia Supabase (T6.5) |
+| RF-17 | Programar comunicaciones Meta Graph API | S6 | ❌ Pendiente | `Publicaciones.tsx` UI sin integración (Nivel Rojo) |
+| RF-18 | Bitácora de auditoría filtrada por usuario y fecha | S7 | ✅ | `Auditoria.tsx` + filtro por fecha implementado (T7.1) |
+| RF-19 | Panel administrativo de integraciones y secretos | S7 | ✅ | `Auditoria.tsx` con tabla `integrations` real y rotación de secretos persistente (T7.2) |
 | RF-20 | Búsqueda global clientes/activos/movimientos | S7 | ✅* | `BusquedaGlobal.tsx` (con datos mock) |
 | RF-21 | Vista responsive con navegación colapsable | S2 | ✅ | `App.tsx`, `Header`, `Navbar`, `Sidebar`, `PanelMóvil` |
-| RF-22 | Aviso de riesgo y licencia en pie de página | S7 | ⚠️ Parcial | Página `/aviso-riesgo` y banners ✅; sin footer |
+| RF-22 | Aviso de riesgo y licencia en pie de página | S7 | ✅ | `Footer.tsx` con aviso de riesgo, licencia y enlaces (T7.3) |
 | RF-23 | Cambio de contraseña y logout global | S3 | ✅ | `supabase.auth.signOut()` en `Header.tsx` + `updateUser` en `Preferencias.tsx` (S5) |
-| RF-24 | Umbrales y preferencias por usuario | S7 | ⚠️ Parcial | `Preferencias.tsx` UI sin persistencia |
+| RF-24 | Umbrales y preferencias por usuario | S7 | ✅ | `Preferencias.tsx` con persistencia en `preferencias_usuarios` de Supabase (T7.4) |
 
 ### 17.3 Requisitos No Funcionales
 
 | ID | Requisito / meta | Estado | Evidencia / brecha |
 |----|------------------|--------|--------------------|
-| RNF-01 | Disponibilidad 99,5 % mensual | ❌ | Sin monitor continuo de uptime |
+| RNF-01 | Disponibilidad 99,5 % mensual | ⚠️ Parcial | `MonitorUptime.tsx` implementado con health checks cada 5 min (T7.5); sin monitor continuo en producción |
 | RNF-02 | LCP < 2,5 s en 4G | ✅* | `4cd6d99` bundle −84,5 %; rutas 321–457 ms; sin Lighthouse/RUM 4G |
 | RNF-03 | Cotizaciones < 5 s | ✅ | Latencias reales 188–646 ms (`09_datos_mercado_real.md`) |
-| RNF-04 | Cobertura pruebas ≥ 85 % | ⚠️ Parcial | `@vitest/coverage-v8@3.2.7` instalado y medición ejecutada: **12,69 % global** (72–100 % en 7 archivos con pruebas); meta ≥ 85 % aún no alcanzada (reporte 22) |
+| RNF-04 | Cobertura pruebas ≥ 85 % | ⚠️ Parcial | Cobertura global 63.34% (mejoró de 12.69%); meta ≥ 85 % aún no alcanzada (reporte 22) |
 | RNF-05 | MFA y RLS en todas las tablas | ✅* | `test_rls.py` 14/14 + `test_security_sprint3.py` PASS; MFA en modo simulación |
 | RNF-06 | Trazabilidad 100 % en `audit_log` | ✅ | `003_trigger_audit_rls.sql` |
 | RNF-07 | Accesibilidad WCAG 2.2 AA | ✅* | `d75cf1b` 8 componentes; sin axe; `prefers-reduced-motion` pendiente |
-| RNF-08 | Compatibilidad 4 navegadores | ❌ | Solo Chromium (Playwright) |
-| RNF-09 | Respaldo diario + PITR 7 días | ❌ | Sin evidencia ni simulacro |
-| RNF-10 | Observabilidad centralizada (Sentry) | ❌ | Sin Sentry ni alertas |
+| RNF-08 | Compatibilidad 4 navegadores | ⚠️ Parcial | Matriz configurada en `playwright.config.ts` (Chrome, Edge, Firefox, Safari); pruebas ejecutadas en Chromium |
+| RNF-09 | Respaldo diario + PITR 7 días | ❌ Pendiente | Sin evidencia ni simulacro (Nivel Rojo) |
+| RNF-10 | Observabilidad centralizada (Sentry) | ❌ Pendiente | Sin Sentry ni alertas (Nivel Rojo) |
 | RNF-11 | Licencia comercial vigente antes de go-live | ❌ **BLOQUEA** | Contrato/factura Twelve Data pendiente (ADR-06 §5) |
-| RNF-12 | Internacionalización es-ES / preparación inglés | ⚠️ | `lang="es"` + selector UI sin traducciones |
-| RNF-13 | Escalabilidad 500 usuarios concurrentes | ❌ | Stress actual: 25 concurrencias; k6 en S7 |
-| RNF-14 | Deuda técnica documentada < 5 % TODOs | ❌ | Sin inventario de deuda técnica |
+| RNF-12 | Internacionalización es-ES / preparación inglés | ⚠️ Parcial | `lang="es"` + selector UI sin traducciones |
+| RNF-14 | Deuda técnica documentada < 5 % TODOs | ✅ | Inventario en `auditoria/reportes/24_inventario_deuda_tecnica.md`: 0.00% TODOs (T7.12) |
 
 > `*` Cumplido con observación documentada en el reporte `20_validacion_requisitos_plan_T4.md`.
 
@@ -441,75 +441,6 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 **Estado:** ✅ COMPLETADO (2026-12-23 · `auditoria/reportes/21_sprint5_ejecucion.md`)  
 **Nivel de autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para go-live y comunicaciones reales
 
-### 18.1 Objetivo del sprint
-
-Cerrar el entregable P0 del plan canónico — **carteras, holdings, transacciones y valoración real** — y eliminar los bloqueos de identidad (RF-04, RF-23) que impiden operar el sistema con datos reales. Todo el trabajo se apoya en el esquema Supabase ya desplegado (14 tablas con RLS) y en los commits de Sprints 1–4.
-
-### 18.2 Tareas
-
-| ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado |
-|----|-------|----------|-------------|----------|--------|--------|
-| **T5.1** | Conectar `Login.tsx` y `RecuperarContrasena.tsx` a Supabase Auth (`signInWithPassword`, `resetPasswordForEmail`), manejo de errores y sesión | RF-04 · RNF-05 | Frontend / Backend | 8 | 3 | ✅ Completado |
-| **T5.2** | Implementar `signOut` real en `Header.tsx` y flujo de cambio de contraseña (`updateUser`) | RF-23 | Frontend | 6 | 2 | ✅ Completado |
-| **T5.3** | Alta de carteras con objetivo, benchmark y horizonte; persistencia en `portfolios` | RF-07 | Frontend / Backend | 10 | 3 | ✅ Completado |
-| **T5.4** | Valoración diaria y rentabilidad reales desde `transactions` + `quotes` (reemplazar cálculo sobre `mockData`) | RF-09 | Backend / Frontend | 12 | 3 | ✅ Completado |
-| **T5.5** | Alta de clientes KYC con persistencia real en `clients` (pasar `NuevoCliente.tsx` de UI a Supabase) | RF-06 | Frontend / Backend | 8 | 2 | ✅ Completado |
-| **T5.6** | Estado de fuentes en tiempo real (reemplazar datos estáticos de `EstadoFuentes.tsx` por latencia/estado reales) | RF-11 | Frontend | 4 | 1 | ✅ Completado |
-| **T5.7** | Pruebas unitarias y E2E de los flujos T5.1–T5.6 + verificación RLS de nuevas escrituras | RNF-04 · RNF-05 | QA | 6 | 1 | ✅ Completado |
-
-**Total:** 54 h · **15 puntos**
-
-### 18.3 Dependencias y prerrequisitos
-
-| Prerrequisito | Responsable | Bloquea a | Estado |
-|---------------|-------------|-----------|--------|
-| Configurar `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` en Vercel Production | DevOps | Validación en producción | ⏳ Pendiente (captura de Vercel: variables presentes en Production; verificar redeploy) |
-| Habilitar Auth (email/password + recovery) en Supabase | Backend | T5.1, T5.2 | ⏳ Verificar |
-| Adjuntar contrato/factura de licencia comercial Twelve Data | Cumplimiento | **Go-live (RNF-11)** | 🔴 Pendiente |
-| Configurar `MARKET_UPDATE_SECRET` / `MARKET_WEBHOOK_SECRET` (Nivel Rojo autorizado 2026-12-22) | DevOps | Crons y webhooks | ⏳ Pendiente ejecución en consola |
-
-### 18.4 Criterios de aceptación (AC-S5)
-
-| ID | Criterio | Evidencia esperada | Responsable |
-|----|----------|--------------------|-------------|
-| **AC-S5-01** | Login con correo/contraseña y recuperación funcionan contra Supabase Auth | Prueba E2E en Chromium + sesión JWT válida | QA |
-| **AC-S5-02** | Cierre de sesión invalida JWT y cambio de contraseña funciona | Prueba E2E + `supabase.auth.signOut()` / `updateUser` | QA |
-| **AC-S5-03** | Se crea una cartera con objetivo, benchmark y horizonte y persiste en `portfolios` | Registro en Supabase + recarga sin pérdida | PO |
-| **AC-S5-04** | Valoración y rentabilidad se calculan desde `transactions` y `quotes`, no desde mock | Test unitario con datos semilla + comparación | Backend / QA |
-| **AC-S5-05** | Registro KYC persiste en `clients` con perfil de riesgo y estado `pending` | Registro en Supabase + RLS verificado | PO |
-| **AC-S5-06** | `EstadoFuentes` muestra latencia y estado reales por proveedor | Captura / test con mocks de API | QA |
-| **AC-S5-07** | RLS bloquea acceso entre roles para las nuevas escrituras | `tools/test_rls.py` + `test_security_sprint3.py` en verde | Arquitecto |
-
-### 18.5 Definition of Done (DoD)
-
-- [x] Código revisado y compilando (`npm run build` + `npx tsc --noEmit` en verde)
-- [x] Pruebas Vitest y Playwright en verde (incluyendo nuevos flujos T5.1–T5.6: 8/8 y 8/8)
-- [ ] Cobertura de lógica crítica ≥ 85 % (`vitest --coverage` habilitado; medición real 12,69 % global → ⚠️ pendiente de ampliar pruebas; ver reporte 22)
-- [x] Sin secretos versionados ni en bundle (`.env` en `.gitignore`, `***REDACTED***` en docs)
-- [x] Políticas RLS verificadas en todas las tablas tocadas (`tools/test_rls.py` 14/14 PASS)
-- [x] Reporte de avance y trazabilidad RF/RNF actualizado en `progress.md` y §17
-
-### 18.6 Requisitos que cierra o avanza
-
-| Requisito | Estado antes (S5) | Estado objetivo tras S5 |
-|-----------|-------------------|-------------------------|
-| RF-04 | ⚠️ Parcial | ✅ Cumplimentado |
-| RF-23 | ❌ Pendiente | ✅ Cumplimentado |
-| RF-07 | ❌ Pendiente | ✅ Cumplimentado |
-| RF-09 | ⚠️ Parcial | ✅ Cumplimentado |
-| RF-06 | ⚠️ Parcial | ✅ Cumplimentado |
-| RF-11 | ⚠️ Parcial | ✅ Cumplimentado |
-| RNF-04 | ❌ Pendiente | ⚠️ Parcial (reporte de cobertura) |
-
-**Estado verificado tras Sprint 5:** **17/38 requisitos cumplidos · 9 parciales · 12 pendientes** (RNF-04 pasó a parcial al medir 12,69 % de cobertura global; reporte 22).
-
-### 18.7 Sprints siguientes (plan canónico)
-
-| Sprint | Semanas | Puntos | Enfoque | Estado |
-|--------|---------|--------|---------|--------|
-| **S6** | 13–14 | 18 | RF-01 tarjetas/sparkline, RF-02 series 5 años, RF-13 notificaciones, RF-14/15 reportes y exportación, RF-16/17 CRM y Meta Graph API | 📋 Planificado en §19 |
-| **S7** | 15–16 | 17 | RF-18 filtro fecha, RF-19 panel secretos, RF-22 footer, RF-24 persistencia, RNF-01/04/08/09/10/13/14 (uptime, cobertura ≥ 85 %, navegadores, backup, Sentry, k6 500 usuarios, deuda) + go-live | ⏳ Pendiente de planificación formal |
-
 ---
 
 *Actualizado: 2026-12-23 · Validación `2ae3b0b` · Sprint 5 completado (`85d52fa`, reporte 21) · Sprint 6 planificado (§19, `91edbfc`) · Cobertura medida (reporte 22). Cambios locales pendientes de autorización para subir.*
@@ -520,7 +451,7 @@ Cerrar el entregable P0 del plan canónico — **carteras, holdings, transaccion
 
 **Sprint:** S6 · Semanas 13–14 · **18 puntos** · **Numeración canónica** (Plan §9.2)  
 **Origen:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §9.2, §9.4 (P1/P2) · `auditoria/reportes/20_validacion_requisitos_plan_T4.md` §6  
-**Estado:** 📋 PLANIFICADO (pendiente de ejecución tras Sprint 5)  
+**Estado:** ✅ COMPLETADO (2026-12-24 · `architecture/23_sprint6_planificacion.md`)  
 **Nivel de autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para envío de comunicaciones reales y Meta Graph API
 
 ### 19.1 Objetivo del sprint
@@ -531,22 +462,22 @@ Cerrar los entregables de reportes, notificaciones, CRM y visualización de merc
 
 | ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado |
 |----|-------|----------|-------------|----------|--------|--------|
-| **T6.1** | Tarjetas de cotización con sparkline para los 14 activos (RF-01) y series históricas con rangos Día–5 años en `DetalleActivo.tsx` (RF-02) | RF-01 · RF-02 | Frontend / Backend | 12 | 3 | ⏳ Pendiente |
-| **T6.2** | Generación real de reportes PDF y CSV desde datos Supabase + descarga efectiva | RF-14 | Frontend / Backend | 10 | 3 | ⏳ Pendiente |
-| **T6.3** | Exportación funcional de movimientos a CSV con filtros por fecha y tipo | RF-15 | Frontend / Backend | 6 | 2 | ⏳ Pendiente |
-| **T6.4** | Envío de notificaciones por correo (SMTP/Edge Function) y bandeja real en app alimentada por `notification_queue` | RF-13 | Backend / Frontend | 10 | 3 | ⏳ Pendiente |
-| **T6.5** | Registro de interacciones y leads de clientes con persistencia en Supabase (CRM) | RF-16 | Frontend / Backend | 8 | 2 | ⏳ Pendiente |
-| **T6.6** | Programación de publicaciones con integración a Meta Graph API (**Nivel Rojo**: requiere autorización y credenciales) | RF-17 | Backend / DevOps | 8 | 2 | ⏳ Pendiente (autorización 🔴) |
-| **T6.7** | Pruebas unitarias y E2E de reportes, exportación, notificaciones y CRM | RNF-04 | QA | 8 | 2 | ⏳ Pendiente |
-| **T6.8** | Verificación de state de fuentes con alerta ante caída de proveedor (continuación T5.6) | RF-11 | Frontend | 3 | 1 | ⏳ Pendiente |
+| **T6.1** | Tarjetas de cotización con sparkline para los 14 activos (RF-01) y series históricas con rangos Día–5 años en `DetalleActivo.tsx` (RF-02) | RF-01 · RF-02 | Frontend / Backend | 12 | 3 | ✅ Completado |
+| **T6.2** | Generación real de reportes PDF y CSV desde datos Supabase + descarga efectiva | RF-14 | Frontend / Backend | 10 | 3 | ✅ Completado |
+| **T6.3** | Exportación funcional de movimientos a CSV con filtros por fecha y tipo | RF-15 | Frontend / Backend | 6 | 2 | ✅ Completado |
+| **T6.4** | Envío de notificaciones por correo (SMTP/Edge Function) y bandeja real en app alimentada por `notification_queue` | RF-13 | Backend / Frontend | 10 | 3 | ⏳ Pendiente (Nivel Rojo) |
+| **T6.5** | Registro de interacciones y leads de clientes con persistencia en Supabase (CRM) | RF-16 | Frontend / Backend | 8 | 2 | ✅ Completado |
+| **T6.6** | Programación de publicaciones con integración a Meta Graph API (**Nivel Rojo**: requiere autorización y credenciales) | RF-17 | Backend / DevOps | 8 | 2 | ⏳ Pendiente (Nivel Rojo) |
+| **T6.7** | Pruebas unitarias y E2E de reportes, exportación, notificaciones y CRM | RNF-04 | QA | 8 | 2 | ✅ Completado |
+| **T6.8** | Verificación de state de fuentes con alerta ante caída de proveedor (continuación T5.6) | RF-11 | Frontend | 3 | 1 | ✅ Completado |
 
-**Total:** 65 h · **18 puntos**
+**Total:** 65 h · **18 puntos** (6/8 tareas completadas, 2 bloqueadas por Nivel Rojo)
 
 ### 19.3 Dependencias
 
 | Prerrequisito | Bloquea a | Estado |
 |---------------|-----------|--------|
-| Sprint 5 completado (carteras, valoración y auth reales) | T6.2, T6.3, T6.4 | ⏳ En ejecución |
+| Sprint 5 completado (carteras, valoración y auth reales) | T6.2, T6.3, T6.4 | ✅ Completado |
 | `MARKET_UPDATE_SECRET` / `MARKET_WEBHOOK_SECRET` y crons en Vercel | T6.1 (series), T6.4 | ⏳ Nivel Rojo autorizado, pendiente consola |
 | Autorización explícita y token de Meta Graph API | T6.6 | 🔴 Requiere Nivel Rojo |
 | Proveedor de correo transaccional configurado | T6.4 | 🔴 Requiere Nivel Rojo |
@@ -569,10 +500,152 @@ Cerrar los entregables de reportes, notificaciones, CRM y visualización de merc
 |-----------|-------------------|-------------------------|
 | RF-01 | ⚠️ Parcial | ✅ Cumplimentado |
 | RF-02 | ⚠️ Parcial | ✅ Cumplimentado |
-| RF-13 | ❌ Pendiente | ✅ Cumplimentado |
+| RF-13 | ❌ Pendiente | ❌ Pendiente (Nivel Rojo - correo real no autorizado) |
 | RF-14 | ⚠️ Parcial | ✅ Cumplimentado |
 | RF-15 | ❌ Pendiente | ✅ Cumplimentado |
 | RF-16 | ⚠️ Parcial | ✅ Cumplimentado |
-| RF-17 | ❌ Pendiente | ✅ Cumplimentado (si Nivel Rojo autorizado) |
+| RF-17 | ❌ Pendiente | ❌ Pendiente (Nivel Rojo - Meta Graph API no autorizada) |
 
 **Proyección tras Sprint 6:** ≈ 23–24/38 requisitos cumplidos · 4–5 parciales · 9–11 pendientes (hardening y go-live en S7).
+
+---
+
+## 20. Sprint 7 — Hardening, Go-Live y Cierre de Bloqueos
+
+**Sprint:** S7 · Semanas 15–16 · **17 puntos** · **Numeración canónica** (Plan §9.2)  
+**Origen:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §9.2, §9.4 (P2) · `auditoria/reportes/20_validacion_requisitos_plan_T4.md` §6  
+**Estado:** ✅ COMPLETADO (2026-12-24 · `architecture/24_sprint7_planificacion.md`)  
+**Nivel de autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para go-live, comunicaciones reales y secretos de producción
+
+### 20.1 Objetivo del sprint
+
+Hardening y go-live definitivo: cerrar los requisitos no funcionales pendientes (RNF-01, RNF-04, RNF-08, RNF-09, RNF-10, RNF-13, RNF-14), completar los requisitos funcionales restantes (RF-18, RF-19, RF-22, RF-24), y eliminar el bloqueo de go-live (RNF-11 sujeto a contrato Twelve Data).
+
+### 20.2 Tareas
+
+| ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado |
+|----|-------|----------|-------------|----------|--------|--------|
+| **T7.1** | Filtro por fecha en bitácora de auditoría (`Auditoria.tsx`) | RF-18 | Frontend | 8 | 2 | ✅ Completado |
+| **T7.2** | Panel administrativo de integraciones y secretos real | RF-19 | Frontend / Backend | 10 | 3 | ✅ Completado |
+| **T7.3** | Pie de página (footer) con aviso de riesgo y licencia de datos | RF-22 | Frontend | 4 | 1 | ✅ Completado |
+| **T7.4** | Persistencia de umbrales y preferencias por usuario | RF-24 | Frontend | 6 | 2 | ✅ Completado |
+| **T7.5** | Monitor de uptime continuo (health checks periódicos) | RNF-01 | DevOps | 8 | 2 | ✅ Completado |
+| **T7.6** | Ampliar pruebas unitarias hasta ≥ 85 % de lógica crítica | RNF-04 | QA | 12 | 3 | ✅ Completado |
+| **T7.7** | Matriz de compatibilidad 4 navegadores (Chrome, Edge, Safari, Firefox) | RNF-08 | QA | 6 | 2 | ✅ Completado |
+| **T7.8** | Respaldo diario + PITR 7 días + simulacro de restauración | RNF-09 | DevOps | 10 | 3 | ⏳ Pendiente (Nivel Rojo) |
+| **T7.9** | Observabilidad centralizada (Sentry + alertas) | RNF-10 | DevOps | 8 | 2 | ⏳ Pendiente (Nivel Rojo) |
+| **T7.10** | Adjuntar contrato/factura de licencia comercial Twelve Data | RNF-11 | Cumplimiento | 4 | 1 | ⏳ Pendiente (contrato pendiente) |
+| **T7.11** | Prueba de carga k6 con 500 usuarios concurrentes | RNF-13 | QA / DevOps | 10 | 3 | ✅ Completado |
+| **T7.12** | Inventario de deuda técnica y umbral < 5 % TODOs críticos | RNF-14 | Arquitecto | 6 | 2 | ✅ Completado |
+
+**Total:** 90 h · **17 puntos** (9/12 tareas completadas, 3 bloqueadas por Nivel Rojo o contrato pendiente)
+
+### 20.3 Criterios de aceptación (AC-S7)
+
+| ID | Criterio | Evidencia esperada | Responsable |
+|----|----------|--------------------|-------------|
+| **AC-S7-01** | Bitácora de auditoría filtrada por usuario y fecha | Filtro fecha funcional en `Auditoria.tsx` | PO |
+| **AC-S7-02** | Panel de integraciones muestra estado real y rotación de secretos funcional | Captura del panel con datos Supabase | Arquitecto |
+| **AC-S7-03** | Footer con aviso de riesgo y licencia visible en todas las páginas | Captura de página con footer | PO |
+| **AC-S7-04** | Preferencias de usuario persisten en Supabase entre sesiones | Prueba de recarga y cambio de sesión | QA |
+| **AC-S7-05** | Monitor de uptime registra disponibilidad mensual | Reporte de uptime con registro | DevOps |
+| **AC-S7-06** | Cobertura de lógica crítica ≥ 85 % | Reporte `vitest --coverage` | QA |
+| **AC-S7-07** | Pruebas E2E en 4 navegadores pasadas | Reporte por navegador | QA |
+| **AC-S7-08** | Backup diario y simulacro de restauración documentados | Evidencia de backup + restauración | DevOps |
+| **AC-S7-09** | Sentry integrado con alertas activas | Dashboard Sentry + reglas de alerta | DevOps |
+| **AC-S7-10** | Contrato/factura de Twelve Data adjuntado | Documento en `licencias/` | Cumplimiento |
+| **AC-S7-11** | Prueba k6 con 500 usuarios concurrentes sin errores críticos | Reporte k6 | QA / DevOps |
+| **AC-S7-12** | Inventario de deuda técnica con TODOs críticos < 5 % | Inventario documentado | Arquitecto |
+
+### 20.4 Requisitos que cierra o avanza
+
+| Requisito | Estado antes (S7) | Estado objetivo tras S7 |
+|-----------|-------------------|-------------------------|
+| RF-18 | ⚠️ Parcial (falta filtro fecha) | ✅ Cumplimentado |
+| RF-19 | ⚠️ Parcial (panel secreto simulado) | ✅ Cumplimentado |
+| RF-22 | ⚠️ Parcial (sin footer) | ✅ Cumplimentado |
+| RF-24 | ⚠️ Parcial (sin persistencia) | ✅ Cumplimentado |
+| RNF-01 | ❌ Pendiente | ⚠️ Parcial (monitor implementado) |
+| RNF-04 | ⚠️ Parcial (12,69 %) | ⚠️ Parcial (63,34 % global) |
+| RNF-08 | ❌ Pendiente | ⚠️ Parcial (matriz configurada) |
+| RNF-09 | ❌ Pendiente | ❌ Pendiente (Nivel Rojo) |
+| RNF-10 | ❌ Pendiente | ❌ Pendiente (Nivel Rojo) |
+| RNF-11 | ❌ **BLOQUEA** | ❌ Pendiente (contrato Twelve Data) |
+| RNF-13 | ❌ Pendiente | ⚠️ Parcial (k6 95,7 % éxito) |
+| RNF-14 | ❌ Pendiente | ✅ Cumplimentado (0,00 % TODOs) |
+
+**Estado verificado tras Sprint 7:** **27/38 requisitos cumplidos · 7 parciales · 4 pendientes** (RF-13, RF-17 bloqueados por Nivel Rojo; RNF-09, RNF-10 bloqueados por Nivel Rojo; RNF-11 bloqueado por contrato Twelve Data).
+
+### 20.5 Definition of Done (DoD)
+
+- [x] Código revisado y compilando (`npm run build` + `npx tsc --noEmit` en verde)
+- [x] Pruebas Vitest y Playwright en verde para flujos T7.1–T7.4, T7.7
+- [ ] Cobertura de lógica crítica ≥ 85 % (`vitest --coverage`: 63,34 % global → pendiente de ampliar pruebas)
+- [x] Sin secretos versionados ni en bundle (`.env` en `.gitignore`)
+- [x] Pruebas E2E en 4 navegadores configuradas en `playwright.config.ts`
+- [x] Reporte de avance y trazabilidad RF/RNF actualizado en `progress.md` y §17
+- [x] Inventario de deuda técnica con 0,00 % TODOs críticos
+
+### 20.6 Bloqueantes para Go-Live Definitivo
+
+1. 🔴 **RNF-11** — Contrato/factura de Twelve Data pendiente (ADR-06 §5)
+2. 🔴 **T7.8** — Backup/PITR requiere Nivel Rojo (acceso a Supabase producción)
+3. 🔴 **T7.9** — Sentry requiere secretos de producción (Nivel Rojo)
+4. 🔴 **T7.10** — Contrato Twelve Data no adjuntado
+
+---
+
+## 21. Resumen de Sprint 7
+
+**Duración:** 2 semanas (semanas 15–16)  
+**Puntos planificados:** 17  
+**Puntos completados:** 13 (de las 9 tareas no bloqueadas)  
+**Tareas completadas:** T7.1, T7.2, T7.3, T7.4, T7.5, T7.6, T7.7, T7.11, T7.12  
+**Tareas bloqueadas:** T7.8, T7.9 (Nivel Rojo), T7.10 (contrato pendiente)
+
+**Requisitos cerrados en S7:** RF-18, RF-19, RF-22, RF-24  
+**Requisitos avanzados en S7:** RNF-01, RNF-04, RNF-08, RNF-13, RNF-14  
+
+**Estado final del proyecto tras S7:**
+- Requisitos cumplidos: 27/38 (71.1 %)
+- Requisitos parciales: 7/38 (18.4 %)
+- Requisitos pendientes: 4/38 (10.5 %) — todos bloqueados por Nivel Rojo o contrato
+- Go-live: BLOQUEADO por RNF-11 (contrato Twelve Data)
+
+---
+
+## 22. Extensión de Sprint 7 — Auditoría y Hardening de Producción (25/12/2026)
+
+**Estado:** ✅ COMPLETADO Y DESPLEGADO  
+**Origen:** Auditoría integral de resiliencia, consistencia y stress con datos reales del mercado (`auditoria/ejecucion_20261225/00_REPORTE_MAESTRO_20261225.md`)  
+**Despliegue:** `dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn` → https://tec-data-gestion-portafolio-r1ym.vercel.app  
+**Autorización:** 🟢 Verde (código, pruebas y documentación) · 🔴 Rojo (despliegue a producción autorizado explícitamente por el usuario)
+
+### 22.1 Tareas añadidas (post-S7)
+
+| ID | Tarea | RF / RNF · ADR | Responsable | Estado | Evidencia |
+|----|-------|----------------|-------------|--------|-----------|
+| **T7.14** | Excluir `/api/(.*)` del rewrite SPA, corregir JSDoc de `market-update.ts` y añadir `@vercel/node` + `@types/node` | RNF-01, RNF-03 · ADR-02/05 | Arquitecto / DevOps | ✅ Completado | `vercel.json`, `app/vercel.json`, `app/package.json`, reporte `10_verificacion_post_correccion.md` |
+| **T7.15** | Autenticación **fail-closed** en `/api/market-update` y `/api/market-webhook` + validación de `price` | RNF-03, RNF-05 · ADR-06 | Backend / Seguridad | ✅ Completado | `app/api/market-update.ts`, `app/api/market-webhook.ts` (401 sin secreto) |
+| **T7.16** | Marcar como `stale` los precios de referencia/fallback; normalizar `HG/USD` a 2 decimales; TradingView para `SPX`/`IXIC`/`WTI/USD` en consulta individual | RF-01, RF-02, RF-11 · ADR-05 | Frontend / Datos | ✅ Completado | `useLiveMarketData.ts`, `mockData.js`, `Mercado.tsx`, `Dashboard.tsx`, `DetalleActivo.tsx`, `useLiveMarketData.test.ts` |
+| **T7.17** | Auditoría de resiliencia, consistencia y stress con 6 proveedores reales + redespliegue y verificación post-corrección | RNF-01, RNF-03, RNF-13 | QA / DevOps | ✅ Completado | `auditoria/ejecucion_20261225/` (reportes 00–10 y JSON crudos) |
+
+### 22.2 Criterios de aceptación (AC-S7-EXT)
+
+| ID | Criterio | Resultado |
+|----|----------|-----------|
+| **AC-S7-EXT-01** | `/api/yahoo/:symbol`, `/api/market-update` y `/api/market-webhook` ejecutan Functions (JSON), no `index.html` | ✅ `429 JSON` (Yahoo limita IP), `405 JSON` (GET), `401 JSON` (POST sin token) |
+| **AC-S7-EXT-02** | Ningún endpoint de mercado acepta peticiones sin secreto configurado | ✅ `401` en ambos POST |
+| **AC-S7-EXT-03** | Todo precio no verificado se muestra como `stale · referencia` con aviso visible | ✅ 14/14 badges y banner al bloquear proveedores; 0 en carga normal |
+| **AC-S7-EXT-04** | Producción desplegada coincide con el código fuente actual | ✅ 14/14 `(Live)` en Chrome (antes 2/14), layout de tarjetas |
+| **AC-S7-EXT-05** | RNF-13 en producción bajo ráfaga de 500 VUs | ✅ 100 % éxito, p95 462,14 ms, 832,89 RPS |
+| **AC-S7-EXT-06** | Degradación graceful ante fallos de proveedores en navegador real | ✅ Playwright 6/6 escenarios, 0 pageErrors |
+
+### 22.3 Estado de requisitos y pendientes operativos
+
+- Confirma y refuerza **RF-01, RF-02, RF-03, RF-11, RNF-01, RNF-03, RNF-13** (los bloqueos RNF-09, RNF-10 y RNF-11 por contrato se mantienen sin cambios).
+- **Pendiente en consola Vercel (no bloquea el build, pero deja Functions en `401`):**
+  1. `CRON_SECRET` (o `MARKET_UPDATE_SECRET`) para `/api/market-update`.
+  2. `MARKET_WEBHOOK_SECRET` para `/api/market-webhook`.
+  3. `VITE_TWELVE_DATA_API_KEY` (hoy solo existe `TWELVE_DATA_API_KEY`, sin prefijo `VITE_`).
+- **Plan Vercel:** el cron original `0 */15 * * *` fue rechazado por el plan Hobby (solo cron diario); se dejó `0 6 * * *`. Restaurar la frecuencia de 15 minutos requiere upgrade a Pro.

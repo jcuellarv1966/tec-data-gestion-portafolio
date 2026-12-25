@@ -19,8 +19,20 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'chromium-chrome',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'chromium-edge',
+      use: { ...devices['Desktop Chrome'], channel: 'msedge' },
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit-safari',
+      use: { ...devices['Desktop Safari'] },
     },
   ],
   webServer: {

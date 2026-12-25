@@ -1,0 +1,140 @@
+{
+  "fecha": "2026-12-25T10:43:43.990Z",
+  "resultados": [
+    {
+      "nombre": "Producción · carga normal con datos reales",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tabla (build anterior)",
+      "interceptadas": 0,
+      "navegacion": "OK",
+      "elapsedMs": 5247,
+      "tarjetas": 14,
+      "cotizacionesLive": 2,
+      "fallback": 12,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "XAU/USD Oro 3636,99 +0,27% Gold API (Live) live",
+        "BTC/USD Bitcoin 50.588,69 +4,64% Binance WS (Live) live",
+        "SPX S&P 500 5.842,10 +0,42% Twelve Data live"
+      ]
+    },
+    {
+      "nombre": "Producción · bloqueo total de 6 proveedores (fallback completo)",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tabla (build anterior)",
+      "interceptadas": 2,
+      "navegacion": "OK",
+      "elapsedMs": 5249,
+      "tarjetas": 14,
+      "cotizacionesLive": 0,
+      "fallback": 14,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "redFallidaProveedores": 2,
+      "aprobado": true,
+      "muestraPrecios": [
+        "XAU/USD Oro 3.657,75 +0,27% Gold API live",
+        "BTC/USD Bitcoin 97.432,10 -1,15% Binance WS live",
+        "SPX S&P 500 5.842,10 +0,42% Twelve Data live"
+      ]
+    },
+    {
+      "nombre": "Producción · JSON malformado en Gold API",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tabla (build anterior)",
+      "interceptadas": 1,
+      "navegacion": "OK",
+      "elapsedMs": 5180,
+      "tarjetas": 14,
+      "cotizacionesLive": 0,
+      "fallback": 14,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "XAU/USD Oro 3.657,75 +0,27% Gold API live",
+        "BTC/USD Bitcoin 97.432,10 -1,15% Binance WS live",
+        "SPX S&P 500 5.842,10 +0,42% Twelve Data live"
+      ]
+    },
+    {
+      "nombre": "Producción · HTTP 429 (rate limit) en Binance",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tabla (build anterior)",
+      "interceptadas": 1,
+      "navegacion": "OK",
+      "elapsedMs": 5231,
+      "tarjetas": 14,
+      "cotizacionesLive": 1,
+      "fallback": 13,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "XAU/USD Oro 3636,99 +0,27% Gold API (Live) live",
+        "BTC/USD Bitcoin 97.432,10 -1,15% Binance WS live",
+        "SPX S&P 500 5.842,10 +0,42% Twelve Data live"
+      ]
+    },
+    {
+      "nombre": "Producción · proveedor Gold API con latencia > timeout (8s)",
+      "target": "https://tec-data-gestion-portafolio-r1ym.vercel.app",
+      "layout": "tabla (build anterior)",
+      "interceptadas": 1,
+      "navegacion": "OK",
+      "elapsedMs": 5621,
+      "tarjetas": 14,
+      "cotizacionesLive": 0,
+      "fallback": 14,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "XAU/USD Oro 3.657,75 +0,27% Gold API live",
+        "BTC/USD Bitcoin 97.432,10 -1,15% Binance WS live",
+        "SPX S&P 500 5.842,10 +0,42% Twelve Data live"
+      ]
+    },
+    {
+      "nombre": "Local (Vite) · carga normal con datos reales",
+      "target": "http://127.0.0.1:5173",
+      "layout": "tarjetas (build actual)",
+      "interceptadas": 0,
+      "navegacion": "OK",
+      "elapsedMs": 4636,
+      "tarjetas": 14,
+      "cotizacionesLive": 14,
+      "fallback": 0,
+      "paginaVacia": false,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ],
+      "redFallidaProveedores": 0,
+      "aprobado": true,
+      "muestraPrecios": [
+        "live 3636,99 +0,78% Oro Gold API (Live) +1.45% Últ. sync: 5:43:41 AM",
+        "live 50.573,81 +4,65% Bitcoin Binance WS (Live) -16.51% Últ. sync: 5:43:41 AM",
+        "live 7430,93 +0,71% S&P 500 TradingView (Live) +1.83% Últ. sync: 5:43:41 AM"
+      ]
+    }
+  ]
+}

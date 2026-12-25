@@ -584,4 +584,18 @@ El 22 de diciembre de 2026 se verificó la conectividad con la API de Twelve Dat
 
 ---
 
-**Fin del documento consolidado · Tec Data · v1.0 · 24 de diciembre de 2026**
+---
+
+## 12. Actualización 25/12/2026 — Extensión post-Sprint 7 (T7.14–T7.17)
+
+Los documentos de trabajo se sincronizaron con las correcciones de código y el redespliegue a producción (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`):
+
+| Documento | Cambio integrado |
+|-----------|------------------|
+| `Sprint7_Acta_Execucion_actualizado.md` (v1.2) | §12: auditoría 25/12, exclusión `/api/*`, auth fail-closed, marcado `stale`, antes/después |
+| `GO_LIVE_CHECKLIST_actualizado.md` (v1.1) | §7: verificaciones 22–26; §6: pendientes de secretos y cron diario por plan Hobby |
+| `Sprint6_Acta_Execucion.md` | §11: enlace con T7.16 (componentes de mercado `Mercado.tsx`, `DetalleActivo.tsx`, `Dashboard.tsx`) |
+| `architecture/task_plan.md` §22 y `progress.md` (filas 86–90) | Trazabilidad T7.14–T7.17, AC-S7-EXT y bitácora |
+| `auditoria/ejecucion_20261225/reportes/` | 10 reportes + evidencia pre/post-corrección (índice en `00_REPORTE_MAESTRO_20261225.md`) |
+
+**Fin del documento consolidado · Tec Data · v1.1 · 25 de diciembre de 2026**
