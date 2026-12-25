@@ -100,6 +100,7 @@
 | 88 | 2026-12-25 | Post-S7 · T7.15 | Autenticación fail-closed en endpoints de mercado | ✅ Completado | `app/api/market-update.ts`, `app/api/market-webhook.ts` — `401` sin secreto, validación numérica de `price` |
 | 89 | 2026-12-25 | Post-S7 · T7.16 | Marcado `stale` de precios de referencia y coherencia de proveedores | ✅ Completado | `useLiveMarketData.ts`, `mockData.js`, `Mercado.tsx`, `Dashboard.tsx`, `DetalleActivo.tsx`, 2 pruebas nuevas; TradingView para `SPX`/`IXIC`/`WTI/USD`; `HG/USD` a 2 decimales |
 | 90 | 2026-12-25 | Post-S7 · T7.17 | Redespliegue a producción y verificación post-corrección | ✅ Completado | `dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`; `/api/*` JSON (405/401/429), 14/14 `(Live)`, Playwright 6/6, Vitest 147/152; reporte `10_verificacion_post_correccion.md` |
+| 91 | 2026-12-25 | Post-S7 · Commit | Commit `69bff3a`: hardening de mercado real y capas de API serverless (T7.14–T7.17) — API `/api/provider-health`, `/api/quote/:symbol`, `/api/twelve-history/:symbol`, componente `EjeX`, script `seed-clients`, refactors en `Clientes`, `EstadoFuentes`, `MonitorUptime`, `useLiveMarketData`, `useHistoricalData`, `vite.config.ts` | ✅ Completado (commit local `69bff3a`, pendiente de push a origin/main) |
 
 ---
 

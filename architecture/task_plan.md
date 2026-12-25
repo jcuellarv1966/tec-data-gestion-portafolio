@@ -649,3 +649,13 @@ Hardening y go-live definitivo: cerrar los requisitos no funcionales pendientes 
   2. `MARKET_WEBHOOK_SECRET` para `/api/market-webhook`.
   3. `VITE_TWELVE_DATA_API_KEY` (hoy solo existe `TWELVE_DATA_API_KEY`, sin prefijo `VITE_`).
 - **Plan Vercel:** el cron original `0 */15 * * *` fue rechazado por el plan Hobby (solo cron diario); se dejó `0 6 * * *`. Restaurar la frecuencia de 15 minutos requiere upgrade a Pro.
+
+## 23. Registro de commits de extensión post-S7 (25/12/2026)
+
+| Commit | Fecha | Alcance | Evidencia |
+|--------|-------|---------|-----------|
+| `69bff3a` | 2026-12-25 | feat(post-S7): hardening de mercado real y capas de API serverless (T7.14–T7.17) | `app/api/provider-health.ts`, `app/api/quote/[symbol].ts`, `app/api/twelve-history/[symbol].ts`, `app/scripts/seed-clients.ts`, `app/src/components/layout/EjeX.tsx`, refactors en `Clientes.tsx`, `EstadoFuentes.tsx`, `MonitorUptime.tsx`, `useLiveMarketData.ts`, `useHistoricalData.ts`, `vite.config.ts`, `App.tsx`, `Header.tsx`, `DetalleActivo.tsx`, `NuevoCliente.tsx` |
+| `9466a75` | 2026-12-25 | docs(ciclo-sprints): añadir extensión post-S7 (T7.14–T7.17) con cambios de código al Ciclo de Sprints | `Ciclo_de_Sprints_TecData.pdf` |
+| `79c147e` | 2026-12-25 | docs(diseno_tecdat): alinear MD y PDF con cambios de código post-auditoría (25/12/2026) | `diseno_tecdat/` MD y PDF |
+| `106d5ea` | 2026-12-25 | feat(auditoria): integrar hardening post-auditoría de mercado real y redespliegue (Sprint 7 T7.14–T7.17) | `app/api/market-update.ts`, `app/api/market-webhook.ts`, `useLiveMarketData.ts` |
+| `8549cc9` | 2026-12-25 | docs(auditoria): integrar reportes de auditoría de resiliencia, consistencia y stress con datos reales del mercado (Sprint 7) | `auditoria/ejecucion_20261225/` |
