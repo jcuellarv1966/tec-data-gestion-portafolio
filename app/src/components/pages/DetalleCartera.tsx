@@ -356,7 +356,7 @@ export default function DetalleCartera() {
               {realizedPnL.length === 0 && (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-tec-muted text-sm">
-                    No hay operaciones de venta cerradas registradas para esta cartera ({p.id}).
+                    No hay operaciones de venta cerradas registradas para esta cartera ({cartera?.id || 'desconocida'}).
                   </td>
                 </tr>
               )}
