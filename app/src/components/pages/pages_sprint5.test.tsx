@@ -50,6 +50,7 @@ function query(resultado: any) {
     then: (resolve: any, reject?: any) => Promise.resolve(resultado).then(resolve, reject),
     limit: () => q,
     eq: () => q,
+    order: () => q,
     maybeSingle: async () => resultado,
     single: async () => resultado,
   };
@@ -73,6 +74,8 @@ function renderConRuta(component: React.ReactElement, rutaInicial = '/') {
   return render(
     React.createElement(MemoryRouter, { initialEntries: [rutaInicial] },
       React.createElement(Routes, null,
+        React.createElement(Route, { path: '/carteras/:id/nuevo-movimiento', element: component }),
+        React.createElement(Route, { path: '/carteras/:id', element: component }),
         React.createElement(Route, { path: '*', element: component })
       )
     )
@@ -143,6 +146,8 @@ describe('NuevoMovimiento — contrato transactions (RF-08)', () => {
     renderConRuta(React.createElement(NuevoMovimiento), '/carteras/1/nuevo-movimiento');
 
     await waitFor(() => expect(M.from).toHaveBeenCalledWith('assets'));
+    // Esperar a que termine la resolución asíncrona de la cartera y el catálogo
+    await waitFor(() => expect(M.from).toHaveBeenCalledWith('transactions'));
     fireEvent.change(screen.getByLabelText(/Cantidad \/ Unidades/i), { target: { value: '2' } });
     fireEvent.click(screen.getByLabelText(/He verificado los datos/i));
     fireEvent.click(screen.getByRole('button', { name: /Confirmar Movimiento/i }));
@@ -169,7 +174,7 @@ describe('NuevoMovimiento — contrato transactions (RF-08)', () => {
     fireEvent.click(screen.getByLabelText(/He verificado los datos/i));
     fireEvent.click(screen.getByRole('button', { name: /Confirmar Movimiento/i }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/No se encontró una cartera válida/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/No se pudieron cargar las carteras desde Supabase/i);
     expect(M.insert).not.toHaveBeenCalled();
   });
 
@@ -177,6 +182,8 @@ describe('NuevoMovimiento — contrato transactions (RF-08)', () => {
     M.errorInsert = { message: 'violates foreign key constraint' };
     renderConRuta(React.createElement(NuevoMovimiento), '/carteras/1/nuevo-movimiento');
     await waitFor(() => expect(M.from).toHaveBeenCalledWith('assets'));
+    // Esperar a que termine la resolución asíncrona de la cartera y el catálogo
+    await waitFor(() => expect(M.from).toHaveBeenCalledWith('transactions'));
     fireEvent.change(screen.getByLabelText(/Cantidad \/ Unidades/i), { target: { value: '1' } });
     fireEvent.click(screen.getByLabelText(/He verificado los datos/i));
     fireEvent.click(screen.getByRole('button', { name: /Confirmar Movimiento/i }));
@@ -283,7 +290,7 @@ describe('Carteras — valoración real desde Supabase (RF-09)', () => {
     const selects = await screen.findAllByRole('combobox');
     fireEvent.change(selects[0], { target: { value: 'cli-1' } });
     await waitFor(() => expect(screen.getAllByText('Cartera Real').length).toBeGreaterThanOrEqual(1));
-    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: 'Cartera Real' } });
+    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: 'p1' } });
 
     // 10 uds. × 12000 centavos = 120000 centavos = USD 1.200,00 (formato en centavos)
     await waitFor(() => expect(screen.getAllByText(/USD\s1\.?200,00/).length).toBeGreaterThanOrEqual(1));

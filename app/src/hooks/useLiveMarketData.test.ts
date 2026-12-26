@@ -174,13 +174,12 @@ describe('useLiveMarketData — lógica crítica de mercado (RF-10)', () => {
     expect(fetchMock.mock.calls.length).toBe(llamadas);
   });
 
-  it('consulta Finnhub cuando la clave está configurada y calcula variación desde previous close', async () => {
-    vi.stubEnv('VITE_FINNHUB_API_KEY', 'test-finnhub-key');
+  it('consulta Finnhub vía /api/quote (sin clave en cliente) y calcula variación desde previous close', async () => {
     vi.resetModules();
     const { useLiveMarketData: hookConClave } = await import('./useLiveMarketData');
     fetchMock.mockImplementation(async (url: string) => {
-      if (url.includes('finnhub.io/api/v1/quote')) {
-        return jsonResponse({ c: 250.5, pc: 240, h: 252, l: 238 });
+      if (url.includes('/api/quote/AAPL')) {
+        return jsonResponse({ symbol: 'AAPL', price: 250.5, changePct: 4.38, high: 252, low: 238, provider: 'Finnhub' });
       }
       throw new Error('unexpected');
     });
@@ -194,7 +193,6 @@ describe('useLiveMarketData — lógica crítica de mercado (RF-10)', () => {
     expect(activo.up).toBe(true);
     expect(activo.proveedor).toBe('Finnhub (Live)');
     expect(activo.rangoDia).toEqual({ min: '238,00', max: '252,00' });
-    vi.unstubAllEnvs();
   });
 
   it('usa fallback cuando Twelve Data está configurado pero el símbolo usa otro proveedor', async () => {

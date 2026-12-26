@@ -197,6 +197,13 @@ describe('Reportes T6.7 — casos edge y cobertura de branches (RF-14)', () => {
 // Carteras — exportación CSV con casos edge (T6.3, RF-15)
 // ===========================================================================
 describe('Carteras T6.7 — exportación CSV y casos edge (RF-15)', () => {
+  // Selector jerárquico Cliente→Cartera (S8 · T8.3)
+  async function seleccionarCarteraMock() {
+    const selects = await screen.findAllByRole('combobox');
+    fireEvent.change(selects[0], { target: { value: '0' } });
+    await waitFor(() => expect(screen.getByRole('button', { name: /Exportar CSV/i })).toBeInTheDocument());
+  }
+
   it('exporta movimientos desde Supabase con datos', async () => {
     M.respuestas.set('transactions', {
       data: [
@@ -207,6 +214,7 @@ describe('Carteras T6.7 — exportación CSV y casos edge (RF-15)', () => {
 
     const Carteras = (await import('./Carteras')).default;
     renderConRuta(React.createElement(Carteras));
+    await seleccionarCarteraMock();
 
     fireEvent.click(screen.getByRole('button', { name: /Exportar CSV/i }));
 
@@ -219,6 +227,7 @@ describe('Carteras T6.7 — exportación CSV y casos edge (RF-15)', () => {
     const Carteras = (await import('./Carteras')).default;
     const alertSpy = vi.spyOn(window, 'alert');
     renderConRuta(React.createElement(Carteras));
+    await seleccionarCarteraMock();
     fireEvent.click(screen.getByRole('button', { name: /Exportar CSV/i }));
 
     await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(expect.stringMatching(/Error exportando movimientos/i)));
@@ -231,6 +240,7 @@ describe('Carteras T6.7 — exportación CSV y casos edge (RF-15)', () => {
     const Carteras = (await import('./Carteras')).default;
     const alertSpy = vi.spyOn(window, 'alert');
     renderConRuta(React.createElement(Carteras));
+    await seleccionarCarteraMock();
     fireEvent.click(screen.getByRole('button', { name: /Exportar CSV/i }));
 
     await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('No se encontraron movimientos con los filtros seleccionados.'));

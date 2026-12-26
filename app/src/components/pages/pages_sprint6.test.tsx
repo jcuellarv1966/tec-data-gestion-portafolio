@@ -257,8 +257,17 @@ describe('Reportes — generación CSV/PDF desde Supabase (RF-14, T6.2)', () => 
 });
 
 describe('Carteras — export CSV de movimientos con filtros (RF-15, T6.3)', () => {
-  it('renderiza botón Exportar CSV con filtros de fecha y tipo', () => {
+  // Selector jerárquico Cliente→Cartera (S8 · T8.3): el panel de exportación
+  // aparece una vez seleccionado un cliente y su cartera.
+  async function seleccionarCarteraMock() {
+    const selects = await screen.findAllByRole('combobox');
+    fireEvent.change(selects[0], { target: { value: '0' } });
+    await waitFor(() => expect(screen.getByRole('button', { name: /Exportar CSV/i })).toBeInTheDocument());
+  }
+
+  it('renderiza botón Exportar CSV con filtros de fecha y tipo', async () => {
     renderConRuta(React.createElement(Carteras));
+    await seleccionarCarteraMock();
     expect(screen.getByRole('button', { name: /Exportar CSV/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/Filtrar movimientos por tipo/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Fecha desde/i)).toBeInTheDocument();
@@ -275,6 +284,7 @@ describe('Carteras — export CSV de movimientos con filtros (RF-15, T6.3)', () 
 
     const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click');
     renderConRuta(React.createElement(Carteras));
+    await seleccionarCarteraMock();
     fireEvent.click(screen.getByRole('button', { name: /Exportar CSV/i }));
 
     await waitFor(() => expect(M.select).toHaveBeenCalledWith('transactions'));
