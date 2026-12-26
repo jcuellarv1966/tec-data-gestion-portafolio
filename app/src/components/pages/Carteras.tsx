@@ -234,7 +234,7 @@ export default function Carteras() {
   }, [carterasBase, carteraBusqueda]);
 
   // --- Cartera activa ---
-  const carteraActiva = carterasDisponibles.find(c => c.nombre === carteraSeleccionada) || carterasDisponibles[0] || null;
+  const carteraActiva = carterasDisponibles.find(c => c.id === carteraSeleccionada) || carterasDisponibles[0] || null;
 
   // --- Holdings de la cartera activa ---
   const portfolioIdSeleccionado = carteraActiva?.id || null;
@@ -401,12 +401,21 @@ export default function Carteras() {
           >
             <Plus size={16} /> Nueva cartera
           </Link>
-          <Link
-            to="/carteras/nuevo-movimiento"
-            className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-tec-700 transition-colors shadow-sm text-sm flex items-center gap-2"
-          >
-            <Plus size={16} /> Nuevo movimiento
-          </Link>
+          {carteraActiva?.id ? (
+            <Link
+              to={`/carteras/${carteraActiva.id}/nuevo-movimiento`}
+              className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-tec-700 transition-colors shadow-sm text-sm flex items-center gap-2"
+            >
+              <Plus size={16} /> Nuevo movimiento
+            </Link>
+          ) : (
+            <button
+              className="bg-slate-200 text-slate-400 font-bold px-4 py-2 rounded-xl cursor-not-allowed"
+              disabled
+            >
+              <Plus size={16} /> Nuevo movimiento
+            </button>
+          )}
         </div>
       </div>
 
@@ -513,7 +522,7 @@ export default function Carteras() {
             >
               <option value="">Seleccionar cartera…</option>
               {carterasDisponibles.map((c) => (
-                <option key={c.id} value={c.nombre}>{c.nombre}</option>
+                <option key={c.id} value={c.id}>{c.nombre}</option>
               ))}
             </select>
             {!clienteSeleccionado && (
@@ -538,14 +547,14 @@ export default function Carteras() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 p-3">
             {carterasDisponibles.map((c) => {
-              const isSelected = c.nombre === carteraSeleccionada;
+              const isSelected = c.id === carteraSeleccionada;
               // Nombre corto para la mini-tarjeta (sin el sufijo del cliente,
               // que ya está en el encabezado de la sección); completo en title.
               const nombreCorto = c.nombre.replace(/\s+-\s+.*$/, '');
               return (
                 <button
                   key={c.id}
-                  onClick={() => setCarteraSeleccionada(c.nombre)}
+                  onClick={() => setCarteraSeleccionada(c.id)}
                   title={c.nombre}
                   className={`px-3 py-2.5 rounded-lg border transition-all duration-200 flex flex-col gap-1 text-left ${
                     isSelected

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 import { CARTERAS as MOCK_CARTERAS, POSICIONES as MOCK_POSICIONES } from '../../data/mockData.js';
@@ -9,50 +9,42 @@ const formatoCentavosUSD = (centavos: number) =>
 
 export default function DetalleCartera() {
   const { id } = useParams<{ id: string }>();
-  const [periodo, setPeriodo] = useState<'1S' | '1M' | '6M' | '1A'>('1M');
 
   const [cartera, setCartera] = useState<{ id: string; nombre: string; valor: string; rentabilidad: string } | null>(null);
   const [holdings, setHoldings] = useState<Array<any>>([]);
+  const [realizedPnL, setRealizedPnL] = useState<Array<any>>([]);
   const [assetsMap, setAssetsMap] = useState<Record<string, string>>({});
+  const [saldoCuentaCentavos, setSaldoCuentaCentavos] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [esReal, setEsReal] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let activo = true;
     async function cargarDatos() {
       try {
-        // Resolver la cartera por UUID (id) o, como fallback, por nombre
-        let resPortfolio = await supabase
+        // Resolver en memoria: nunca enviar un string no-UUID a la columna
+        // `id` (UUID) porque Supabase devuelve 400. Esto ocurría cuando
+        // :id capturaba "nuevo-movimiento" en /carteras/nuevo-movimiento.
+        const { data: lista, error: errLista } = await supabase
           .from('portfolios')
-          .select('*')
-          .eq('id', id ?? '')
-          .maybeSingle();
-
-        if ((!resPortfolio.data || resPortfolio.error) && id) {
-          resPortfolio = await supabase
-            .from('portfolios')
-            .select('*')
-            .eq('nombre', id)
-            .maybeSingle();
-        }
+          .select('*');
 
         if (!activo) return;
 
-        if (resPortfolio.error || !resPortfolio.data) {
-          // Fallback a datos mock por índice numérico de la URL
-          const carteraIdx = id ? parseInt(id, 10) - 1 : 0;
-          const mock = MOCK_CARTERAS[carteraIdx] || MOCK_CARTERAS[0];
-          setCartera({
-            id: String(mock.id || 'mock'),
-            nombre: mock.nombre,
-            valor: mock.valor,
-            rentabilidad: mock.rentabilidad,
-          });
+        const esUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id || '');
+        const rows = (lista || []) as Array<any>;
+        const indiceNum = id ? parseInt(id, 10) : NaN;
+        const p =
+          (esUuid && id ? rows.find((r) => r.id === id) : undefined) ||
+          (!isNaN(indiceNum) && indiceNum >= 1 ? rows[indiceNum - 1] : undefined) ||
+          (id ? rows.find((r) => r.nombre === id) : undefined);
+
+        if (errLista || !p) {
+          setErrorMsg(`No se encontró la cartera con identificador "${id}".`);
           setLoading(false);
           return;
         }
-
-        const p = resPortfolio.data;
         setCartera({
           id: p.id,
           nombre: p.nombre,
@@ -60,10 +52,12 @@ export default function DetalleCartera() {
           rentabilidad: `${Number(p.rentabilidad) >= 0 ? '+' : ''}${Number(p.rentabilidad).toFixed(2).replace('.', ',')}%`,
         });
 
-        // Traer holdings de esta cartera y el catálogo de assets para símbolos
-        const [resHoldings, resAssets] = await Promise.all([
+        // Traer holdings, realized_pnl, catálogo de assets y el saldo de la cuenta asociada
+        const [resHoldings, resRealized, resAssets, resCuenta] = await Promise.all([
           supabase.from('holdings').select('*').eq('portfolio_id', p.id),
+          supabase.from('realized_pnl').select('*').eq('portfolio_id', p.id).order('fecha', { ascending: false }),
           supabase.from('assets').select('id, simbolo'),
+          supabase.from('accounts').select('saldo_actual').eq('id', p.account_id).maybeSingle(),
         ]);
 
         if (!activo) return;
@@ -71,17 +65,13 @@ export default function DetalleCartera() {
         const map = Object.fromEntries((resAssets.data || []).map((a: any) => [a.id, a.simbolo]));
         setAssetsMap(map);
         setHoldings(resHoldings.error ? [] : (resHoldings.data || []));
+        setRealizedPnL(resRealized.error ? [] : (resRealized.data || []));
+        if (!resCuenta.error && resCuenta.data) {
+          setSaldoCuentaCentavos(Number(resCuenta.data.saldo_actual) || 0);
+        }
         setEsReal(true);
       } catch {
-        // Fallback silencioso a mock
-        const carteraIdx = id ? parseInt(id, 10) - 1 : 0;
-        const mock = MOCK_CARTERAS[carteraIdx] || MOCK_CARTERAS[0];
-        setCartera({
-          id: String(mock.id || 'mock'),
-          nombre: mock.nombre,
-          valor: mock.valor,
-          rentabilidad: mock.rentabilidad,
-        });
+        setErrorMsg('Error cargando los datos de la cartera.');
       } finally {
         if (activo) setLoading(false);
       }
@@ -89,6 +79,52 @@ export default function DetalleCartera() {
     cargarDatos();
     return () => { activo = false; };
   }, [id]);
+
+  // Parsear montos mock ("26.220,00" / "+960,00") a centavos para totalizarlos
+  const aCentavos = (txt: string) =>
+    Math.round((parseFloat(txt.replace('USD', '').trim().replace(/\./g, '').replace(',', '.')) || 0) * 100);
+
+  // Resumen calculado desde holdings (mismo criterio que Carteras.tsx).
+  // Sin posiciones valuables se conserva el valor/rentabilidad almacenados (o mock).
+  const resumen = useMemo(() => {
+    if (esReal && holdings.length > 0) {
+      const valorCentavos = holdings.reduce((acc, h) => {
+        const precio = Number(h.precio_ultimo) || Number(h.valor) / (Number(h.cantidad) || 1);
+        return acc + Number(h.cantidad) * precio;
+      }, 0);
+      const costoCentavos = holdings.reduce((acc, h) => acc + Number(h.cantidad) * Number(h.precio_medio), 0);
+      const pnlCentavos = holdings.reduce((acc, h) => acc + (Number(h.pnl) || 0), 0);
+      return {
+        valorCentavos,
+        pnlCentavos,
+        rentabilidadPct: costoCentavos > 0 ? ((valorCentavos - costoCentavos) / costoCentavos) * 100 : null,
+      };
+    }
+    if (!esReal) {
+      return {
+        valorCentavos: null,
+        pnlCentavos: MOCK_POSICIONES.reduce((acc, p) => acc + aCentavos(p.pnl), 0),
+        rentabilidadPct: null,
+      };
+    }
+    return { valorCentavos: null, pnlCentavos: 0, rentabilidadPct: null };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [esReal, holdings]);
+
+  const valorMostrado = resumen.valorCentavos != null ? formatoCentavosUSD(resumen.valorCentavos) : (cartera?.valor || '—');
+  const rentabilidadMostrada = resumen.rentabilidadPct != null
+    ? `${resumen.rentabilidadPct >= 0 ? '+' : ''}${resumen.rentabilidadPct.toFixed(2).replace('.', ',')}%`
+    : (cartera?.rentabilidad || '—');
+  const rentabilidadPositiva = !rentabilidadMostrada.startsWith('-');
+  const pnlPositivo = resumen.pnlCentavos >= 0;
+  const pnlMostrado = `${pnlPositivo ? '+' : '-'}${formatoCentavosUSD(Math.abs(resumen.pnlCentavos))}`;
+
+  // Sumatorio de ganancias realizadas
+  const totalRealizedCentavos = useMemo(() => {
+    return realizedPnL.reduce((acc, r) => acc + Number(r.ganancia_realizada || 0), 0);
+  }, [realizedPnL]);
+  const realizedPositivo = totalRealizedCentavos >= 0;
+  const realizedMostrado = `${realizedPositivo ? '+' : '-'}${formatoCentavosUSD(Math.abs(totalRealizedCentavos))}`;
 
   // Filtrar holdings por cartera y mapear a formato de tabla
   const posicionesTabla = esReal
@@ -98,10 +134,18 @@ export default function DetalleCartera() {
         precioMedio: formatoCentavosUSD(Number(h.precio_medio)),
         precioUltimo: h.precio_ultimo ? formatoCentavosUSD(Number(h.precio_ultimo)) : '—',
         valor: formatoCentavosUSD(Number(h.valor)),
-        pnl: `${Number(h.pnl) >= 0 ? '+' : ''}${formatoCentavosUSD(Math.abs(Number(h.pnl)))}`,
+        pnl: `${Number(h.pnl) >= 0 ? '+' : '-'}${formatoCentavosUSD(Math.abs(Number(h.pnl)))}`,
         up: h.up,
       }))
     : MOCK_POSICIONES;
+
+  if (errorMsg) {
+    return (
+      <div className="card p-6 flex flex-col items-center justify-center h-64">
+        <p className="text-rose-600 text-sm font-medium">{errorMsg}</p>
+      </div>
+    );
+  }
 
   if (loading && !cartera) {
     return (
@@ -121,11 +165,11 @@ export default function DetalleCartera() {
             </Link>
             <h1 className="text-2xl font-bold text-tec-text">{cartera?.nombre || 'Cartera'}</h1>
           </div>
-          <p className="text-tec-muted text-sm">Supervisar posiciones, evolución histórica y distribución de activos (T2.2)</p>
+          <p className="text-tec-muted text-sm">Supervisar posiciones, valoración calculada desde holdings y saldo de la cuenta (T2.2)</p>
         </div>
         <div className="flex gap-2">
           <Link
-            to={`/carteras/${id || '1'}/nuevo-movimiento`}
+            to={`/carteras/${cartera?.id || id || '1'}/nuevo-movimiento`}
             className="bg-tec-primary text-white font-bold px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-sm flex items-center gap-1.5"
           >
             <Plus size={16} /> Nuevo movimiento
@@ -136,83 +180,37 @@ export default function DetalleCartera() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Gráfico de evolución */}
-        <div className="lg:col-span-3">
-          <div className="card p-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
-              <div>
-                <h3 className="text-sm font-semibold text-tec-muted uppercase tracking-wider">Evolución del valor de cartera</h3>
-                <p className="text-xl font-bold text-tec-text font-mono mt-0.5">{cartera?.valor || '—'}</p>
-              </div>
-              <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-                {(['1S', '1M', '6M', '1A'] as const).map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => setPeriodo(p)}
-                    className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
-                      periodo === p ? 'bg-white text-tec-primary shadow-sm' : 'text-slate-600 hover:text-tec-text'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Simulación de gráfico de evolución */}
-            <div className="h-72 bg-slate-900 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden shadow-inner">
-              <div className="absolute top-3 left-4 text-xs font-medium text-slate-400 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                Rentabilidad período ({periodo}): <span className="text-emerald-400 font-bold">{cartera?.rentabilidad || '—'}</span>
-              </div>
-              <div className="absolute top-3 right-4 text-xs font-mono text-slate-400">
-                Supabase Realtime
-              </div>
-
-              <div className="flex-1 flex items-end pt-6 pb-2">
-                <svg className="w-full h-full overflow-visible" viewBox="0 0 500 150" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="gradCartera" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M 0,100 Q 100,120 200,80 T 350,50 T 500,30 L 500,150 L 0,150 Z" fill="url(#gradCartera)" />
-                  <path d="M 0,100 Q 100,120 200,80 T 350,50 T 500,30" fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-              </div>
-
-              <div className="flex justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-800 font-mono">
-                <span>Inicio período</span>
-                <span>Mitad</span>
-                <span>Actual</span>
-              </div>
-            </div>
-          </div>
+      {/* Métricas calculadas desde holdings (sin gráfico de ejemplo) */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="card p-4">
+          <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Valor total</h3>
+          <p className="text-2xl font-bold text-tec-text mt-1 font-mono">{valorMostrado}</p>
+          <p className={`text-xs mt-1 font-bold flex items-center gap-1 ${rentabilidadPositiva ? 'text-tec-success' : 'text-tec-danger'}`}>
+            {rentabilidadPositiva ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+            {rentabilidadMostrada}
+            <span className="font-normal text-tec-muted">sobre el costo base</span>
+          </p>
         </div>
-
-        {/* Métricas laterales */}
-        <div className="lg:col-span-1">
-          <div className="space-y-4">
-            <div className="card p-4">
-              <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Valor total</h3>
-              <p className="text-2xl font-bold text-tec-text mt-1 font-mono">{cartera?.valor || '—'}</p>
-              <p className="text-xs text-tec-success mt-1 font-bold flex items-center gap-1">
-                <TrendingUp size={14} /> {cartera?.rentabilidad || '—'} YTD
-              </p>
-            </div>
-            <div className="card p-4">
-              <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">P&L no realizado</h3>
-              <p className="text-2xl font-bold text-tec-success mt-1 font-mono">+USD 2.450,00</p>
-              <p className="text-xs text-tec-muted mt-1">Valuación basada en mercado en vivo</p>
-            </div>
-            <div className="card p-4">
-              <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Efectivo disponible</h3>
-              <p className="text-2xl font-bold text-tec-text mt-1 font-mono">USD 15.200,00</p>
-              <p className="text-xs text-tec-muted mt-1">Liquidez para nuevas operaciones</p>
-            </div>
-          </div>
+        <div className="card p-4">
+          <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">P&L no realizado (Abierto)</h3>
+          <p className={`text-2xl font-bold mt-1 font-mono ${pnlPositivo ? 'text-tec-success' : 'text-tec-danger'}`}>{pnlMostrado}</p>
+          <p className="text-xs text-tec-muted mt-1">
+            {esReal ? 'Suma del P&L de posiciones activas' : 'Suma de referencia'}
+          </p>
+        </div>
+        <div className="card p-4">
+          <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">P&L realizado (Cerrado)</h3>
+          <p className={`text-2xl font-bold mt-1 font-mono ${realizedPositivo ? 'text-tec-success' : 'text-tec-danger'}`}>{realizedMostrado}</p>
+          <p className="text-xs text-tec-muted mt-1">
+            Ganancias netas por ventas ejecutadas
+          </p>
+        </div>
+        <div className="card p-4">
+          <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Saldo de la cuenta</h3>
+          <p className="text-2xl font-bold text-tec-text mt-1 font-mono">
+            {saldoCuentaCentavos != null ? formatoCentavosUSD(saldoCuentaCentavos) : '—'}
+          </p>
+          <p className="text-xs text-tec-muted mt-1">Saldo registrado en la cuenta</p>
         </div>
       </div>
 
@@ -263,12 +261,31 @@ export default function DetalleCartera() {
               ))}
               {posicionesTabla.length === 0 && esReal && (
                 <tr>
-                  <td colSpan="6" className="py-6 text-center text-tec-muted text-sm">
+                  <td colSpan={6} className="py-6 text-center text-tec-muted text-sm">
                     No hay posiciones registradas para esta cartera.
                   </td>
                 </tr>
               )}
             </tbody>
+            {posicionesTabla.length > 0 && (
+              <tfoot>
+                <tr className="border-t-2 border-slate-200 bg-slate-50/70">
+                  <td colSpan={4} className="pt-4 pb-4 text-right text-sm font-bold uppercase tracking-wide text-tec-text">
+                    Total · {posicionesTabla.length} activo{posicionesTabla.length !== 1 ? 's' : ''}
+                  </td>
+                  <td className="pt-4 pb-4 text-right text-sm font-extrabold text-tec-text font-mono">
+                    {formatoCentavosUSD(resumen.valorCentavos || 0)}
+                  </td>
+                  <td className="pt-4 pb-4 text-right">
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                      pnlPositivo ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
+                    }`}>
+                      {pnlPositivo ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {pnlMostrado}
+                    </span>
+                  </td>
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
 
@@ -280,6 +297,86 @@ export default function DetalleCartera() {
           <span className="text-xs text-tec-muted font-mono">S2 · H2 · Gestión de Portafolios</span>
         </div>
       </div>
+
+      {/* Historial de P&L Realizado (Ventas cerradas) */}
+      {esReal && realizedPnL.length > 0 && (
+        <div className="card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-base font-bold text-tec-text">Historial de Ganancias Realizadas ({realizedPnL.length})</h3>
+              <p className="text-xs text-tec-muted">Operaciones de venta cerradas y su beneficio/pérdida consolidado</p>
+            </div>
+            <span className="text-xs bg-tec-success-l text-tec-success font-bold px-3 py-1 rounded-full">
+              Supabase realized_pnl
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200">
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Fecha</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Activo</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Compra Prom.</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Venta</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Ganancia Realizada</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Retorno</th>
+                </tr>
+              </thead>
+              <tbody>
+                {realizedPnL.map((r) => {
+                  const gananciaCentavos = Number(r.ganancia_realizada || 0);
+                  const gananciaPositiva = gananciaCentavos >= 0;
+                  const retornoPct = Number(r.rentabilidad_pct || 0);
+                  return (
+                    <tr key={r.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                      <td className="py-3.5 text-sm text-tec-muted font-mono">
+                        {new Date(r.fecha).toLocaleDateString('es-ES')}
+                      </td>
+                      <td className="py-3.5 text-sm font-bold text-tec-text">
+                        {assetsMap[r.asset_id] || r.asset_id}
+                      </td>
+                      <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{r.cantidad}</td>
+                      <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{formatoCentavosUSD(Number(r.precio_compra_promedio))}</td>
+                      <td className="py-3.5 text-sm text-right text-tec-text font-mono font-medium">{formatoCentavosUSD(Number(r.precio_venta))}</td>
+                      <td className="py-3.5 text-sm text-right">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                          gananciaPositiva ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
+                        }`}>
+                          {gananciaPositiva ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                          {`${gananciaPositiva ? '+' : '-'}${formatoCentavosUSD(Math.abs(gananciaCentavos))}`}
+                        </span>
+                      </td>
+                      <td className="py-3.5 text-sm text-right font-mono font-bold text-tec-text">
+                        {retornoPct >= 0 ? '+' : ''}{retornoPct.toFixed(2)}%
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              {realizedPnL.length > 0 && (
+                <tfoot>
+                  <tr className="border-t-2 border-slate-200 bg-slate-50/70">
+                    <td colSpan={5} className="pt-4 pb-4 text-right text-sm font-bold uppercase tracking-wide text-tec-text">
+                      Total · Ganancia Realizada Acumulada
+                    </td>
+                    <td className="pt-4 pb-4 text-right">
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                        realizedPositivo ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
+                      }`}>
+                        {realizedPositivo ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                        {realizedMostrado}
+                      </span>
+                    </td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              )}
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

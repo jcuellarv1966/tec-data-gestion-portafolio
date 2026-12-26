@@ -209,31 +209,49 @@ describe('Carteras — valoración y rentabilidad (RF-09)', () => {
   beforeEach(() => {
     M.respuestas.set('portfolios', {
       data: [
-        { id: 'p1', nombre: 'Cartera Principal', valor_actual: 84250, rentabilidad: 6.2, objetivo: 100000, benchmark: 'S&P 500', horizonte: 'Largo plazo', creado_en: '2026-12-01T00:00:00Z' },
-        { id: 'p2', nombre: 'Cartera Conservadora', valor_actual: 45000, rentabilidad: 3.1, objetivo: 50000, benchmark: 'Bonos', horizonte: 'Corto plazo', creado_en: '2026-12-01T00:00:00Z' },
+        { id: 'p1', account_id: 'acc-1', nombre: 'Cartera Principal', valor_actual: 84250, rentabilidad: 6.2, objetivo: 100000, benchmark: 'S&P 500', horizonte: 'Largo plazo', creado_en: '2026-12-01T00:00:00Z' },
+        { id: 'p2', account_id: 'acc-1', nombre: 'Cartera Conservadora', valor_actual: 45000, rentabilidad: 3.1, objetivo: 50000, benchmark: 'Bonos', horizonte: 'Corto plazo', creado_en: '2026-12-01T00:00:00Z' },
       ],
       error: null,
     });
+    M.respuestas.set('accounts', {
+      data: [{ id: 'acc-1', client_id: 'cli-1', nombre: 'Cuenta Real' }],
+      error: null,
+    });
+    M.respuestas.set('clients', {
+      data: [{ id: 'cli-1', nombre: 'Cliente Real' }],
+      error: null,
+    });
+    M.respuestas.set('assets', { data: [], error: null });
     M.respuestas.set('holdings', { data: [], error: null });
     M.respuestas.set('quotes', { data: [], error: null });
     M.respuestas.set('transactions', { data: [], error: null });
   });
+
+  // UI jerárquica actual: seleccionar cliente y luego cartera
+  async function seleccionarClienteYCartera() {
+    const selects = await screen.findAllByRole('combobox');
+    fireEvent.change(selects[0], { target: { value: 'cli-1' } });
+    await waitFor(() => expect(screen.getAllByText(/Cartera Principal/i).length).toBeGreaterThan(0));
+    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: 'Cartera Principal' } });
+  }
 
   it('renderiza tarjetas de carteras con progreso de objetivo', async () => {
     const Carteras = (await import('./Carteras')).default;
     renderConRuta(React.createElement(Carteras));
 
     await waitFor(() => expect(screen.getByText(/Carteras de Inversión/i)).toBeInTheDocument());
-    expect(screen.getByText(/Cartera Principal/i)).toBeInTheDocument();
-    expect(screen.getByText(/Cartera Conservadora/i)).toBeInTheDocument();
-    const progresos = screen.getAllByText(/Progreso del objetivo/i);
-    expect(progresos.length).toBeGreaterThan(0);
+    await seleccionarClienteYCartera();
+    expect(screen.getAllByText(/Cartera Principal/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Cartera Conservadora/i).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getByText(/Progreso al objetivo/i)).toBeInTheDocument());
   });
 
   it('muestra botón Exportar CSV con filtros', async () => {
     const Carteras = (await import('./Carteras')).default;
     renderConRuta(React.createElement(Carteras));
 
+    await seleccionarClienteYCartera();
     await waitFor(() => expect(screen.getByRole('button', { name: /Exportar CSV/i })).toBeInTheDocument());
     expect(screen.getByLabelText(/Filtrar movimientos por tipo/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Fecha desde/i)).toBeInTheDocument();

@@ -18,31 +18,87 @@ export default function NuevoMovimiento() {
   const [mensajeExito, setMensajeExito] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [portfolioId, setPortfolioId] = useState<string>('');
+  const [carteraNombre, setCarteraNombre] = useState('');
+  const [movimientosExistentes, setMovimientosExistentes] = useState<Array<any>>([]);
   const [activosMap, setActivosMap] = useState<Record<string, string>>({});
+  const [activosDB, setActivosDB] = useState<Array<{ id: string; simbolo: string; nombre?: string; precio_actual?: number | null }>>([]);
 
   const revisadoId = useId();
 
-  // Resolver UUIDs reales de cartera y activos desde Supabase
+  // Resolver desde Supabase: cartera indicada en la URL (UUID, nombre o índice
+  // legacy) y catálogo de activos (símbolo, nombre y precio actual en centavos).
+  //
+  // IMPORTANTE: Nunca enviar un string no-UUID a la columna `id` de Supabase
+  // (columna tipo UUID) porque provoca error 400 Bad Request. Siempre se obtienen
+  // todas las carteras y se filtra en memoria por UUID, índice numérico o nombre.
   useEffect(() => {
     let activo = true;
     async function cargarCatalogos() {
       const [resPortfolios, resAssets] = await Promise.all([
-        supabase.from('portfolios').select('id').limit(1),
-        supabase.from('assets').select('id, simbolo'),
+        supabase.from('portfolios').select('id, nombre'),
+        supabase.from('assets').select('id, simbolo, nombre, precio_actual'),
       ]);
       if (!activo) return;
+
       if (!resPortfolios.error && resPortfolios.data && resPortfolios.data.length > 0) {
-        setPortfolioId(resPortfolios.data[0].id);
+        const lista = resPortfolios.data as Array<{ id: string; nombre?: string }>;
+
+        // 1. UUID válido → buscar por id exacto
+        const esUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id || '');
+        const porId = esUuid && id ? lista.find(p => p.id === id) : undefined;
+
+        // 2. Número entero → índice legacy (1-based)
+        const indiceNum = id ? parseInt(id, 10) : NaN;
+        const porIndice = !porId && !isNaN(indiceNum) && indiceNum >= 1 ? lista[indiceNum - 1] : undefined;
+
+        // 3. Cualquier otro string → buscar por nombre
+        const porNombre = !porId && !porIndice && id ? lista.find(p => p.nombre === id) : undefined;
+
+        const elegida = porId || porIndice || porNombre;
+        if (elegida) {
+          setPortfolioId(elegida.id);
+          setCarteraNombre(elegida.nombre || '');
+          // Cargar movimientos existentes de esta cartera para mostrar su estado real
+          const { data: movs, error: errMovs } = await supabase
+            .from('transactions')
+            .select('id, asset_id, tipo, cantidad, precio, valor, estado, fecha')
+            .eq('portfolio_id', elegida.id)
+            .order('fecha', { ascending: false });
+          if (!errMovs && movs) {
+            setMovimientosExistentes(movs as Array<any>);
+          }
+        } else {
+          setErrorMsg(`No se encontró ninguna cartera con el identificador "${id || 'desconocido'}".`);
+        }
+      } else {
+        setErrorMsg('No se pudieron cargar las carteras desde Supabase.');
       }
+
       if (!resAssets.error && resAssets.data) {
         const mapa: Record<string, string> = {};
         for (const a of resAssets.data) mapa[a.simbolo] = a.id;
         setActivosMap(mapa);
+
+        // Ordenar según el orden curado del mock; los demás al final, alfabéticos
+        const ordenMock = (a: { simbolo: string }, b: { simbolo: string }) => {
+          const ia = ACTIVOS.findIndex(m => m.simbolo === a.simbolo);
+          const ib = ACTIVOS.findIndex(m => m.simbolo === b.simbolo);
+          return ((ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib)) || a.simbolo.localeCompare(b.simbolo);
+        };
+        const ordenados = [...(resAssets.data as typeof activosDB)].sort(ordenMock);
+        setActivosDB(ordenados);
+
+        // Activo inicial: el de la BBDD si existe; si no, el primero del catálogo
+        const inicial = ordenados.find(a => a.simbolo === ACTIVOS[0].simbolo) || ordenados[0];
+        if (inicial) {
+          if (inicial.simbolo !== ACTIVOS[0].simbolo) setSimbolo(inicial.simbolo);
+          if (inicial.precio_actual != null) setPrecio(String(inicial.precio_actual / 100));
+        }
       }
     }
     cargarCatalogos();
     return () => { activo = false; };
-  }, []);
+  }, [id]);
 
   // Calcular importe estimado
   const cantNum = parseFloat(cantidad) || 0;
@@ -52,11 +108,22 @@ export default function NuevoMovimiento() {
 
   const handleActivoChange = (sym: string) => {
     setSimbolo(sym);
+    // Precio inicial desde la BBDD (precio_actual en centavos); fallback al mock
+    const enDB = activosDB.find(a => a.simbolo === sym);
+    if (enDB?.precio_actual != null) {
+      setPrecio(String(enDB.precio_actual / 100));
+      return;
+    }
     const encontrado = ACTIVOS.find(a => a.simbolo === sym);
     if (encontrado) {
       setPrecio(encontrado.precio.replace('.', '').replace(',', '.'));
     }
   };
+
+  // Opciones del desplegable: catálogo real de la BBDD; mock solo como fallback
+  const opcionesActivos = activosDB.length > 0
+    ? activosDB.map(a => ({ simbolo: a.simbolo, nombre: a.nombre || a.simbolo }))
+    : ACTIVOS.map(a => ({ simbolo: a.simbolo, nombre: a.nombre }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,9 +191,45 @@ export default function NuevoMovimiento() {
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-tec-text">Registrar Nuevo Movimiento</h1>
-          <p className="text-tec-muted text-sm">Cartera #{id || '1'} · Transacciones y sincronización Supabase (T2.3)</p>
+          <p className="text-tec-muted text-sm">{carteraNombre || `Cartera #${id || '1'}`} · Transacciones y sincronización Supabase (T2.3)</p>
         </div>
       </div>
+
+      {movimientosExistentes.length > 0 && (
+        <div className="card p-6 border border-slate-200 rounded-xl">
+          <h3 className="text-base font-bold text-tec-text mb-4">Movimientos registrados en esta cartera</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200">
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Fecha</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Tipo</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Valor</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {movimientosExistentes.map((m) => (
+                  <tr key={m.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                    <td className="py-3 text-sm text-tec-muted font-mono">{new Date(m.fecha).toLocaleDateString('es-ES')}</td>
+                    <td className="py-3 text-sm font-medium text-tec-text capitalize">{m.tipo}</td>
+                    <td className="py-3 text-sm text-right text-tec-muted font-mono">{m.cantidad}</td>
+                    <td className="py-3 text-sm text-right text-tec-muted font-mono">USD {(Number(m.precio) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className="py-3 text-sm text-right text-tec-muted font-mono font-bold">USD {(Number(m.valor) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className="py-3 text-sm text-right">
+                      <span className="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-full font-medium">
+                        {m.estado || 'completado'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <div className="card p-8">
         {mensajeExito ? (
@@ -167,7 +270,7 @@ export default function NuevoMovimiento() {
                   onChange={(e) => handleActivoChange(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none font-medium"
                 >
-                  {ACTIVOS.map((a) => (
+                  {opcionesActivos.map((a) => (
                     <option key={a.simbolo} value={a.simbolo}>
                       {a.simbolo} - {a.nombre}
                     </option>
