@@ -6,57 +6,97 @@ export interface UsuarioActual {
   detalle: string;
 }
 
+// Caché en memoria global para evitar consultas repetidas a Supabase
+// cuando múltiples componentes usan el hook simultáneamente.
+let cacheUsuario: UsuarioActual | null = null;
+let cacheUserId: string | null = null;
+let promesaEnVuelo: Promise<UsuarioActual> | null = null;
+
+const etiquetasRol: Record<string, string> = {
+  admin: 'Administrador',
+  gestor: 'Gestor',
+  analista: 'Analista',
+  cliente: 'Cliente',
+};
+
+async function obtenerUsuarioActual(): Promise<UsuarioActual> {
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const user = authData?.user;
+
+    if (!user) {
+      cacheUsuario = { nombre: 'Invitado', detalle: 'Sin sesión' };
+      cacheUserId = null;
+      return cacheUsuario;
+    }
+
+    // Si ya tenemos caché para este usuario exacto, la devolvemos
+    if (cacheUserId === user.id && cacheUsuario) {
+      return cacheUsuario;
+    }
+
+    const meta = (user.user_metadata || {}) as Record<string, string>;
+    let nombre = meta.full_name || meta.name || '';
+    let rol = '';
+
+    const { data: perfil } = await supabase
+      .from('profiles')
+      .select('nombre_completo, rol')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (perfil) {
+      nombre = nombre || (perfil.nombre_completo as string) || '';
+      rol = String(perfil.rol || '');
+    }
+
+    cacheUserId = user.id;
+    cacheUsuario = {
+      nombre: nombre || user.email || 'Usuario',
+      detalle: etiquetasRol[rol] ? `${etiquetasRol[rol]} · Activo` : user.email || 'Activo',
+    };
+
+    return cacheUsuario;
+  } catch {
+    return { nombre: 'Usuario', detalle: 'Activo' };
+  }
+}
+
 /**
  * Usuario activo real desde Supabase Auth + perfil (profiles).
- * Nombre: profiles.nombre_completo → user_metadata → email.
- * Detalle: rol legible · Activo, o el correo si no hay perfil/rol.
- * Sin sesión devuelve "Invitado" / "Sin sesión".
- * Se actualiza ante cambios de sesión (login/logout).
+ * Optimizado con caché en memoria y deduplicación de promesas
+ * para evitar ráfagas de peticiones repetidas en la red.
  */
 export function useUsuarioActual(): UsuarioActual {
-  const [usuario, setUsuario] = useState<UsuarioActual>({
-    nombre: 'Invitado',
-    detalle: 'Sin sesión',
-  });
+  const [usuario, setUsuario] = useState<UsuarioActual>(
+    cacheUsuario || { nombre: 'Invitado', detalle: 'Sin sesión' }
+  );
 
   useEffect(() => {
     let activo = true;
-    const aplicarSesion = async () => {
-      const { data } = await supabase.auth.getUser();
-      const user = data.user;
-      if (!activo) return;
-      if (!user) {
-        setUsuario({ nombre: 'Invitado', detalle: 'Sin sesión' });
-        return;
+
+    const cargar = async () => {
+      if (!promesaEnVuelo) {
+        promesaEnVuelo = obtenerUsuarioActual().finally(() => {
+          promesaEnVuelo = null;
+        });
       }
-      const meta = (user.user_metadata || {}) as Record<string, string>;
-      let nombre = meta.full_name || meta.name || '';
-      let rol = '';
-      const { data: perfil } = await supabase
-        .from('profiles')
-        .select('nombre_completo, rol')
-        .eq('id', user.id)
-        .maybeSingle();
-      if (perfil) {
-        nombre = nombre || (perfil.nombre_completo as string) || '';
-        rol = String(perfil.rol || '');
+      const resultado = await promesaEnVuelo;
+      if (activo) {
+        setUsuario(resultado);
       }
-      if (!activo) return;
-      const etiquetasRol: Record<string, string> = {
-        admin: 'Administrador',
-        gestor: 'Gestor',
-        analista: 'Analista',
-        cliente: 'Cliente',
-      };
-      setUsuario({
-        nombre: nombre || user.email || 'Usuario',
-        detalle: etiquetasRol[rol] ? `${etiquetasRol[rol]} · Activo` : user.email || 'Activo',
-      });
     };
-    aplicarSesion();
-    const { data: listener } = supabase.auth.onAuthStateChange(() => {
-      aplicarSesion();
+
+    cargar();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((evento) => {
+      if (evento === 'SIGNED_IN' || evento === 'SIGNED_OUT' || evento === 'TOKEN_REFRESHED') {
+        cacheUserId = null;
+        cacheUsuario = null;
+        cargar();
+      }
     });
+
     return () => {
       activo = false;
       listener.subscription.unsubscribe();
