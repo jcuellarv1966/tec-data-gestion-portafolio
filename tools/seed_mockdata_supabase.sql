@@ -241,8 +241,8 @@ INSERT INTO integrations (id, nombre, tipo, estado, ultima_sinc, creado_en, actu
   ('cccccccc-cccc-cccc-cccc-cccccccccccd','Gold API','datos_mercado','conectada',now(),now(),now()),
   ('cccccccc-cccc-cccc-cccc-ccccccccccce','Binance WS','datos_cripto','conectada',now(),now(),now()),
   ('cccccccc-cccc-cccc-cccc-cccccccccccf','Twelve Data','datos_mercado','conectada',now(),now(),now()),
-  ('cccccccc-cccc-cccc-cccc-ccccccccccg0','Alpha Vantage','datos_fundamentales','conectada',now(),now(),now()),
-  ('cccccccc-cccc-cccc-cccc-ccccccccccg1','Meta Graph API','redes_sociales','configurada',now(),now(),now())
+  ('99999999-9999-9999-9999-999999999974','Alpha Vantage','datos_fundamentales','conectada',now(),now(),now()),
+  ('99999999-9999-9999-9999-999999999975','Meta Graph API','redes_sociales','configurada',now(),now(),now())
 ON CONFLICT (nombre) DO UPDATE SET
   tipo = EXCLUDED.tipo,
   estado = EXCLUDED.estado,
