@@ -1,8 +1,8 @@
 # DOCUMENTOS CONSOLIDADO — Carpeta `diseno_tecdat/` (Tec Data)
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
-**Fecha de consolidación:** 24 de diciembre de 2026  
-**Estado:** Última versión sincronizada con repositorio GitHub  
+**Fecha de consolidación:** 25 de diciembre de 2026  
+**Estado:** Última versión sincronizada con repositorio GitHub (+ Sprint 8 / trigger 008)  
 **Alcance:** Todos los documentos Markdown (MD) y sus contrapartes PDF en `diseno_tecdat/`
 
 ---
@@ -16,6 +16,9 @@
 | 3 | `Sprint6_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint6_Ejecucion_y_Cierre.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
 | 4 | `Sprint7_Acta_Execucion.md` | `diseno_tecdat/documentos/` | — | ❌ Sin PDF | Generar PDF desde MD |
 | 5 | `ACTA_LICENCIA_TWELVE_DATA.md` | `diseno_tecdat/documentos/licencias/` | `Acta_Solicitud_Credenciales_y_Licencia_TecData.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
+| 6 | `Sprint8_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | ✅ Alineado | Carteras datos reales, selector jerárquico, totales, centavos, trigger 008, seeds y limpieza legacy (25/12/2026) |
+| 7 | `Sprint7_Acta_Execucion_actualizado.md` | `diseno_tecdat/documentos/` | `Sprint7_Acta_Execucion.pdf` | ✅ Alineado | §13: enlace con mejoras Sprint 8 |
+| 8 | `GO_LIVE_CHECKLIST_actualizado.md` | `diseno_tecdat/documentos/` | `GO_LIVE_CHECKLIST.pdf` | ✅ Alineado | §8: verificaciones 27–31 (trigger 008, legacy, centavos) |
 
 **PDFs de auditoría (generados por scripts, no por MD):**
 - `Auditoria_Datos_Reales_Mercado_TecData.pdf` — desde `auditoria/datos/resultado_mercado_real.json`
@@ -25,8 +28,8 @@
 - `Diseño_Base_de_Datos_Supabase_TecData.pdf` — desde esquema SQL
 - `Flujo Interface TecData.pdf` / `Flujo_de_Pantallas_TecData.pdf` / `Flujo_Interface_TecData.pdf` — desde script `generar_pdfs.py`
 - `Logica_de_Negocios_y_Reglas_TecData.pdf` — desde script `generar_logica_negocios.py`
-- `Plan_Trabajo_TecData_Gestion_Integral.pdf` — desde documento de plan
-- `Ciclo_de_Sprints_TecData.pdf` — desde documento de sprints
+- `Plan_Trabajo_TecData_Gestion_Integral.pdf` — desde `recursos/generar_pdf.py` (§9.2 incluye fila S8)
+- `Ciclo_de_Sprints_TecData.pdf` — desde `recursos/generar_ciclo_sprints.py` (incluye `S8_EXT`)
 - `Compendio_Memoria_TecData_Etapa.pdf` — desde documento de memoria
 
 ---
@@ -598,4 +601,23 @@ Los documentos de trabajo se sincronizaron con las correcciones de código y el 
 | `architecture/task_plan.md` §22 y `progress.md` (filas 86–90) | Trazabilidad T7.14–T7.17, AC-S7-EXT y bitácora |
 | `auditoria/ejecucion_20261225/reportes/` | 10 reportes + evidencia pre/post-corrección (índice en `00_REPORTE_MAESTRO_20261225.md`) |
 
-**Fin del documento consolidado · Tec Data · v1.1 · 25 de diciembre de 2026**
+---
+
+## 13. Actualización 25/12/2026 — Sprint 8 (S8_EXT): Carteras, precio medio ponderado y trigger 008
+
+La documentación se alineó con los cambios de código de la extensión **Sprint 8** (detalle completo en `Sprint8_Acta_Execucion.md`):
+
+| Documento | Cambio integrado |
+|-----------|------------------|
+| `Sprint8_Acta_Execucion.md` (nuevo) + `.pdf` | Acta completa: mapeo por sprint de origen (S5 RF-07/08/09, S6 RF-15, BD), archivos, scripts SQL y evidencia de verificación |
+| `Sprint6_Acta_Execucion.md` | §12: panel de exportación CSV separado de la tabla (T8.5 · RF-15), filtros solo para el CSV |
+| `Sprint7_Acta_Execucion_actualizado.md` (v1.3) | §13: enlace con las mejoras Sprint 8 post-cierre |
+| `GO_LIVE_CHECKLIST_actualizado.md` (v1.2) | §8: verificaciones 27–31 (trigger 008 habilitado, precio medio verificado en PostgreSQL local, seed por cliente, legacy eliminadas, centavos→USD) |
+| `Plan_Trabajo_TecData_Gestion_Integral.pdf` | §9.2: fila **S8** (extensión post-cierre, semanas 17–18) |
+| `Ciclo_de_Sprints_TecData.pdf` | Entrada **S8_EXT** (T8.1–T8.8, tests UT-S8-EXT-01…05, AC-S8-EXT-01…04) |
+| `Diseño_Base_de_Datos_Supabase_TecData.pdf` | §8: migración 008 y reglas del trigger de precio medio |
+| `Logica_de_Negocios_y_Reglas_TecData.pdf` | §7: regla de precio medio ponderado (compra/venta/dividendo) y presentación en centavos→USD |
+
+Cambios de código asociados: `Carteras.tsx` (selector jerárquico Cliente→Cartera con búsqueda, totales Valor Total/P&L, corrección de centavos), `DetalleCartera.tsx` (datos reales), `index.css` (tokens `tec-*`), `architecture/sql/008_trigger_holdings_precio_medio.sql`, `tools/seed_carteras_para_todos_clientes.sql`, `tools/fix_carteras_duplicadas_y_precios.sql` y `tools/fix_carteras_legacy_sin_cliente.sql`. Verificación: build + Vitest Sprint 5 (12/12), pruebas PostgreSQL locales del trigger y de la limpieza, y confirmación en Supabase (trigger `tgenabled='O'`; 6 carteras por cliente, 26 posiciones, 0 legacy). Redespliegue a producción y regeneración de pantallazos 08/09 quedan pendientes.
+
+**Fin del documento consolidado · Tec Data · v1.2 · 25 de diciembre de 2026**

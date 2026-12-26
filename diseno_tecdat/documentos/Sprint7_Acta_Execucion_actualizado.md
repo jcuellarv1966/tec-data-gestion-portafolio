@@ -215,4 +215,12 @@ Evidencia completa: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_
 
 ---
 
-**Fin del documento · Sprint 7 · Acta de Ejecución y Cierre · Tec Data · v1.2 · 25 de diciembre de 2026**
+---
+
+## 13. Mejoras posteriores — Sprint 8 (25/12/2026 · S8_EXT)
+
+Tras el cierre de Sprint 7 y su extensión T7.14–T7.17 se ejecutó el **Sprint 8** (extensión post-cierre), centrado en Carteras: posiciones reales filtradas por cartera en `Carteras.tsx` y `DetalleCartera.tsx`, selector jerárquico Cliente → Cartera con búsqueda, totales de Valor Total/P&L, corrección de unidades centavos→USD en tarjeta/meta/global, panel de exportación CSV separado (RF-15) y **trigger 008** que mantiene el precio medio ponderado en `holdings` atómicamente. Incluye los scripts de seed por cliente y limpieza de carteras legacy, verificados en PostgreSQL local y aplicados en Supabase. Detalle completo, mapeo por sprint de origen (S2/S5/S6/BD) y evidencia: `Sprint8_Acta_Execucion.md`. El redespliegue a producción queda pendiente.
+
+---
+
+**Fin del documento · Sprint 7 · Acta de Ejecución y Cierre · Tec Data · v1.3 · 25 de diciembre de 2026**

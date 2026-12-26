@@ -283,6 +283,33 @@ SPRINTS = [
              ("AC-S7-EXT-04", "RNF-13: 500 VUs, 100% éxito", "mismo reporte", "QA")],
          comp=[("C-S7-EXT-01", "Despliegue dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn", "auditoria/ejecucion_20261225/"),
                ("C-S7-EXT-02", "Producción sincronizada con código fuente", "task_plan.md §22")]),
+    dict(id="S8_EXT", weeks="17–18", pts="19", gate="POST-CIERRE", origin="Sprint8_Acta_Execucion.md · Carteras RF-07/08/09 (S5) · Exportación RF-15 (S6) · BD migración 008",
+         goal="Carteras con datos reales por cliente: selector jerárquico Cliente→Cartera, valoración en USD desde centavos, totales de tabla y precio medio ponderado mantenido por trigger de BD.",
+         tasks=[
+             ("T8.1", "Carteras.tsx: posiciones reales filtradas por portfolio_id (antes mock fijo) (RF-09)", "Frontend", 3),
+             ("T8.2", "DetalleCartera.tsx: consulta real a portfolios/holdings en Supabase (RF-09)", "Frontend / Backend", 3),
+             ("T8.3", "Selector jerárquico Cliente→Cartera con búsqueda, tarjetas compactas y tokens tec-*", "Frontend", 3),
+             ("T8.4", "Totales Valor Total/P&L y corrección centavos→USD en tarjeta, meta y global (RF-09)", "Frontend", 2),
+             ("T8.5", "Panel Exportar movimientos (CSV) separado de la tabla, en una fila (RF-15)", "Frontend", 2),
+             ("T8.6", "Migración 008: trigger trg_holdings_precio_medio (promedio ponderado atómico) (RF-08)", "Backend / BD", 3),
+             ("T8.7", "Seed de 3 carteras por cliente, correcciones de datos y limpieza de legacy", "Backend / Datos", 2),
+             ("T8.8", "Tests, verificación en PostgreSQL local y actualización documental (este ciclo)", "QA / Docs", 1),
+         ],
+         kpis=[("Posiciones mostradas por cartera", "Mock fijo", "100% holdings reales", "Tabla Carteras/Detalle"),
+               ("Tarjeta vs suma de tabla", "×100 (centavos)", "±0 USD", "Verificación en app"),
+               ("Precio medio actualizado", "Manual / en app", "Trigger BD atómico (008)", "pg_trigger tgenabled='O'"),
+               ("Carteras legacy sin cliente", "3", "0", "Query de verificación")],
+         tests=[("UT-S8-EXT-01", "Valoración desde holdings vía selector Cliente→Cartera", "Vitest (pages_sprint5)", "RF-09", "12/12 OK"),
+                ("UT-S8-EXT-02", "Contrato transactions (centavos, UUIDs, tipos)", "Vitest (pages_sprint5)", "RF-08", "100% casos"),
+                ("UT-S8-EXT-03", "Trigger 008: ponderado, venta, UPDATE/DELETE, cierre", "PostgreSQL 16 local efímero", "RF-08", "9 escenarios OK"),
+                ("UT-S8-EXT-04", "Limpieza legacy sin tocar variantes por cliente", "PostgreSQL 16 local efímero", "", "100% aserciones"),
+                ("UT-S8-EXT-05", "Build de producción y smoke HTTP local", "npm run build + curl", "", "OK / HTTP 200")],
+         ac=[("AC-S8-EXT-01", "Posiciones y valor de tarjeta coinciden por cartera", "Demo en /carteras", "PO"),
+             ("AC-S8-EXT-02", "Precio medio ponderado tras compra/venta registrada", "Tabla holdings en Supabase", "QA"),
+             ("AC-S8-EXT-03", "6 carteras por cliente con posiciones; 0 legacy sin cliente", "Query de verificación", "Backend"),
+             ("AC-S8-EXT-04", "Documentación md/pdf alineada (este ciclo y Plan §9.2)", "diseno_tecdat/documentos/", "Soporte")],
+         comp=[("C-S8-EXT-01", "Funciones del trigger SECURITY DEFINER sin EXECUTE vía RPC", "Migración 008 (REVOKE)"),
+               ("C-S8-EXT-02", "Importes en BD siempre en centavos; conversión solo en presentación", "Revisión de código")]),
 ]
 
 RF = [
@@ -350,37 +377,39 @@ def save(fig, name):
 # 1 Gantt
 fig, ax = plt.subplots(figsize=(10, 4.2))
 sids = [s["id"] for s in SPRINTS]
-starts = [0, 2, 4, 6, 8, 10, 12, 14, 16]
-colors_b = ["#6B7280", "#111827", "#0F766E", "#C08A1E", "#0F766E", "#111827", "#C08A1E", "#B91C1C", "#0F766E"]
+starts = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+colors_b = ["#6B7280", "#111827", "#0F766E", "#C08A1E", "#0F766E", "#111827", "#C08A1E", "#B91C1C", "#0F766E", "#7C3AED"]
 for i, s in enumerate(SPRINTS):
     ax.barh(i, 2, left=starts[i], height=0.6, color=colors_b[i])
     ax.text(starts[i]+0.08, i, s["gate"].split(" · ")[0], va="center", fontsize=7.5, color="white", fontweight="bold")
-ax.set_yticks(range(9)); ax.set_yticklabels([f"{s['id']} · {s['weeks']} sem" for s in SPRINTS], fontsize=8)
+ax.set_yticks(range(len(SPRINTS))); ax.set_yticklabels([f"{s['id']} · {s['weeks']} sem" for s in SPRINTS], fontsize=8)
 ax.invert_yaxis()
 for x, g in [(4, "H1"), (8, "H2"), (10, "H3"), (14, "H4"), (16, "GO-LIVE")]:
     ax.axvline(x, color="#B91C1C", lw=1, alpha=0.5)
     ax.text(x-0.1, -0.8, g, ha="right", fontsize=7, color="#B91C1C")
-ax.set_xlim(0, 18.5); ax.set_xticks(range(0, 19, 2)); ax.set_xlabel("Semanas")
-ax.set_title("Figura 1 · Cronograma de 8 sprints y hitos", fontsize=11, fontweight="bold")
+ax.set_xlim(0, 20.5); ax.set_xticks(range(0, 21, 2)); ax.set_xlabel("Semanas")
+ax.set_title(f"Figura 1 · Cronograma de sprints S0–S8 ({len(SPRINTS)} bloques) y hitos", fontsize=11, fontweight="bold")
 ax.grid(axis="x", color="#E5E7EB", lw=0.7); ax.set_axisbelow(True)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 save(fig, "fig_gantt.png")
 
 # 2 velocity / burndown
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(9.6, 3.4))
-pts = [0, 15, 14, 17, 16, 15, 18, 17, 17]
-cum = np.cumsum([0] + [15, 14, 17, 16, 15, 18, 17, 17])
-rem = [120 - c for c in cum]
-a1.plot(range(9), rem, "-o", color="#0F766E", label="Real planificado")
-a1.plot(range(8), [120-15*i for i in range(8)], "--", color="#9CA3AF", label="Ideal")
-a1.set_xticks(range(9)); a1.set_xticklabels(sids); a1.set_xlabel("Sprint")
+pts = [0, 15, 14, 17, 16, 15, 18, 17, 17, 19]
+total_pts = sum(pts[1:])
+cum = np.cumsum(pts)
+rem = [total_pts - c for c in cum]
+a1.plot(range(len(pts)), rem, "-o", color="#0F766E", label="Real planificado")
+a1.plot(range(len(pts)), np.linspace(total_pts, 0, len(pts)), "--", color="#9CA3AF", label="Ideal")
+a1.set_xticks(range(len(pts))); a1.set_xticklabels(sids); a1.set_xlabel("Sprint")
 a1.set_ylabel("Puntos pendientes"); a1.legend(frameon=False, fontsize=8)
 a1.set_title("Burndown", fontsize=10, fontweight="bold")
 a1.grid(color="#E5E7EB", lw=0.6)
-a2.bar(range(1, 9), pts[1:], color=["#111827", "#0F766E", "#C08A1E", "#0F766E", "#111827", "#C08A1E", "#B91C1C", "#0F766E"])
+a2.bar(range(1, len(pts)), pts[1:], color=[colors_b[i % len(colors_b)] for i in range(1, len(pts))])
 a2.axhline(np.mean(pts[1:]), color="#B91C1C", ls="--", lw=1)
-a2.set_xticks(range(1, 9)); a2.set_xticklabels(sids[1:]); a2.set_ylabel("Puntos")
-a2.set_title("Velocidad por sprint (media 16)", fontsize=10, fontweight="bold")
+a2.set_xticks(range(1, len(pts))); a2.set_xticklabels(sids[1:]); a2.set_ylabel("Puntos")
+media_txt = f"{np.mean(pts[1:]):.1f}".replace(".", ",")
+a2.set_title(f"Velocidad por sprint (media {media_txt})", fontsize=10, fontweight="bold")
 a2.grid(axis="y", color="#E5E7EB", lw=0.6)
 fig.suptitle("Figura 2 · Planificación ágil: burndown y velocidad", fontsize=11, fontweight="bold", y=1.02)
 save(fig, "fig_velocity.png")
@@ -577,7 +606,7 @@ story.append(Paragraph("Tec Data · Gestión Integral de Activos Financieros", S
 story.append(Spacer(1, 0.9*cm))
 story.append(note_box("Propósito",
     "Documento operativo con objetivos, tareas, KPIs, pruebas unitarias y requisitos de aceptación y "
-    "cumplimiento para los ocho sprints del proyecto. Cada elemento se vincula a los requisitos RF del "
+    "cumplimiento para los sprints S0–S7 y las extensiones S7_EXT y S8_EXT del proyecto. Cada elemento se vincula a los requisitos RF del "
     "Plan de Trabajo y a la memoria E.T.A.P.A. del compendio."))
 story.append(Spacer(1, 0.5*cm))
 story.append(tbl(["Adjunto de origen", "Aporte"],
@@ -647,13 +676,13 @@ for t in ["Código revisado y mergeado con pipeline en verde.",
 story.append(PageBreak())
 
 # 2 visión global
-story.append(h1("2. Visión global del ciclo de 8 sprints"))
-story.append(para("El ciclo cubre 16 semanas, 120 puntos planificados y cinco hitos de control. "
-                  "La velocidad media prevista es de 16 puntos por sprint."))
+story.append(h1("2. Visión global del ciclo"))
+story.append(para("El ciclo base cubre 16 semanas y 120 puntos planificados, más las extensiones post-cierre "
+                  "S7_EXT (auditoría 25/12) y S8_EXT (Carteras y trigger 008), con cinco hitos de control (H1–H4 y GO-LIVE)."))
 story.append(tbl(["Sprint", "Semanas", "Objetivo", "Puntos", "Hito"],
                  [[s["id"], s["weeks"], s["goal"], s["pts"], s["gate"]] for s in SPRINTS],
                  [1.5*cm, 1.8*cm, 8.4*cm, 1.5*cm, CW-13.2*cm], aligns={3}))
-story.append(figure("fig_gantt.png", "Figura 8 · Cronograma de los ocho sprints con hitos H1–H4 y GO-LIVE."))
+story.append(figure("fig_gantt.png", "Figura 8 · Cronograma de los sprints S0–S8 (incl. extensiones S7_EXT/S8_EXT) con hitos H1–H4 y GO-LIVE."))
 story.append(figure("fig_velocity.png", "Figura 9 · Burndown y velocidad planificados."))
 story.append(figure("fig_kpi.png", "Figura 10 · Indicadores globales: línea base y objetivo."))
 story.append(figure("fig_rf.png", "Figura 11 · Distribución de los 24 requisitos funcionales por sprint."))

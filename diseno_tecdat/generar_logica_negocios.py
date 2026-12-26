@@ -414,8 +414,33 @@ def pdf_logica():
     E.append(tabla_estandar(data, [1.4*cm, 5.2*cm, 4.4*cm, 6.0*cm]))
     E.append(PageBreak())
 
-    # ---------- 7. CONCLUSION ----------
-    E.append(P("7. Conclusión", S_H1))
+    # ---------- 7. PRECIO MEDIO PONDERADO (SPRINT 8 / MIGRACIÓN 008) ----------
+    E.append(P("7. Precio medio ponderado y consistencia de holdings", S_H1))
+    E.append(P("El precio medio de una posición es el <b>promedio ponderado por cantidad</b> de sus compras: "
+               "suma(cantidad_i x precio_i) / suma(cantidad_i). No es un promedio simple ni el precio de la primera compra: "
+               "el precio de compra inicial solo representa al primer lote y distorsionaría costo base, P&amp;L y rentabilidad "
+               "cuando hay compras a distintos precios. El costo base de la posición es cantidad x precio medio y el P&amp;L no "
+               "realizado es cantidad x (precio último - precio medio), con importes en centavos en BD y conversión a USD "
+               "únicamente en presentación (÷100).", S_BODY))
+    reglas_pm = [
+        ("Compra registrada (completado)", "Nuevo precio medio = (cantidad actual x precio medio actual + costo del lote) / nueva cantidad. El costo del lote es transactions.valor (incluye la comisión registrada en la app)"),
+        ("Venta registrada (completado)", "El precio medio no cambia (método de costo promedio); disminuye la cantidad. Si llega a 0, la posición se elimina"),
+        ("Dividendo / comisión sueltos", "No alteran cantidad ni precio medio"),
+        ("Movimiento pendiente o fallido", "Sin efecto hasta pasar a completado (el trigger revierte/aplica según el estado)"),
+    ]
+    data_pm = [[P("Evento", S_CELL_H), P("Regla de negocio", S_CELL_H)]]
+    for ev, rg in reglas_pm:
+        data_pm.append([P(ev, S_CELL_B), P(rg, S_CELL)])
+    E.append(tabla_estandar(data_pm, [5.2*cm, 11.8*cm]))
+    E.append(Spacer(1, 3*mm))
+    E.append(P("La regla la aplica atómicamente el trigger <b>trg_holdings_precio_medio</b> de la migración 008 "
+               "(architecture/sql/008_trigger_holdings_precio_medio.sql), también ante UPDATE y DELETE de movimientos. "
+               "La interfaz no recalcula holdings: evita doble conteo y garantiza que tarjeta, tabla de posiciones "
+               "(con sus totales de Valor Total y P&amp;L) y base de datos coincidan. Detalle en Sprint8_Acta_Execucion.md (T8.4/T8.6).", S_BODY))
+    E.append(PageBreak())
+
+    # ---------- 8. CONCLUSION ----------
+    E.append(P("8. Conclusión", S_H1))
     E.append(P("El diseno de logica de negocio de Tec Data garantiza que toda interaccion entre la interfaz y la base de datos Supabase "
                "sea segura, trazable y determinista. Las reglas de validacion y restriccion se aplican en capas (frontend y backend) "
                "para evitar datos inconsistentes, y las formulas de calculo usan representacion decimal exacta para operaciones financieras. "
@@ -423,7 +448,7 @@ def pdf_logica():
                "para el go-live con licencia comercial de datos vigente y auditoria completa.", S_BODY))
     E.append(Spacer(1, 5*mm))
     E.append(HRFlowable(width="100%", thickness=1, color=TEC_BORD))
-    E.append(P("Fin del documento · Logica de negocios y reglas de validacion · Tec Data · v1.0 · 19 de diciembre de 2026", S_CAPTION))
+    E.append(P("Fin del documento · Logica de negocios y reglas de validacion · Tec Data · v1.1 · 25 de diciembre de 2026", S_CAPTION))
 
     doc.build(E)
     print("PDF generado:", path)

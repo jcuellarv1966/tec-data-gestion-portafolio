@@ -63,6 +63,9 @@ function configurarSupabase() {
       M.insert(tabla, filas);
       return query({ data: M.errorInsert ? null : filas, error: M.errorInsert });
     },
+    update: (filas: any) => query({ data: filas, error: null }),
+    delete: () => query({ data: null, error: null }),
+    upsert: (filas: any) => query({ data: filas, error: null }),
   }));
 }
 
@@ -252,22 +255,40 @@ describe('EstadoFuentes — latencia y estado real (RF-11)', () => {
 describe('Carteras — valoración real desde Supabase (RF-09)', () => {
   it('calcula valor total y rentabilidad desde holdings', async () => {
     M.respuestas.set('portfolios', {
-      data: [{ id: 'p1', nombre: 'Cartera Real', valor_actual: 0, rentabilidad: 0, objetivo: 20000, objetivo_pct: 0, benchmark: 'S&P 500', horizonte: 'Largo plazo' }],
+      data: [{ id: 'p1', account_id: 'acc-1', nombre: 'Cartera Real', valor_actual: 0, rentabilidad: 0, objetivo: 20000, objetivo_pct: 0, benchmark: 'S&P 500', horizonte: 'Largo plazo' }],
+      error: null,
+    });
+    M.respuestas.set('accounts', {
+      data: [{ id: 'acc-1', client_id: 'cli-1', nombre: 'Cuenta Real' }],
+      error: null,
+    });
+    M.respuestas.set('clients', {
+      data: [{ id: 'cli-1', nombre: 'Cliente Real' }],
+      error: null,
+    });
+    M.respuestas.set('assets', {
+      data: [{ id: 'a1', simbolo: 'AAPL' }],
       error: null,
     });
     M.respuestas.set('holdings', {
-      data: [{ id: 'h1', portfolio_id: 'p1', cantidad: 10, precio_medio: 10000, precio_ultimo: 12000, valor: 120000, pnl: 20000 }],
+      data: [{ id: 'h1', portfolio_id: 'p1', asset_id: 'a1', cantidad: 10, precio_medio: 10000, precio_ultimo: 12000, valor: 120000, pnl: 20000 }],
       error: null,
     });
     M.respuestas.set('quotes', { data: [], error: null });
     M.respuestas.set('transactions', { data: [], error: null });
 
     renderConRuta(React.createElement(Carteras));
-    await waitFor(() => expect(screen.getByText('Cartera Real')).toBeInTheDocument());
 
-    expect(screen.getAllByText('USD 120.000,00').length).toBeGreaterThanOrEqual(1);
+    // UI jerárquica actual: primero se selecciona el cliente y luego la cartera
+    const selects = await screen.findAllByRole('combobox');
+    fireEvent.change(selects[0], { target: { value: 'cli-1' } });
+    await waitFor(() => expect(screen.getAllByText('Cartera Real').length).toBeGreaterThanOrEqual(1));
+    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: 'Cartera Real' } });
+
+    // 10 uds. × 12000 centavos = 120000 centavos = USD 1.200,00 (formato en centavos)
+    await waitFor(() => expect(screen.getAllByText(/USD\s1\.?200,00/).length).toBeGreaterThanOrEqual(1));
     expect(screen.getAllByText('+20,00%').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Benchmark: S&P 500/)).toBeInTheDocument();
+    expect(screen.getByText('S&P 500')).toBeInTheDocument();
   });
 });
 

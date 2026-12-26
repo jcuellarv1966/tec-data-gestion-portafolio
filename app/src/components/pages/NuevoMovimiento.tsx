@@ -101,6 +101,10 @@ export default function NuevoMovimiento() {
         return;
       }
 
+      // El precio medio (promedio ponderado) y la posición en holdings los
+      // recalcula atómicamente el trigger trg_holdings_precio_medio en la BD
+      // (migración 008). La app no debe tocar holdings aquí para no duplicar.
+
       setMensajeExito(true);
       setTimeout(() => {
         navigate(`/carteras/${id || '1'}`);

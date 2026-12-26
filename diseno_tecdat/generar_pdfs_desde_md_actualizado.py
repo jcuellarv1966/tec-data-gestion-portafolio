@@ -8,6 +8,7 @@ PDFs que genera:
   3. Sprint0_Ejecucion_y_Cierre_Gate_E.pdf  (desde Sprint0_Acta_Execucion.md)
   4. Sprint6_Ejecucion_y_Cierre.pdf     (desde Sprint6_Acta_Execucion.md)
   5. Acta_Solicitud_Credenciales_y_Licencia_TecData.pdf  (desde ACTA_LICENCIA_TWELVE_DATA.md)
+  6. Sprint8_Acta_Execucion.pdf                         (desde Sprint8_Acta_Execucion.md)
 
 Todos usan reportlab con tablas formateadas para mejorar la legibilidad.
 
@@ -221,6 +222,8 @@ def generar_go_live_checklist():
          "Traceabilidad entre commits, tareas y evidencias de auditoría."),
         ("6. Estado de cierre y pendientes para firma definitiva",
          "Ítems pendientes antes del go-live definitivo."),
+        ("7. Verificaciones añadidas — Sprint 8 (Carteras y trigger 008)",
+         "Verificaciones 27-31: migración 008 aplicada, precio medio ponderado verificado, seed por cliente y limpieza de legacy, corrección centavos a USD y build/pruebas en verde. Detalle en Sprint8_Acta_Execucion.md."),
     ]
 
     tablas_md = [
@@ -283,6 +286,15 @@ def generar_go_live_checklist():
 | Crons de Vercel activados | `GO_LIVE_CHECKLIST.md` §5 | Pendiente | No |
 | Pentest OWASP ZAP | Reporte 18 §8 | Pendiente | No |""",
          [40, 30, 20, 16], []),
+        ("Sprint 8 · Carteras y trigger 008 (verificaciones 27-31)",
+         """| # | Verificación | Estado | Evidencia | Responsable |
+|---|--------------|--------|-----------|-------------|
+| 27 | Migración 008 aplicada: trigger habilitado | ✅ | `pg_trigger.tgenabled = 'O'` en Supabase | Backend |
+| 28 | Precio medio ponderado por trigger | ✅ | PostgreSQL local: 10@100 + 90@200 da medio 190; venta conserva el medio | Backend / QA |
+| 29 | Carteras por cliente y legacy eliminadas | ✅ | 6 carteras por cliente, 26 posiciones, 0 legacy (query de verificación) | Backend |
+| 30 | Tarjeta coincide con suma de tabla (centavos a USD) | ✅ | `formatoCentavosUSD` en tarjeta/meta/global; totales Valor Total y P&amp;L | Frontend |
+| 31 | Build y pruebas en verde | ✅ | `npm run build` OK; Vitest Sprint 5 12/12; HTTP 200 local (redespliegue pendiente) | QA |""",
+         [8, 38, 12, 34, 18], []),
     ]
 
     generar_pdf_desde_md(md_path, pdf_path, titulo, subtitulo, meta,
@@ -320,6 +332,10 @@ def generar_sprint7():
          "Firma del Product Owner, Arquitecto y Desarrollador principal."),
         ("10. Alineación con Sprint 6 y fuentes de datos",
          "Relación con commits y evidencias de Sprint 6."),
+        ("11. Extensión post-Sprint 7 (T7.14-T7.17)",
+         "Exclusión de /api/* del rewrite SPA, auth fail-closed en endpoints de mercado, precios stale visibles y auditoría con redespliegue (dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn)."),
+        ("12. Mejoras posteriores — Sprint 8 (S8_EXT)",
+         "Carteras con datos reales, selector jerárquico Cliente-Cartera, totales y corrección centavos a USD; trigger 008 de precio medio ponderado; seeds por cliente y limpieza de legacy. Detalle en Sprint8_Acta_Execucion.md."),
     ]
 
     tablas_md = [
@@ -562,6 +578,10 @@ def generar_sprint6():
          "Firma de los responsables."),
         ("10. Alineación con commits y fuentes de datos",
          "Traceabilidad entre commits, Markdown y este PDF."),
+        ("11. Enlace con la extensión de Sprint 7 (T7.16)",
+         "Los componentes de mercado de Sprint 6 fueron reforzados en T7.16: marcado stale, HG/USD a 2 decimales y TradingView para índices/WTI."),
+        ("12. Mejora posterior de exportación CSV — Sprint 8 (RF-15)",
+         "Los filtros Tipo/Desde/Hasta de T6.2 se separaron en el panel Exportar movimientos (CSV), en una fila, aclarando que aplican solo al CSV y no a la tabla de posiciones (T8.5)."),
     ]
 
     tablas_md = [
@@ -714,6 +734,71 @@ def generar_licencia_twelve():
 
 
 # =====================================================================
+# 6. Sprint 8 Acta de Ejecución (extensión post-cierre S8_EXT)
+# =====================================================================
+def generar_sprint8():
+    md_path = os.path.join(BASE, "documentos", "Sprint8_Acta_Execucion.md")
+    pdf_path = os.path.join(OUT_DIR, "Sprint8_Acta_Execucion.pdf")
+    titulo = "Sprint 8 · Acta de Ejecución — Carteras, precio medio ponderado y trigger 008"
+    subtitulo = "Gestión Integral de Activos Financieros · Extensión post-cierre S8_EXT · 19 puntos"
+    meta = "Fecha: 25 de diciembre de 2026 · Estado: EJECUTADO EN CÓDIGO LOCAL Y SUPABASE · redespliegue pendiente"
+
+    secciones_texto = [
+        ("1. Resumen ejecutivo",
+         "Se corrigió la vista Carteras: la tabla de posiciones mostraba siempre datos de referencia sin filtrar por cartera. "
+         "Ahora Carteras y DetalleCartera consumen holdings reales filtrados por portfolio_id, los montos se muestran en USD "
+         "desde centavos y el precio medio es un promedio ponderado mantenido atómicamente por el trigger 008 de la base de datos."),
+        ("2. Cambios por sprint de origen",
+         "S5 (T8.1-T8.4, T8.7): posiciones reales, selector jerárquico Cliente-Cartera con búsqueda, totales Valor Total/P&amp;L y corrección centavos a USD. "
+         "S6 (T8.5): panel Exportar movimientos (CSV) separado de la tabla. S5/BD (T8.6): trigger de precio medio ponderado. S7 (T8.8): tests y documentación."),
+        ("3. Archivos modificados o creados",
+         "Carteras.tsx, DetalleCartera.tsx, NuevoMovimiento.tsx (la app ya no recalcula holdings), index.css (tokens tec-*), "
+         "architecture/sql/008_trigger_holdings_precio_medio.sql, tools/seed_carteras_para_todos_clientes.sql, "
+         "tools/fix_carteras_duplicadas_y_precios.sql, tools/fix_carteras_legacy_sin_cliente.sql y pages_sprint5.test.tsx."),
+        ("4. Decisiones y notas",
+         "El precio medio es promedio ponderado por cantidad, no el precio de la primera compra. El trigger no es retroactivo a movimientos "
+         "anteriores a la migración 008. Si se re-ejecuta el seed debe desactivarse el trigger durante la carga. La limpieza de legacy usa "
+         "comparación por nombre exacto y no toca las variantes por cliente. Pendiente: redespliegue a producción y regeneración de pantallazos 08/09."),
+    ]
+
+    tablas_md = [
+        ("Cambios por sprint de origen",
+         """| Sprint de origen | Tarea | Cambio |
+|------------------|-------|--------|
+| S5 · RF-09 | T8.1 | Carteras: posiciones reales filtradas por portfolio_id (antes mock fijo) |
+| S5 · RF-09 | T8.2 | DetalleCartera: consulta real a portfolios y holdings en Supabase |
+| S5 · RF-07/09 | T8.3 | Selector jerárquico Cliente-Cartera con búsqueda y tarjetas compactas |
+| S5 · RF-09 | T8.4 | Totales Valor Total/P&amp;L; tarjeta, meta y global en USD desde centavos |
+| S6 · RF-15 | T8.5 | Panel Exportar movimientos (CSV) en una fila, solo para el CSV |
+| S5/BD · RF-08 | T8.6 | Migración 008: trigger de precio medio ponderado atómico |
+| S5 · Datos | T8.7 | Seed 3 carteras por cliente, correcciones de datos y limpieza de legacy |
+| S7 · QA/Docs | T8.8 | Tests actualizados y documentación md/pdf alineada |""",
+         [28, 16, 86], [1]),
+        ("Scripts SQL de datos",
+         """| Script | Efecto |
+|--------|--------|
+| `architecture/sql/008_trigger_holdings_precio_medio.sql` | Trigger que mantiene holdings (cantidad, precio medio ponderado, valor, pnl) ante INSERT/UPDATE/DELETE en transactions |
+| `tools/seed_carteras_para_todos_clientes.sql` | Crea Principal, Conservadora y Agresiva con posiciones para cada cliente |
+| `tools/fix_carteras_duplicadas_y_precios.sql` | Elimina legacy Principal, corrige XAU/USD (362000 centavos) y cantidades Conservadora |
+| `tools/fix_carteras_legacy_sin_cliente.sql` | Elimina Conservadora/Agresiva legacy sin sufijo de cliente |""",
+         [52, 78], []),
+        ("Verificación ejecutada",
+         """| Prueba | Resultado |
+|--------|-----------|
+| `npm run build` | OK tras cada cambio |
+| Vitest pages_sprint5 (RF-08/RF-09/selector) | 12/12 OK |
+| Trigger 008 en PostgreSQL 16 local | 9 escenarios OK (ponderado 190, venta, UPDATE/DELETE, cierre) |
+| Limpieza legacy en PostgreSQL local | Legacy eliminadas, variantes intactas, trigger habilitado |
+| Supabase (ejecutado por el usuario) | Trigger tgenabled O; 6 carteras por cliente con 26 posiciones; 0 legacy |
+| Servidor local | HTTP 200 en localhost:5173 |""",
+         [52, 78], []),
+    ]
+
+    generar_pdf_desde_md(md_path, pdf_path, titulo, subtitulo, meta,
+                         tablas_md, secciones_texto)
+
+
+# =====================================================================
 # EJECUCIÓN PRINCIPAL
 # =====================================================================
 if __name__ == "__main__":
@@ -725,6 +810,7 @@ if __name__ == "__main__":
     generar_sprint0()
     generar_sprint6()
     generar_licencia_twelve()
+    generar_sprint8()
 
     print()
     print("Todos los PDFs han sido generados/actualizados en:", OUT_DIR)

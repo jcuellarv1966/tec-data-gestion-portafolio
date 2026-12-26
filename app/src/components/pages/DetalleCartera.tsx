@@ -1,15 +1,115 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { CARTERAS, POSICIONES } from '../../data/mockData.js';
+import { supabase } from '../../lib/supabase.js';
+import { CARTERAS as MOCK_CARTERAS, POSICIONES as MOCK_POSICIONES } from '../../data/mockData.js';
 import { ArrowLeft, Plus, Download, Shield, TrendingUp, TrendingDown } from 'lucide-react';
+
+const formatoCentavosUSD = (centavos: number) =>
+  `USD ${(centavos / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function DetalleCartera() {
   const { id } = useParams<{ id: string }>();
   const [periodo, setPeriodo] = useState<'1S' | '1M' | '6M' | '1A'>('1M');
 
-  // Seleccionar la cartera según el id o tomar la primera por defecto
-  const carteraIdx = id ? parseInt(id, 10) - 1 : 0;
-  const cartera = CARTERAS[carteraIdx] || CARTERAS[0];
+  const [cartera, setCartera] = useState<{ id: string; nombre: string; valor: string; rentabilidad: string } | null>(null);
+  const [holdings, setHoldings] = useState<Array<any>>([]);
+  const [assetsMap, setAssetsMap] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [esReal, setEsReal] = useState(false);
+
+  useEffect(() => {
+    let activo = true;
+    async function cargarDatos() {
+      try {
+        // Resolver la cartera por UUID (id) o, como fallback, por nombre
+        let resPortfolio = await supabase
+          .from('portfolios')
+          .select('*')
+          .eq('id', id ?? '')
+          .maybeSingle();
+
+        if ((!resPortfolio.data || resPortfolio.error) && id) {
+          resPortfolio = await supabase
+            .from('portfolios')
+            .select('*')
+            .eq('nombre', id)
+            .maybeSingle();
+        }
+
+        if (!activo) return;
+
+        if (resPortfolio.error || !resPortfolio.data) {
+          // Fallback a datos mock por índice numérico de la URL
+          const carteraIdx = id ? parseInt(id, 10) - 1 : 0;
+          const mock = MOCK_CARTERAS[carteraIdx] || MOCK_CARTERAS[0];
+          setCartera({
+            id: String(mock.id || 'mock'),
+            nombre: mock.nombre,
+            valor: mock.valor,
+            rentabilidad: mock.rentabilidad,
+          });
+          setLoading(false);
+          return;
+        }
+
+        const p = resPortfolio.data;
+        setCartera({
+          id: p.id,
+          nombre: p.nombre,
+          valor: formatoCentavosUSD(Number(p.valor_actual) || 0),
+          rentabilidad: `${Number(p.rentabilidad) >= 0 ? '+' : ''}${Number(p.rentabilidad).toFixed(2).replace('.', ',')}%`,
+        });
+
+        // Traer holdings de esta cartera y el catálogo de assets para símbolos
+        const [resHoldings, resAssets] = await Promise.all([
+          supabase.from('holdings').select('*').eq('portfolio_id', p.id),
+          supabase.from('assets').select('id, simbolo'),
+        ]);
+
+        if (!activo) return;
+
+        const map = Object.fromEntries((resAssets.data || []).map((a: any) => [a.id, a.simbolo]));
+        setAssetsMap(map);
+        setHoldings(resHoldings.error ? [] : (resHoldings.data || []));
+        setEsReal(true);
+      } catch {
+        // Fallback silencioso a mock
+        const carteraIdx = id ? parseInt(id, 10) - 1 : 0;
+        const mock = MOCK_CARTERAS[carteraIdx] || MOCK_CARTERAS[0];
+        setCartera({
+          id: String(mock.id || 'mock'),
+          nombre: mock.nombre,
+          valor: mock.valor,
+          rentabilidad: mock.rentabilidad,
+        });
+      } finally {
+        if (activo) setLoading(false);
+      }
+    }
+    cargarDatos();
+    return () => { activo = false; };
+  }, [id]);
+
+  // Filtrar holdings por cartera y mapear a formato de tabla
+  const posicionesTabla = esReal
+    ? holdings.map((h) => ({
+        activo: assetsMap[h.asset_id] || h.asset_id,
+        cantidad: String(h.cantidad),
+        precioMedio: formatoCentavosUSD(Number(h.precio_medio)),
+        precioUltimo: h.precio_ultimo ? formatoCentavosUSD(Number(h.precio_ultimo)) : '—',
+        valor: formatoCentavosUSD(Number(h.valor)),
+        pnl: `${Number(h.pnl) >= 0 ? '+' : ''}${formatoCentavosUSD(Math.abs(Number(h.pnl)))}`,
+        up: h.up,
+      }))
+    : MOCK_POSICIONES;
+
+  if (loading && !cartera) {
+    return (
+      <div className="card p-6 flex flex-col items-center justify-center h-64">
+        <p className="text-tec-muted text-sm">Cargando cartera…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -19,7 +119,7 @@ export default function DetalleCartera() {
             <Link to="/carteras" className="text-tec-muted hover:text-tec-primary transition-colors">
               <ArrowLeft size={20} />
             </Link>
-            <h1 className="text-2xl font-bold text-tec-text">{cartera.nombre}</h1>
+            <h1 className="text-2xl font-bold text-tec-text">{cartera?.nombre || 'Cartera'}</h1>
           </div>
           <p className="text-tec-muted text-sm">Supervisar posiciones, evolución histórica y distribución de activos (T2.2)</p>
         </div>
@@ -43,7 +143,7 @@ export default function DetalleCartera() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-tec-muted uppercase tracking-wider">Evolución del valor de cartera</h3>
-                <p className="text-xl font-bold text-tec-text font-mono mt-0.5">{cartera.valor}</p>
+                <p className="text-xl font-bold text-tec-text font-mono mt-0.5">{cartera?.valor || '—'}</p>
               </div>
               <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
                 {(['1S', '1M', '6M', '1A'] as const).map((p) => (
@@ -64,7 +164,7 @@ export default function DetalleCartera() {
             <div className="h-72 bg-slate-900 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden shadow-inner">
               <div className="absolute top-3 left-4 text-xs font-medium text-slate-400 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                Rentabilidad período ({periodo}): <span className="text-emerald-400 font-bold">{cartera.rentabilidad}</span>
+                Rentabilidad período ({periodo}): <span className="text-emerald-400 font-bold">{cartera?.rentabilidad || '—'}</span>
               </div>
               <div className="absolute top-3 right-4 text-xs font-mono text-slate-400">
                 Supabase Realtime
@@ -97,9 +197,9 @@ export default function DetalleCartera() {
           <div className="space-y-4">
             <div className="card p-4">
               <h3 className="text-xs font-bold text-tec-muted uppercase tracking-wider">Valor total</h3>
-              <p className="text-2xl font-bold text-tec-text mt-1 font-mono">{cartera.valor}</p>
+              <p className="text-2xl font-bold text-tec-text mt-1 font-mono">{cartera?.valor || '—'}</p>
               <p className="text-xs text-tec-success mt-1 font-bold flex items-center gap-1">
-                <TrendingUp size={14} /> {cartera.rentabilidad} YTD
+                <TrendingUp size={14} /> {cartera?.rentabilidad || '—'} YTD
               </p>
             </div>
             <div className="card p-4">
@@ -120,11 +220,11 @@ export default function DetalleCartera() {
       <div className="card p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-bold text-tec-text">Posiciones Actuales ({POSICIONES.length})</h3>
+            <h3 className="text-base font-bold text-tec-text">Posiciones Actuales ({posicionesTabla.length})</h3>
             <p className="text-xs text-tec-muted">Desglose individual por activo y su contribución a la cartera</p>
           </div>
           <span className="text-xs bg-tec-success-l text-tec-success font-bold px-3 py-1 rounded-full">
-            Auditoría RLS activa
+            {esReal ? 'Supabase holdings' : 'Datos de referencia'}
           </span>
         </div>
 
@@ -141,8 +241,8 @@ export default function DetalleCartera() {
               </tr>
             </thead>
             <tbody>
-              {POSICIONES.map((p) => (
-                <tr key={p.activo} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+              {posicionesTabla.map((p) => (
+                <tr key={`${p.activo}-${p.valor}`} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                   <td className="py-3.5 text-sm font-bold text-tec-text">
                     <Link to={`/mercado/${encodeURIComponent(p.activo)}`} className="hover:text-tec-primary transition-colors">
                       {p.activo}
@@ -161,13 +261,21 @@ export default function DetalleCartera() {
                   </td>
                 </tr>
               ))}
+              {posicionesTabla.length === 0 && esReal && (
+                <tr>
+                  <td colSpan="6" className="py-6 text-center text-tec-muted text-sm">
+                    No hay posiciones registradas para esta cartera.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
 
         <div className="mt-6 flex justify-between items-center pt-4 border-t border-slate-100">
           <span className="text-xs text-tec-muted flex items-center gap-1">
-            <Shield size={14} className="text-tec-primary" /> Datos sincronizados con la tabla `holdings` de Supabase.
+            <Shield size={14} className="text-tec-primary" />
+            {esReal ? 'Datos sincronizados con la tabla `holdings` de Supabase.' : 'Datos de referencia (mock)'}
           </span>
           <span className="text-xs text-tec-muted font-mono">S2 · H2 · Gestión de Portafolios</span>
         </div>

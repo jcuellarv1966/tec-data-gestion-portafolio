@@ -159,3 +159,9 @@ Cerrar los entregables de **reportes, notificaciones, CRM y visualización de me
 ## 11. Enlace con la extensión de Sprint 7 (25/12/2026 · T7.16)
 
 Los componentes de mercado de Sprint 6 (`Mercado.tsx`, `DetalleActivo.tsx`, `Dashboard.tsx`, `useLiveMarketData.ts`) fueron reforzados en **T7.16** (`architecture/task_plan.md` §22): marcado explícito `stale · referencia` + banner de aviso cuando los proveedores no responden, `HG/USD` a 2 decimales y TradingView como fuente de índices/WTI en la consulta individual. Esto completa la robustez de RF-01/RF-02/RF-11 iniciada en T6.1 y T6.8. Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccion.md`.
+
+---
+
+## 12. Mejora posterior de exportación CSV — Sprint 8 (25/12/2026 · T8.5 · RF-15)
+
+Los filtros de exportación de **T6.2 / RF-15** (tipo de movimiento y rango Desde/Hasta) se separaron del encabezado de *Posiciones en Cartera* en un panel propio **“Exportar movimientos (CSV)”**, en una sola fila, con el texto aclaratorio de que aplican **solo al archivo CSV** (cartera seleccionada + tipo + fechas) y no modifican la tabla de posiciones. La selección jerárquica **Cliente → Cartera** determina qué cartera se exporta. Detalle y verificación: `Sprint8_Acta_Execucion.md` (T8.5), `Carteras.tsx` (`exportarMovimientosCSV`).

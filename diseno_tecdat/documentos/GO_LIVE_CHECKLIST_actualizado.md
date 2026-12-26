@@ -7,7 +7,7 @@
 **Responsable:** Product Owner / Arquitecto  
 **Versión de la aplicación:** 1.0.0  
 **Fecha de actualización:** 25 de diciembre de 2026  
-**Estado del Sprint 7:** ✅ EJECUTADO + EXTENSIÓN POST-S7 (T7.14–T7.17) DESPLEGADA (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`)
+**Estado del Sprint 7:** ✅ EJECUTADO + EXTENSIÓN POST-S7 (T7.14–T7.17) DESPLEGADA (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`) + EXTENSIÓN SPRINT 8 (Carteras/trigger 008) EJECUTADA EN SUPABASE · redespliegue pendiente
 
 ---
 
@@ -120,4 +120,20 @@ Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccio
 
 ---
 
-**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.1 · 25 de diciembre de 2026**
+---
+
+## 8. Verificaciones añadidas tras el Sprint 8 — Carteras y trigger 008 (25/12/2026)
+
+| # | Verificación | Estado | Evidencia | Responsable |
+|---|--------------|--------|-----------|-------------|
+| 27 | Migración 008 aplicada: trigger `trg_holdings_precio_medio` habilitado | ✅ | `information_schema.triggers`: 3 eventos; `pg_trigger.tgenabled = 'O'` (verificado en Supabase) | Backend |
+| 28 | Precio medio ponderado mantenido por BD al registrar movimientos | ✅ | Prueba en PostgreSQL 16 local: compra 10@100 + 90@200 → medio 190; venta conserva el medio; UPDATE/DELETE revierten | Backend / QA |
+| 29 | Carteras por cliente sembradas y legacy eliminadas | ✅ | `tools/seed_carteras_para_todos_clientes.sql` + `tools/fix_carteras_legacy_sin_cliente.sql`; verificación final: 6 carteras por cliente, 26 posiciones, 0 legacy | Backend |
+| 30 | Valor de tarjeta coincide con la suma de posiciones (centavos → USD) | ✅ | `formatoCentavosUSD` en tarjeta/meta/global; totales de tabla Valor Total y P&L en `Carteras.tsx` | Frontend |
+| 31 | Build y pruebas de Carteras/movimientos en verde | ✅ | `npm run build` OK; Vitest `pages_sprint5` 12/12; servidor local HTTP 200 (redespliegue a producción pendiente) | QA |
+
+Evidencia: `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` · `architecture/sql/008_trigger_holdings_precio_medio.sql`.
+
+---
+
+**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.2 · 25 de diciembre de 2026**

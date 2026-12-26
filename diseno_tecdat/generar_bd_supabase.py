@@ -435,8 +435,35 @@ def pdf_bd_supabase():
         data.append([P(iid, S_CELL_B), P(inv, S_CELL), P(ver, S_CELL)])
     E.append(tabla_estandar(data, [1.2*cm, 8.6*cm, 7.2*cm]))
     E.append(Spacer(1, 5*mm))
+
+    # ========== 8. MIGRACIÓN 008: TRIGGER DE PRECIO MEDIO ==========
+    E.append(PageBreak())
+    E.append(P("8. Migración 008 · Trigger de precio medio ponderado", S_H1))
+    E.append(P("La migración <b>008_trigger_holdings_precio_medio.sql</b> mantiene la tabla <b>holdings</b> sincronizada "
+               "con <b>transactions</b> dentro de la misma transacción, mediante el trigger <b>trg_holdings_precio_medio</b> "
+               "(AFTER INSERT/UPDATE/DELETE) y la función auxiliar holdings_aplicar_movimiento(). La app solo inserta "
+               "movimientos; no debe recalcular holdings, o se duplicaría el efecto.", S_BODY))
+    reglas008 = [
+        ("INSERT compra (completado)", "Crea la posición o recalcula el promedio ponderado: (Q·P.medio + costo del lote)/(Q+q); costo del lote = transactions.valor (incluye comisión registrada en la app)"),
+        ("INSERT venta (completado)", "Reduce la cantidad; el precio medio no cambia (método de costo promedio)"),
+        ("UPDATE", "Revierte el efecto del registro anterior (OLD) y aplica el nuevo (NEW), incluso si cambian cartera/activo o estado"),
+        ("DELETE", "Revierte el efecto del movimiento eliminado"),
+        ("Dividendo / comisión / estado distinto de completado", "Sin efecto sobre cantidad ni precio medio"),
+        ("Cantidad resultante ≤ 0", "Se elimina la fila de holdings (la tabla exige cantidad > 0)"),
+    ]
+    data008 = [[P("Evento en transactions", S_CELL_H), P("Efecto en holdings", S_CELL_H)]]
+    for ev, ef in reglas008:
+        data008.append([P(ev, S_CELL_B), P(ef, S_CELL)])
+    E.append(tabla_estandar(data008, [5.2*cm, 11.8*cm]))
+    E.append(Spacer(1, 4*mm))
+    E.append(P("precio_medio es el promedio ponderado por cantidad de las compras de la posición. Las funciones son "
+               "SECURITY DEFINER con REVOKE EXECUTE para authenticated/anon (no invocables vía RPC; el trigger las ejecuta "
+               "como propietario). El trigger NO es retroactivo: los movimientos previos a la migración 008 no se recalculan. "
+               "Al re-ejecutar el seed (que inserta transactions manualmente) debe desactivarse temporalmente el trigger.", S_BODY))
+    E.append(P("CREATE TRIGGER trg_holdings_precio_medio<br/>AFTER INSERT OR UPDATE OR DELETE ON public.transactions<br/>FOR EACH ROW EXECUTE FUNCTION public.mantener_holdings_por_transaccion();", S_CODE))
+    E.append(Spacer(1, 5*mm))
     E.append(HRFlowable(width="100%", thickness=1, color=TEC_BORD))
-    E.append(P("Fin del documento · Diseño de Base de Datos Supabase · Tec Data · v1.0 · 19 de diciembre de 2026", S_CAPTION))
+    E.append(P("Fin del documento · Diseño de Base de Datos Supabase · Tec Data · v1.1 · 25 de diciembre de 2026", S_CAPTION))
 
     doc.build(E)
     print("PDF generado:", path)
