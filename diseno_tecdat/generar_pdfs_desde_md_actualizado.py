@@ -207,7 +207,7 @@ def generar_go_live_checklist():
     pdf_path = os.path.join(OUT_DIR, "GO_LIVE_CHECKLIST.pdf")
     titulo = "GO-LIVE CHECKLIST — TEC DATA"
     subtitulo = "Gestión Integral de Activos Financieros · Producción (Vercel)"
-    meta = "Versión 1.0.0 · URL: https://tec-data-gestion-portafolio-r1ym.vercel.app/ · 24/12/2026"
+    meta = "Versión 1.3 · URL: https://tec-data-gestion-portafolio-r1ym.vercel.app/ · 26/12/2026"
 
     secciones_texto = [
         ("1. Checklist de despliegue",
@@ -224,6 +224,8 @@ def generar_go_live_checklist():
          "Ítems pendientes antes del go-live definitivo."),
         ("7. Verificaciones añadidas — Sprint 8 (Carteras y trigger 008)",
          "Verificaciones 27-31: migración 008 aplicada, precio medio ponderado verificado, seed por cliente y limpieza de legacy, corrección centavos a USD y build/pruebas en verde. Detalle en Sprint8_Acta_Execucion.md."),
+        ("8. Verificaciones añadidas — Ganancias Realizadas (T8.9-T8.10)",
+         "Verificaciones 32-34: lectura de realized_pnl bajo RLS con sesion admin (4 registros en Cartera Inicial), historial visible directamente en /carteras con total +USD 18.460,00 y build sin regresiones nuevas. Detalle en Sprint8_Acta_Execucion.md."),
     ]
 
     tablas_md = [
@@ -294,6 +296,13 @@ def generar_go_live_checklist():
 | 29 | Carteras por cliente y legacy eliminadas | ✅ | 6 carteras por cliente, 26 posiciones, 0 legacy (query de verificación) | Backend |
 | 30 | Tarjeta coincide con suma de tabla (centavos a USD) | ✅ | `formatoCentavosUSD` en tarjeta/meta/global; totales Valor Total y P&amp;L | Frontend |
 | 31 | Build y pruebas en verde | ✅ | `npm run build` OK; Vitest Sprint 5 12/12; HTTP 200 local (redespliegue pendiente) | QA |""",
+         [8, 38, 12, 34, 18], []),
+        ("Ganancias Realizadas · /carteras (verificaciones 32-34)",
+         """| # | Verificación | Estado | Evidencia | Responsable |
+|---|--------------|--------|-----------|-------------|
+| 32 | `realized_pnl` consultable bajo RLS y filtrado por portfolio_id | ✅ | 4 registros en `2a028b9e-…` («Cartera Inicial»): `error: null, data: Array(4)` en `/carteras/:id` | Backend |
+| 33 | Historial visible directamente en `/carteras` | ✅ | `Carteras.tsx`: 4 filas y total `+USD 18.460,00` en Playwright con sesion admin | Frontend |
+| 34 | Build de produccion sin regresiones nuevas | ✅ | `npm run build` OK (2335 modulos); 5 fallos preexistentes en `pages_sprint6*` identicos sobre HEAD | QA |""",
          [8, 38, 12, 34, 18], []),
     ]
 
@@ -739,9 +748,9 @@ def generar_licencia_twelve():
 def generar_sprint8():
     md_path = os.path.join(BASE, "documentos", "Sprint8_Acta_Execucion.md")
     pdf_path = os.path.join(OUT_DIR, "Sprint8_Acta_Execucion.pdf")
-    titulo = "Sprint 8 · Acta de Ejecución — Carteras, precio medio ponderado y trigger 008"
-    subtitulo = "Gestión Integral de Activos Financieros · Extensión post-cierre S8_EXT · 19 puntos"
-    meta = "Fecha: 25 de diciembre de 2026 · Estado: EJECUTADO EN CÓDIGO LOCAL Y SUPABASE · redespliegue pendiente"
+    titulo = "Sprint 8 · Acta de Ejecución — Carteras, precio medio ponderado, trigger 008 y P&L realizado"
+    subtitulo = "Gestión Integral de Activos Financieros · Extensión post-cierre S8_EXT · 24 puntos"
+    meta = "Fecha: 25/26 de diciembre de 2026 · Estado: EJECUTADO EN CÓDIGO LOCAL Y SUPABASE · redespliegue pendiente"
 
     secciones_texto = [
         ("1. Resumen ejecutivo",
@@ -750,7 +759,8 @@ def generar_sprint8():
          "desde centavos y el precio medio es un promedio ponderado mantenido atómicamente por el trigger 008 de la base de datos."),
         ("2. Cambios por sprint de origen",
          "S5 (T8.1-T8.4, T8.7): posiciones reales, selector jerárquico Cliente-Cartera con búsqueda, totales Valor Total/P&amp;L y corrección centavos a USD. "
-         "S6 (T8.5): panel Exportar movimientos (CSV) separado de la tabla. S5/BD (T8.6): trigger de precio medio ponderado. S7 (T8.8): tests y documentación."),
+         "S6 (T8.5): panel Exportar movimientos (CSV) separado de la tabla. S5/BD (T8.6): trigger de precio medio ponderado. S7 (T8.8): tests y documentación. "
+         "S5/P&amp;L realizado (T8.9-T8.10, 26/12): verificación de realized_pnl bajo RLS en /carteras/:id e integración del historial de ganancias realizadas directamente en /carteras."),
         ("3. Archivos modificados o creados",
          "Carteras.tsx, DetalleCartera.tsx, NuevoMovimiento.tsx (la app ya no recalcula holdings), index.css (tokens tec-*), "
          "architecture/sql/008_trigger_holdings_precio_medio.sql, tools/seed_carteras_para_todos_clientes.sql, "
@@ -758,7 +768,9 @@ def generar_sprint8():
         ("4. Decisiones y notas",
          "El precio medio es promedio ponderado por cantidad, no el precio de la primera compra. El trigger no es retroactivo a movimientos "
          "anteriores a la migración 008. Si se re-ejecuta el seed debe desactivarse el trigger durante la carga. La limpieza de legacy usa "
-         "comparación por nombre exacto y no toca las variantes por cliente. Pendiente: redespliegue a producción y regeneración de pantallazos 08/09."),
+         "comparación por nombre exacto y no toca las variantes por cliente. El historial de P&amp;L realizado se filtra por portfolio_id y requiere "
+         "sesión con perfil admin/gestor/analista o propiedad de la cuenta (RLS 008); sin sesión PostgREST devuelve [] sin error. "
+         "Pendiente: retirar console.log de diagnóstico, corregir 5 fallos preexistentes de pages_sprint6*, redespliegue y regeneración de pantallazos 08/09."),
     ]
 
     tablas_md = [
@@ -772,7 +784,9 @@ def generar_sprint8():
 | S6 · RF-15 | T8.5 | Panel Exportar movimientos (CSV) en una fila, solo para el CSV |
 | S5/BD · RF-08 | T8.6 | Migración 008: trigger de precio medio ponderado atómico |
 | S5 · Datos | T8.7 | Seed 3 carteras por cliente, correcciones de datos y limpieza de legacy |
-| S7 · QA/Docs | T8.8 | Tests actualizados y documentación md/pdf alineada |""",
+| S7 · QA/Docs | T8.8 | Tests actualizados y documentación md/pdf alineada |
+| S5 · RF-08/09 | T8.9 | Verificación de realized_pnl bajo RLS: 4 registros en Cartera Inicial, `error: null` en `/carteras/:id` |
+| S5 · RF-08/09 | T8.10 | Historial de Ganancias Realizadas integrado en `/carteras`: filtrado por portfolio_id, total acumulado y estado vacío |""",
          [28, 16, 86], [1]),
         ("Scripts SQL de datos",
          """| Script | Efecto |
@@ -790,7 +804,10 @@ def generar_sprint8():
 | Trigger 008 en PostgreSQL 16 local | 9 escenarios OK (ponderado 190, venta, UPDATE/DELETE, cierre) |
 | Limpieza legacy en PostgreSQL local | Legacy eliminadas, variantes intactas, trigger habilitado |
 | Supabase (ejecutado por el usuario) | Trigger tgenabled O; 6 carteras por cliente con 26 posiciones; 0 legacy |
-| Servidor local | HTTP 200 en localhost:5173 |""",
+| Servidor local | HTTP 200 en localhost:5173 |
+| Diagnóstico realized_pnl (26/12, Playwright sesion admin) | `/carteras/:id` → `error: null, data: Array(4)`, total +USD 18.460,00 |
+| Historial en `/carteras` (26/12, Playwright sesion admin) | «Historial de Ganancias Realizadas (4)» y total +USD 18.460,00 |
+| `npm run build` tras T8.10 | OK (2335 modulos); 5 fallos preexistentes en `pages_sprint6*` sin regresiones nuevas |""",
          [52, 78], []),
     ]
 

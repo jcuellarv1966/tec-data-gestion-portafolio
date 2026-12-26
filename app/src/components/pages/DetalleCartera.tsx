@@ -66,6 +66,7 @@ export default function DetalleCartera() {
         setAssetsMap(map);
         setHoldings(resHoldings.error ? [] : (resHoldings.data || []));
         setRealizedPnL(resRealized.error ? [] : (resRealized.data || []));
+        console.log("DEBUG REALIZED PNL:", { portfolioId: p.id, error: resRealized.error, data: resRealized.data });
         if (!resCuenta.error && resCuenta.data) {
           setSaldoCuentaCentavos(Number(resCuenta.data.saldo_actual) || 0);
         }

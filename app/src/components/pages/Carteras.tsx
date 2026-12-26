@@ -55,6 +55,18 @@ interface MovementRow {
   fecha?: string;
 }
 
+interface RealizedPnlRow {
+  id: string;
+  portfolio_id: string;
+  asset_id: string;
+  cantidad: number;
+  precio_compra_promedio: number;
+  precio_venta: number;
+  ganancia_realizada: number;
+  rentabilidad_pct: number;
+  fecha: string;
+}
+
 const formatoUSD = (valor: number) =>
   `USD ${valor.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -81,13 +93,14 @@ export default function Carteras() {
   const [filtroFechaHasta, setFiltroFechaHasta] = useState<string>('');
   const [filtroTipoMovimiento, setFiltroTipoMovimiento] = useState<'todos' | 'compra' | 'venta' | 'dividendo' | 'comision'>('todos');
   const [assetsMap, setAssetsMap] = useState<Record<string, string>>({});
+  const [realizedPnL, setRealizedPnL] = useState<RealizedPnlRow[]>([]);
 
   // --- Carga inicial ---
   useEffect(() => {
     let activo = true;
     async function cargarDatos() {
       try {
-        const [resPortfolios, resHoldings, resAccounts, resClients, resQuotes, resMovimientos, resAssets] =
+        const [resPortfolios, resHoldings, resAccounts, resClients, resQuotes, resMovimientos, resAssets, resRealized] =
           await Promise.all([
             supabase.from('portfolios').select('*'),
             supabase.from('holdings').select('*'),
@@ -96,6 +109,7 @@ export default function Carteras() {
             supabase.from('quotes').select('asset_id, precio'),
             supabase.from('transactions').select('id, portfolio_id, asset_id, tipo, cantidad, precio, valor, estado, fecha'),
             supabase.from('assets').select('id, simbolo'),
+            supabase.from('realized_pnl').select('*').order('fecha', { ascending: false }),
           ]);
 
         if (!activo) return;
@@ -162,6 +176,7 @@ export default function Carteras() {
         setAccounts(filasAccounts);
         setClients(filasClients);
         setAssetsMap(Object.fromEntries((resAssets.data || []).map((a: any) => [a.id, a.simbolo])));
+        setRealizedPnL(resRealized.error ? [] : (resRealized.data || []) as RealizedPnlRow[]);
         setEsReal(true);
       } catch {
         // Fallback a datos de referencia si Supabase no está disponible
@@ -280,6 +295,27 @@ export default function Carteras() {
   // Sumatorias de la tabla de posiciones (misma cartera filtrada)
   const totalValorCentavos = posicionesTabla.reduce((acc, p) => acc + (p.valorCentavos || 0), 0);
   const totalPnlCentavos = posicionesTabla.reduce((acc, p) => acc + (p.pnlCentavos || 0), 0);
+
+  // Historial de P&L realizado (ventas cerradas) de la cartera seleccionada
+  const realizedTabla = useMemo(() => {
+    if (!esReal || !portfolioIdSeleccionado) return [];
+    return realizedPnL
+      .filter((r) => r.portfolio_id === portfolioIdSeleccionado)
+      .map((r) => ({
+        id: r.id,
+        fecha: r.fecha ? new Date(r.fecha).toLocaleDateString('es-ES') : '—',
+        activo: assetsMap[r.asset_id] || r.asset_id,
+        cantidad: String(r.cantidad),
+        precioCompraPromedio: formatoCentavosUSD(Number(r.precio_compra_promedio) || 0),
+        precioVenta: formatoCentavosUSD(Number(r.precio_venta) || 0),
+        gananciaCentavos: Number(r.ganancia_realizada) || 0,
+        retornoPct: Number(r.rentabilidad_pct) || 0,
+      }));
+  }, [esReal, portfolioIdSeleccionado, realizedPnL, assetsMap]);
+
+  const totalRealizedCentavos = realizedTabla.reduce((acc, r) => acc + r.gananciaCentavos, 0);
+  const realizedPositivo = totalRealizedCentavos >= 0;
+  const realizedMostrado = `${realizedPositivo ? '+' : '-'}${formatoCentavosUSD(Math.abs(totalRealizedCentavos))}`;
 
   const valorTotalSeleccionado = carteraActiva ? Number(carteraActiva.valor.replace('USD ', '').replace(/\./g, '').replace(',', '.')) || 0 : 0;
 
@@ -804,6 +840,104 @@ export default function Carteras() {
                           {`${totalPnlCentavos >= 0 ? '+' : '-'}${formatoCentavosUSD(Math.abs(totalPnlCentavos))}`}
                         </span>
                       </td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
+            </div>
+
+            <div className="mt-6 flex justify-between items-center pt-4 border-t border-slate-100">
+              <span className="text-xs text-tec-muted flex items-center gap-1">
+                <Shield size={14} className="text-tec-primary" />
+                {esReal ? 'Datos protegidos por políticas RLS en Supabase.' : 'Datos de referencia (mock)'}
+              </span>
+              <span className="text-xs text-tec-muted font-mono">
+                {esReal ? 'Sincronizado con Supabase' : 'Actualizado hace un momento'}
+              </span>
+            </div>
+          </div>
+
+          {/* Historial de Ganancias Realizadas (ventas cerradas) */}
+          <div className="card p-6 border-slate-200 rounded-xl shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-base font-bold text-tec-text">
+                  Historial de Ganancias Realizadas ({realizedTabla.length})
+                </h3>
+                <p className="text-xs text-tec-muted">
+                  Operaciones de venta cerradas y su beneficio/pérdida consolidado
+                </p>
+              </div>
+              <span className="text-xs bg-tec-100 text-tec-700 font-bold px-3 py-1 rounded-full">
+                {esReal ? 'Supabase realized_pnl' : 'Modo referencia'}
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200">
+                    <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Fecha</th>
+                    <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Activo</th>
+                    <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
+                    <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Compra Prom.</th>
+                    <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Venta</th>
+                    <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Ganancia Realizada</th>
+                    <th scope="col" className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Retorno</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {realizedTabla.length > 0 ? (
+                    realizedTabla.map((r) => {
+                      const gananciaPositiva = r.gananciaCentavos >= 0;
+                      return (
+                        <tr key={r.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                          <td className="py-3.5 text-sm text-tec-muted font-mono">{r.fecha}</td>
+                          <td className="py-3.5 text-sm font-bold text-tec-text">
+                            <Link to={`/mercado/${encodeURIComponent(r.activo)}`} className="hover:text-tec-primary transition-colors">
+                              {r.activo}
+                            </Link>
+                          </td>
+                          <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{r.cantidad}</td>
+                          <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{r.precioCompraPromedio}</td>
+                          <td className="py-3.5 text-sm text-right text-tec-text font-mono font-medium">{r.precioVenta}</td>
+                          <td className="py-3.5 text-sm text-right">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                              gananciaPositiva ? 'bg-tec-100 text-tec-700' : 'bg-rose-100 text-rose-700'
+                            }`}>
+                              {gananciaPositiva ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                              {`${gananciaPositiva ? '+' : '-'}${formatoCentavosUSD(Math.abs(r.gananciaCentavos))}`}
+                            </span>
+                          </td>
+                          <td className="py-3.5 text-sm text-right font-mono font-bold text-tec-text">
+                            {r.retornoPct >= 0 ? '+' : ''}{r.retornoPct.toFixed(2).replace('.', ',')}%
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={7} className="py-8 text-center text-tec-muted text-sm">
+                        No hay operaciones de venta cerradas registradas para esta cartera.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+                {realizedTabla.length > 0 && (
+                  <tfoot>
+                    <tr className="border-t-2 border-slate-200 bg-slate-50/70">
+                      <td colSpan={5} className="pt-4 pb-4 text-right text-sm font-bold uppercase tracking-wide text-tec-text">
+                        Total · Ganancia Realizada Acumulada
+                      </td>
+                      <td className="pt-4 pb-4 text-right whitespace-nowrap">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                          realizedPositivo ? 'bg-tec-100 text-tec-700' : 'bg-rose-100 text-rose-700'
+                        }`}>
+                          {realizedPositivo ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                          {realizedMostrado}
+                        </span>
+                      </td>
+                      <td></td>
                     </tr>
                   </tfoot>
                 )}

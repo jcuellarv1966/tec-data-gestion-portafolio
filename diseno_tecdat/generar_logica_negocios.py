@@ -439,8 +439,33 @@ def pdf_logica():
                "(con sus totales de Valor Total y P&amp;L) y base de datos coincidan. Detalle en Sprint8_Acta_Execucion.md (T8.4/T8.6).", S_BODY))
     E.append(PageBreak())
 
-    # ---------- 8. CONCLUSION ----------
-    E.append(P("8. Conclusión", S_H1))
+    # ---------- 8. P&L REALIZADO (SPRINT 8 / T8.9-T8.10) ----------
+    E.append(P("8. Ganancias realizadas (P&amp;L cerrado) y presentación por cartera", S_H1))
+    E.append(P("Toda venta completada cierra una operación y genera un registro en <b>realized_pnl</b> mediante el trigger "
+               "<b>trg_calcular_pnl_realizado</b> (migración 009), a partir del precio medio ponderado del holding al momento de la venta. "
+               "La ganancia realizada es (precio_venta - precio_compra_promedio) x cantidad y el retorno porcentual es "
+               "(precio_venta - precio_compra_promedio) / precio_compra_promedio x 100, con importes en centavos en BD y conversión a USD "
+               "solo al presentar (÷100). Si no hay holding previo, el costo se asume igual al precio de venta (ganancia 0).", S_BODY))
+    reglas_rp = [
+        ("Venta registrada (trigger 009)", "INSERT en realized_pnl con portfolio_id, asset_id, transaction_id, cantidad, precios, ganancia_realizada, rentabilidad_pct y fecha"),
+        ("Otras operaciones (compra/dividendo/comisión)", "No generan P&amp;L realizado; solo actualizan holdings según el trigger 008"),
+        ("Visualización por cartera", "Carteras.tsx y DetalleCartera.tsx filtran realized_pnl por portfolio_id de la cartera activa, ordenan por fecha DESC y muestran el símbolo desde assets"),
+        ("Total acumulado y estado vacío", "Suma de ganancia_realizada de la cartera; si no hay ventas cerradas se muestra «No hay operaciones de venta cerradas registradas para esta cartera»"),
+        ("Control de acceso (RLS 008)", "Solo lectura con sesión autenticada (perfil admin/gestor/analista o dueño de la cuenta); sin sesión PostgREST devuelve [] sin error"),
+    ]
+    data_rp = [[P("Evento / regla", S_CELL_H), P("Comportamiento", S_CELL_H)]]
+    for ev, rg in reglas_rp:
+        data_rp.append([P(ev, S_CELL_B), P(rg, S_CELL)])
+    E.append(tabla_estandar(data_rp, [5.2*cm, 11.8*cm]))
+    E.append(Spacer(1, 3*mm))
+    E.append(P("Esta integración (T8.9/T8.10, 26/12/2026) cierra la brecha entre la tabla de Supabase y la interfaz: el historial de "
+               "Ganancias Realizadas se muestra directamente en <i>/carteras</i> al elegir cliente y cartera, con el mismo total que "
+               "<i>/carteras/:id</i>. Verificación: 4 filas y +USD 18.460,00 en «Cartera Inicial» (Playwright con sesión admin). "
+               "Detalle en <i>Sprint8_Acta_Execucion.md</i> y <i>architecture/task_plan.md</i> §24.", S_BODY))
+    E.append(PageBreak())
+
+    # ---------- 9. CONCLUSION ----------
+    E.append(P("9. Conclusión", S_H1))
     E.append(P("El diseno de logica de negocio de Tec Data garantiza que toda interaccion entre la interfaz y la base de datos Supabase "
                "sea segura, trazable y determinista. Las reglas de validacion y restriccion se aplican en capas (frontend y backend) "
                "para evitar datos inconsistentes, y las formulas de calculo usan representacion decimal exacta para operaciones financieras. "
@@ -448,7 +473,7 @@ def pdf_logica():
                "para el go-live con licencia comercial de datos vigente y auditoria completa.", S_BODY))
     E.append(Spacer(1, 5*mm))
     E.append(HRFlowable(width="100%", thickness=1, color=TEC_BORD))
-    E.append(P("Fin del documento · Logica de negocios y reglas de validacion · Tec Data · v1.1 · 25 de diciembre de 2026", S_CAPTION))
+    E.append(P("Fin del documento · Logica de negocios y reglas de validacion · Tec Data · v1.2 · 26 de diciembre de 2026", S_CAPTION))
 
     doc.build(E)
     print("PDF generado:", path)

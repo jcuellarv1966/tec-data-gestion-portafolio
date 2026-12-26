@@ -462,8 +462,39 @@ def pdf_bd_supabase():
                "Al re-ejecutar el seed (que inserta transactions manualmente) debe desactivarse temporalmente el trigger.", S_BODY))
     E.append(P("CREATE TRIGGER trg_holdings_precio_medio<br/>AFTER INSERT OR UPDATE OR DELETE ON public.transactions<br/>FOR EACH ROW EXECUTE FUNCTION public.mantener_holdings_por_transaccion();", S_CODE))
     E.append(Spacer(1, 5*mm))
+
+    # ========== 9. P&L REALIZADO (MIGRACIONES 008 Y 009) ==========
+    E.append(PageBreak())
+    E.append(P("9. P&amp;L realizado · Tabla realized_pnl y trigger 009", S_H1))
+    E.append(P("La tabla <b>realized_pnl</b> (migración <b>008_realized_pnl.sql</b>, alineada en <b>010_alineacion_completa_supabase.sql</b>) "
+               "registra cada operación de venta cerrada con su ganancia o pérdida consolidada. Los importes se almacenan en "
+               "<b>centavos</b> y se convierten a USD solo en presentación (÷100). La migración <b>009_trigger_realized_pnl.sql</b> "
+               "instala el trigger <b>trg_calcular_pnl_realizado</b> (AFTER INSERT ON transactions, función SECURITY DEFINER), "
+               "que calcula automáticamente el registro al insertar un movimiento de tipo <b>venta</b>.", S_BODY))
+    campos_rp = [
+        ("id / portfolio_id / asset_id / transaction_id", "UUID; portfolio_id referencia portfolios(id) ON DELETE CASCADE; transaction_id referencia transactions(id) ON DELETE SET NULL"),
+        ("cantidad", "NUMERIC(18,6) vendida"),
+        ("precio_compra_promedio", "NUMERIC(18,2) en centavos; se toma de holdings.precio_medio (si no existe, del precio de venta → ganancia 0)"),
+        ("precio_venta", "NUMERIC(18,2) en centavos, desde transactions.precio"),
+        ("ganancia_realizada", "NUMERIC(18,2) en centavos = (precio_venta - precio_compra_promedio) x cantidad"),
+        ("rentabilidad_pct", "NUMERIC(8,4) = ((precio_venta - precio_compra_promedio) / precio_compra_promedio) x 100 (0 si medio = 0)"),
+        ("fecha", "TIMESTAMPTZ; COALESCE(transactions.fecha, NOW())"),
+    ]
+    data_rp = [[P("Campo", S_CELL_H), P("Definición y cálculo", S_CELL_H)]]
+    for c, d in campos_rp:
+        data_rp.append([P(c, S_CELL_B), P(d, S_CELL)])
+    E.append(tabla_estandar(data_rp, [5.2*cm, 11.8*cm]))
+    E.append(Spacer(1, 3*mm))
+    E.append(P("<b>RLS (2 políticas):</b> lectura «lectura realized_pnl por gestor o dueño» requiere sesión autenticada con "
+               "perfil admin/gestor/analista o ser dueño de la cuenta asociada (a.client_id = auth.uid()); escritura restringida a "
+               "service_role. Sin sesión, PostgREST devuelve [] sin error, por lo que la app necesita sesión válida para mostrar el historial.", S_BODY))
+    E.append(P("<b>Consumo en la app (T8.9/T8.10, 26/12/2026):</b> <i>Carteras.tsx</i> y <i>DetalleCartera.tsx</i> consultan "
+               "<b>realized_pnl</b> filtrado por <b>portfolio_id</b> y ordenado por fecha descendente; resuelven el símbolo del activo "
+               "desde <b>assets</b> y totalizan <b>ganancia_realizada</b>. Verificado en Supabase con sesión admin: 4 registros para "
+               "«Cartera Inicial» (portfolio_id 2a028b9e-…), total +USD 18.460,00 tanto en /carteras como en /carteras/:id.", S_BODY))
+    E.append(Spacer(1, 5*mm))
     E.append(HRFlowable(width="100%", thickness=1, color=TEC_BORD))
-    E.append(P("Fin del documento · Diseño de Base de Datos Supabase · Tec Data · v1.1 · 25 de diciembre de 2026", S_CAPTION))
+    E.append(P("Fin del documento · Diseño de Base de Datos Supabase · Tec Data · v1.2 · 26 de diciembre de 2026", S_CAPTION))
 
     doc.build(E)
     print("PDF generado:", path)

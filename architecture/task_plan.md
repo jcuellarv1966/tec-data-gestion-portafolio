@@ -394,8 +394,8 @@ Consolidar el producto listo para producción: pulido de UI/UX, optimización de
 | RF-05 | Roles admin/gestor/analista/cliente | S3 | ⚠️ Parcial | `004_rbac_roles.sql` + `test_rbac_sprint3.py` PASS; sin UI de gestión |
 | RF-06 | Alta de clientes con KYC y perfil de riesgo | S3 | ✅ | `NuevoCliente.tsx` → `clients` + `Clientes.tsx` desde Supabase (S5) |
 | RF-07 | Crear carteras: objetivo, benchmark, horizonte | S5 | ✅ | `005_portfolios_benchmark_horizonte.sql` + `NuevaCartera.tsx` (S5) |
-| RF-08 | Posiciones y movimientos (compra/venta/dividendo/comisión) | S5 | ✅ | `NuevoMovimiento.tsx` → `transactions` (`74d19bc`) |
-| RF-09 | Valoración diaria y rentabilidad por cartera | S5 | ✅ | `Carteras.tsx` calcula desde `holdings`, `transactions` y `quotes` (S5) |
+| RF-08 | Posiciones y movimientos (compra/venta/dividendo/comisión) | S5 | ✅ | `NuevoMovimiento.tsx` → `transactions` (`74d19bc`); P&L realizado en `realized_pnl` vía trigger 009 y visible en `/carteras` y `/carteras/:id` (T8.9/T8.10) |
+| RF-09 | Valoración diaria y rentabilidad por cartera | S5 | ✅ | `Carteras.tsx` calcula desde `holdings`, `transactions` y `quotes` (S5); incluye historial y total de ganancias realizadas por cartera (T8.10) |
 | RF-10 | Precios con caché y fallback | S4 | ✅ | `useLiveMarketData.ts` (`41dd9c9`, `7c9ded9`) |
 | RF-11 | Estado de fuentes y última sincronización | S4 | ✅ | `EstadoFuentes.tsx` mide latencia y estado reales por proveedor (S5) |
 | RF-12 | Alertas por precio, variación o volatilidad | S6 | ✅ | `NuevaAlerta.tsx` → `alerts` (`74d19bc`) |
@@ -659,3 +659,32 @@ Hardening y go-live definitivo: cerrar los requisitos no funcionales pendientes 
 | `79c147e` | 2026-12-25 | docs(diseno_tecdat): alinear MD y PDF con cambios de código post-auditoría (25/12/2026) | `diseno_tecdat/` MD y PDF |
 | `106d5ea` | 2026-12-25 | feat(auditoria): integrar hardening post-auditoría de mercado real y redespliegue (Sprint 7 T7.14–T7.17) | `app/api/market-update.ts`, `app/api/market-webhook.ts`, `useLiveMarketData.ts` |
 | `8549cc9` | 2026-12-25 | docs(auditoria): integrar reportes de auditoría de resiliencia, consistencia y stress con datos reales del mercado (Sprint 7) | `auditoria/ejecucion_20261225/` |
+
+---
+
+## 24. Continuación de Sprint 8 — Integración del historial de Ganancias Realizadas en `/carteras` (26/12/2026)
+
+**Estado:** ✅ COMPLETADO EN CÓDIGO LOCAL Y SUPABASE · pendiente de redespliegue a producción  
+**Origen:** Solicitud del usuario tras verificar que `realized_pnl` contiene registros en Supabase pero el historial no se mostraba en `/carteras`  
+**Sprint de origen:** **S5 (RF-08, RF-09)** · extensión **S8_EXT** · BD migraciones `008_realized_pnl.sql` y `009_trigger_realized_pnl.sql`
+
+### 24.1 Tareas añadidas
+
+| ID | Tarea | RF / RNF · ADR | Responsable | Estado | Evidencia |
+|----|-------|----------------|-------------|--------|-----------|
+| **T8.9** | Diagnóstico y verificación de `realized_pnl` en Supabase bajo RLS: 4 registros para `portfolio_id = 2a028b9e-…` («Cartera Inicial»), `error: null, data: Array(4)` en `/carteras/:id`; causa: `/carteras` no mostraba el historial ni enlazaba al detalle | RF-08, RF-09 · ADR-03 | Frontend / Backend | ✅ Completado | Playwright con sesión admin; `architecture/sql/008_realized_pnl.sql`, `009_trigger_realized_pnl.sql` |
+| **T8.10** | Carga de `realized_pnl` en `Carteras.tsx`, filtrado por `portfolio_id` de la cartera activa y renderizado del bloque «Historial de Ganancias Realizadas (N)» con total acumulado, estado vacío y columnas Fecha/Activo/Cantidad/Precio Compra Prom./Precio Venta/Ganancia Realizada/Retorno | RF-08, RF-09 · ADR-02/03 | Frontend | ✅ Completado | `app/src/components/pages/Carteras.tsx` (4 filas y `+USD 18.460,00` en navegador real); `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` |
+
+### 24.2 Criterios de aceptación (AC-S8-EXT-05)
+
+| ID | Criterio | Resultado |
+|----|----------|-----------|
+| **AC-S8-EXT-05** | Al seleccionar cliente y cartera en `/carteras`, se muestra el historial de ventas cerradas de `realized_pnl` filtrado por `portfolio_id`, con el mismo total acumulado que `/carteras/:id` | ✅ «Historial de Ganancias Realizadas (4)» y total `+USD 18.460,00` en «Cartera Inicial» (Playwright, sesión admin) |
+
+### 24.3 Verificación y notas
+
+- `npm run build`: ✅ 2.335 módulos transformados, sin errores.
+- Vitest: ⚠️ 5 fallos preexistentes en `pages_sprint6*` por el selector jerárquico (verificados idénticos sobre `HEAD`); sin regresiones nuevas.
+- **RLS:** la lectura de `realized_pnl` requiere sesión con perfil `admin`/`gestor`/`analista` o propiedad de la cuenta (`a.client_id = auth.uid()`); sin sesión PostgREST responde `[]` sin error.
+- **Pendientes de limpieza:** retirar `console.log("DEBUG REALIZED PNL")` en `DetalleCartera.tsx` y corregir los tests preexistentes del selector jerárquico.
+- **Documentación alineada:** `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` (.pdf), `GO_LIVE_CHECKLIST_actualizado.md` (.pdf §9), `DOCUMENTOS_CONSOLIDADO.md` §14, `Ciclo_de_Sprints_TecData.pdf`, `Plan_Trabajo_TecData_Gestion_Integral.pdf`, `Diseño_Base_de_Datos_Supabase_TecData.pdf` y `Logica_de_Negocios_y_Reglas_TecData.pdf`.

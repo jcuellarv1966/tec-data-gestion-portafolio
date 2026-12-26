@@ -1,9 +1,9 @@
 # Sprint 8 · Acta de Ejecución — Carteras con datos reales, precio medio ponderado (trigger 008) y UX jerárquica
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros
-**Fecha:** 25 de diciembre de 2026
+**Fecha:** 25 de diciembre de 2026 · ampliación 26 de diciembre de 2026
 **Tipo:** Extensión post-cierre (S8_EXT), posterior a la extensión post-Sprint 7 (T7.14–T7.17)
-**Estado:** ✅ Ejecutado en código local y en Supabase (migración 008 y limpieza de legacy aplicadas por el usuario). Redespliegue a producción pendiente.
+**Estado:** ✅ Ejecutado en código local y en Supabase (migración 008, limpieza de legacy y verificación de `realized_pnl` aplicadas por el usuario). Redespliegue a producción pendiente.
 
 ---
 
@@ -25,6 +25,8 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 | **S5 · Movimientos (RF-08) / BD** | T8.6 | **Migración 008** (`architecture/sql/008_trigger_holdings_precio_medio.sql`): trigger `trg_holdings_precio_medio` AFTER INSERT/UPDATE/DELETE en `transactions` que mantiene `holdings.cantidad`, `precio_medio` (promedio ponderado), `valor`, `pnl` y `up` en la misma transacción. Compra recalcula el promedio ponderado (costo del lote = `transactions.valor`, incluye comisión registrada); venta conserva el precio medio (costo promedio) y reduce cantidad; dividendo/comisión sin efecto; si la cantidad llega a 0 se elimina la posición. Solo movimientos `completado`. Se eliminó el recálculo previo en `NuevoMovimiento.tsx` para evitar doble conteo: la app solo inserta en `transactions`. |
 | **S5 · Datos (RF-07/08/09)** | T8.7 | Scripts de datos: `tools/seed_carteras_para_todos_clientes.sql` (3 carteras por cliente con posiciones diversificadas por perfil), `tools/fix_carteras_duplicadas_y_precios.sql` (elimina la legacy `Cartera Principal`; corrige `precio_medio` de XAU/USD de 3.620.000 a 362.000 centavos; ajusta cantidades de Cartera Conservadora para totalizar USD 32.100) y `tools/fix_carteras_legacy_sin_cliente.sql` (elimina las legacy `Cartera Conservadora`/`Cartera Agresiva` sin sufijo de cliente). |
 | **S7 · Hardening / Docs** | T8.8 | Actualización del test RF-09 en `pages_sprint5.test.tsx` al flujo jerárquico y al formato correcto en USD; mock de Supabase extendido con `update/delete/upsert`. Actualización de esta documentación (actas Sprint 6/7, GO-LIVE, consolidado, Plan de Trabajo y Ciclo de Sprints). |
+| **S5 · P&L Realizado (RF-08/RF-09) · BD 008/009** | T8.9 | **Diagnóstico y verificación del historial de ganancias realizadas** (26/12/2026): `DetalleCartera.tsx` consulta `realized_pnl` filtrado por `portfolio_id` y ordenado por `fecha DESC`, protegido por la política RLS `lectura realized_pnl por gestor o dueño` (migración 008) y alimentado por el trigger `trg_calcular_pnl_realizado` (migración 009). Con sesión de administrador se verificaron los 4 registros de la captura en Supabase (`portfolio_id = 2a028b9e-2340-44c0-a577-9121b3b8a6c7`, «Cartera Inicial», total +USD 18.460,00): `error: null, data: Array(4)` en `/carteras/:id`. La tabla no aparecía en `/carteras` porque esa pantalla no mostraba el historial ni enlazaba al detalle. |
+| **S5 · Carteras (RF-08/RF-09)** | T8.10 | **Integración del historial directamente en `/carteras`** (26/12/2026): `Carteras.tsx` carga `realized_pnl` en la consulta inicial junto a `portfolios`, `holdings`, `accounts`, `clients`, `quotes`, `transactions` y `assets`; filtra por `portfolio_id` de la `carteraActiva`, resuelve símbolos con `assetsMap` y renderiza «Historial de Ganancias Realizadas (N)» debajo de «Posiciones en Cartera» con columnas Fecha, Activo, Cantidad, Precio Compra Prom., Precio Venta, Ganancia Realizada y Retorno, estado vacío y pie «Total · Ganancia Realizada Acumulada». Verificado en navegador real (Playwright, sesión admin): 4 filas y total +USD 18.460,00 en la Cartera Inicial. |
 
 ## 3. Archivos modificados / creados
 
@@ -39,6 +41,8 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 | `tools/fix_carteras_duplicadas_y_precios.sql` | **Nuevo.** Limpieza de legacy Principal, corrección XAU/USD y cantidades Conservadora |
 | `tools/fix_carteras_legacy_sin_cliente.sql` | **Nuevo.** Elimina las legacy Conservadora/Agresiva sin sufijo (transaccional, trigger desactivado durante la limpieza) |
 | `app/src/components/pages/pages_sprint5.test.tsx` | Mock extendido; test RF-09 actualizado (flujo Cliente→Cartera, USD 1.200,00) |
+| `app/src/components/pages/Carteras.tsx` (ampl. 26/12) | Carga de `realized_pnl`, interfaz `RealizedPnlRow`, filtrado por cartera activa y bloque «Historial de Ganancias Realizadas» con total acumulado |
+| `app/src/components/pages/DetalleCartera.tsx` (ampliación) | `console.log` de diagnóstico de `realized_pnl` (pendiente de retirar en limpieza de código; sin impacto funcional) |
 
 ## 4. Verificación ejecutada
 
@@ -50,6 +54,10 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 | `fix_carteras_legacy_sin_cliente.sql` en PostgreSQL local | ✅ Legacy eliminadas con sus datos; variantes por cliente intactas; trigger reactivado (`tgenabled = 'O'`) |
 | Supabase (ejecutado por el usuario) | ✅ Migración 008 aplicada (`trg_holdings_precio_medio` en `information_schema.triggers`); seed por cliente y correcciones aplicadas; limpieza legacy verificada: 6 carteras por cliente con 6/6/4/4/5/5 posiciones (26 total) y 0 legacy |
 | Servidor local | ✅ HTTP 200 en `http://localhost:5173/` durante la verificación |
+| Diagnóstico `realized_pnl` (26/12/2026, Playwright + sesión admin) | ✅ `/carteras/2a028b9e-…` → `error: null, data: Array(4)`, «Historial de Ganancias Realizadas (4)», total +USD 18.460,00 |
+| Historial en `/carteras` (26/12/2026, Playwright + sesión admin) | ✅ Cliente `Cliente 22222222` → `Cartera Inicial` → 4 filas y total +USD 18.460,00; sin errores de consola |
+| `npm run build` tras T8.10 | ✅ 2.335 módulos transformados, build en 1,08 s |
+| Regresión Vitest | ⚠️ 5 fallos preexistentes en `pages_sprint6*` por el selector jerárquico (idénticos sobre `HEAD`); sin fallos nuevos |
 
 ## 5. Decisiones y notas
 
@@ -59,7 +67,9 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 - **Limpieza legacy por nombre exacto:** `WHERE nombre IN ('Cartera Conservadora','Cartera Agresiva')` no toca las variantes `... - <Cliente>`.
 - **Pendiente:** redespliegue a producción (Vercel) con estos cambios y regeneración de pantallazos `diseno_tecdat/pantallazos/08_carteras.png` y `09_detalle_cartera.png`, que muestran la UI anterior de tarjetas.
 - **Preexistente (fuera de alcance):** `NuevoMovimiento` resuelve la cartera con `.limit(1)` y no con el `id` de la URL.
+- **P&L realizado y RLS (T8.9/T8.10):** el historial se filtra siempre por `portfolio_id` de la cartera activa; si la cartera abierta no tiene ventas cerradas se muestra el estado vacío aunque `realized_pnl` contenga registros de otras carteras. La lectura requiere sesión con perfil `admin`/`gestor`/`analista` o ser dueño de la cuenta según la política RLS de la migración 008 (sin sesión, PostgREST devuelve `[]` sin error). Ambos bloques (`/carteras` y `/carteras/:id`) consumen la misma tabla y muestran el mismo total acumulado.
+- **Pendiente de limpieza:** retirar el `console.log("DEBUG REALIZED PNL")` de `DetalleCartera.tsx` y los fallos preexistentes de `pages_sprint6*` derivados del selector jerárquico.
 
 ---
 
-**Fin del documento · Sprint 8 · Acta de Ejecución · Tec Data · 25 de diciembre de 2026**
+**Fin del documento · Sprint 8 · Acta de Ejecución · Tec Data · 25/26 de diciembre de 2026**

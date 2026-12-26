@@ -136,4 +136,16 @@ Evidencia: `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` · `architecture
 
 ---
 
-**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.2 · 25 de diciembre de 2026**
+## 9. Verificaciones añadidas tras la integración de Ganancias Realizadas (26/12/2026, T8.9–T8.10)
+
+| # | Verificación | Estado | Evidencia | Responsable |
+|---|--------------|--------|-----------|-------------|
+| 32 | `realized_pnl` consultable bajo RLS con sesión de administrador y filtrado por `portfolio_id` | ✅ | 4 registros en `portfolio_id = 2a028b9e-…` («Cartera Inicial»): `error: null, data: Array(4)` en `/carteras/:id` | Backend |
+| 33 | Historial de Ganancias Realizadas visible directamente en `/carteras` al seleccionar cliente y cartera | ✅ | `Carteras.tsx` carga `realized_pnl` y renderiza 4 filas + total `+USD 18.460,00` (Playwright, sesión admin) | Frontend |
+| 34 | Build de producción y ausencia de regresiones nuevas | ✅ | `npm run build` OK (2.335 módulos); 5 fallos preexistentes en `pages_sprint6*` idénticos sobre `HEAD` | QA |
+
+Evidencia: `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` (T8.9/T8.10) · `app/src/components/pages/Carteras.tsx` · `architecture/sql/008_realized_pnl.sql` · `architecture/sql/009_trigger_realized_pnl.sql`.
+
+---
+
+**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.3 · 26 de diciembre de 2026**

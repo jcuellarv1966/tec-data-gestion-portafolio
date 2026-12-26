@@ -283,8 +283,8 @@ SPRINTS = [
              ("AC-S7-EXT-04", "RNF-13: 500 VUs, 100% éxito", "mismo reporte", "QA")],
          comp=[("C-S7-EXT-01", "Despliegue dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn", "auditoria/ejecucion_20261225/"),
                ("C-S7-EXT-02", "Producción sincronizada con código fuente", "task_plan.md §22")]),
-    dict(id="S8_EXT", weeks="17–18", pts="19", gate="POST-CIERRE", origin="Sprint8_Acta_Execucion.md · Carteras RF-07/08/09 (S5) · Exportación RF-15 (S6) · BD migración 008",
-         goal="Carteras con datos reales por cliente: selector jerárquico Cliente→Cartera, valoración en USD desde centavos, totales de tabla y precio medio ponderado mantenido por trigger de BD.",
+    dict(id="S8_EXT", weeks="17–18", pts="24", gate="POST-CIERRE", origin="Sprint8_Acta_Execucion.md · Carteras RF-07/08/09 (S5) · Exportación RF-15 (S6) · BD migraciones 008/009",
+         goal="Carteras con datos reales por cliente: selector jerárquico Cliente→Cartera, valoración en USD desde centavos, totales de tabla, precio medio ponderado por trigger de BD e historial de Ganancias Realizadas (realized_pnl) visible en /carteras y /carteras/:id.",
          tasks=[
              ("T8.1", "Carteras.tsx: posiciones reales filtradas por portfolio_id (antes mock fijo) (RF-09)", "Frontend", 3),
              ("T8.2", "DetalleCartera.tsx: consulta real a portfolios/holdings en Supabase (RF-09)", "Frontend / Backend", 3),
@@ -294,22 +294,29 @@ SPRINTS = [
              ("T8.6", "Migración 008: trigger trg_holdings_precio_medio (promedio ponderado atómico) (RF-08)", "Backend / BD", 3),
              ("T8.7", "Seed de 3 carteras por cliente, correcciones de datos y limpieza de legacy", "Backend / Datos", 2),
              ("T8.8", "Tests, verificación en PostgreSQL local y actualización documental (este ciclo)", "QA / Docs", 1),
+             ("T8.9", "Verificación de realized_pnl bajo RLS y diagnóstico de visibilidad en /carteras/:id (RF-08/09)", "Frontend / Backend", 2),
+             ("T8.10", "Historial de Ganancias Realizadas integrado en /carteras con filtro por portfolio_id y total acumulado (RF-08/09)", "Frontend", 3),
          ],
          kpis=[("Posiciones mostradas por cartera", "Mock fijo", "100% holdings reales", "Tabla Carteras/Detalle"),
                ("Tarjeta vs suma de tabla", "×100 (centavos)", "±0 USD", "Verificación en app"),
                ("Precio medio actualizado", "Manual / en app", "Trigger BD atómico (008)", "pg_trigger tgenabled='O'"),
-               ("Carteras legacy sin cliente", "3", "0", "Query de verificación")],
+               ("Carteras legacy sin cliente", "3", "0", "Query de verificación"),
+               ("Historial P&L realizado en /carteras", "Solo en /carteras/:id", "4 filas · +USD 18.460,00", "Playwright 26/12 (sesion admin)")],
          tests=[("UT-S8-EXT-01", "Valoración desde holdings vía selector Cliente→Cartera", "Vitest (pages_sprint5)", "RF-09", "12/12 OK"),
                 ("UT-S8-EXT-02", "Contrato transactions (centavos, UUIDs, tipos)", "Vitest (pages_sprint5)", "RF-08", "100% casos"),
                 ("UT-S8-EXT-03", "Trigger 008: ponderado, venta, UPDATE/DELETE, cierre", "PostgreSQL 16 local efímero", "RF-08", "9 escenarios OK"),
                 ("UT-S8-EXT-04", "Limpieza legacy sin tocar variantes por cliente", "PostgreSQL 16 local efímero", "", "100% aserciones"),
-                ("UT-S8-EXT-05", "Build de producción y smoke HTTP local", "npm run build + curl", "", "OK / HTTP 200")],
+                ("UT-S8-EXT-05", "Build de producción y smoke HTTP local", "npm run build + curl", "", "OK / HTTP 200"),
+                ("UT-S8-EXT-06", "Consulta realized_pnl bajo RLS en /carteras/:id", "Playwright + Supabase REST", "RF-08/09", "error: null, data: Array(4)"),
+                ("UT-S8-EXT-07", "Historial de Ganancias Realizadas visible en /carteras", "Playwright (sesion admin)", "RF-08/09", "4 filas · +USD 18.460,00")],
          ac=[("AC-S8-EXT-01", "Posiciones y valor de tarjeta coinciden por cartera", "Demo en /carteras", "PO"),
              ("AC-S8-EXT-02", "Precio medio ponderado tras compra/venta registrada", "Tabla holdings en Supabase", "QA"),
              ("AC-S8-EXT-03", "6 carteras por cliente con posiciones; 0 legacy sin cliente", "Query de verificación", "Backend"),
-             ("AC-S8-EXT-04", "Documentación md/pdf alineada (este ciclo y Plan §9.2)", "diseno_tecdat/documentos/", "Soporte")],
+             ("AC-S8-EXT-04", "Documentación md/pdf alineada (este ciclo y Plan §9.2)", "diseno_tecdat/documentos/", "Soporte"),
+             ("AC-S8-EXT-05", "Historial de ganancias realizadas filtrado por cartera y total coincidente en /carteras y /carteras/:id", "Playwright 26/12", "PO / QA")],
          comp=[("C-S8-EXT-01", "Funciones del trigger SECURITY DEFINER sin EXECUTE vía RPC", "Migración 008 (REVOKE)"),
-               ("C-S8-EXT-02", "Importes en BD siempre en centavos; conversión solo en presentación", "Revisión de código")]),
+               ("C-S8-EXT-02", "Importes en BD siempre en centavos; conversión solo en presentación", "Revisión de código"),
+               ("C-S8-EXT-03", "Lectura de realized_pnl protegida por RLS (admin/gestor/analista o dueño)", "Migración 008_realized_pnl.sql")]),
 ]
 
 RF = [
@@ -678,7 +685,8 @@ story.append(PageBreak())
 # 2 visión global
 story.append(h1("2. Visión global del ciclo"))
 story.append(para("El ciclo base cubre 16 semanas y 120 puntos planificados, más las extensiones post-cierre "
-                  "S7_EXT (auditoría 25/12) y S8_EXT (Carteras y trigger 008), con cinco hitos de control (H1–H4 y GO-LIVE)."))
+                  "S7_EXT (auditoría 25/12) y S8_EXT (Carteras con datos reales, trigger 008 e historial de Ganancias "
+                  "Realizadas en /carteras, 26/12), con cinco hitos de control (H1–H4 y GO-LIVE)."))
 story.append(tbl(["Sprint", "Semanas", "Objetivo", "Puntos", "Hito"],
                  [[s["id"], s["weeks"], s["goal"], s["pts"], s["gate"]] for s in SPRINTS],
                  [1.5*cm, 1.8*cm, 8.4*cm, 1.5*cm, CW-13.2*cm], aligns={3}))

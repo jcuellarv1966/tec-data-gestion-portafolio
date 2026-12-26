@@ -2,7 +2,7 @@
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
 **Fecha de consolidación:** 25 de diciembre de 2026  
-**Estado:** Última versión sincronizada con repositorio GitHub (+ Sprint 8 / trigger 008)  
+**Estado:** Última versión sincronizada con repositorio GitHub (+ Sprint 8 / trigger 008 + historial de Ganancias Realizadas en `/carteras`, 26/12/2026)  
 **Alcance:** Todos los documentos Markdown (MD) y sus contrapartes PDF en `diseno_tecdat/`
 
 ---
@@ -18,7 +18,7 @@
 | 5 | `ACTA_LICENCIA_TWELVE_DATA.md` | `diseno_tecdat/documentos/licencias/` | `Acta_Solicitud_Credenciales_y_Licencia_TecData.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
 | 6 | `Sprint8_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | ✅ Alineado | Carteras datos reales, selector jerárquico, totales, centavos, trigger 008, seeds y limpieza legacy (25/12/2026) |
 | 7 | `Sprint7_Acta_Execucion_actualizado.md` | `diseno_tecdat/documentos/` | `Sprint7_Acta_Execucion.pdf` | ✅ Alineado | §13: enlace con mejoras Sprint 8 |
-| 8 | `GO_LIVE_CHECKLIST_actualizado.md` | `diseno_tecdat/documentos/` | `GO_LIVE_CHECKLIST.pdf` | ✅ Alineado | §8: verificaciones 27–31 (trigger 008, legacy, centavos) |
+| 8 | `GO_LIVE_CHECKLIST_actualizado.md` | `diseno_tecdat/documentos/` | `GO_LIVE_CHECKLIST.pdf` | ✅ Alineado | §8: verificaciones 27–31 (trigger 008, legacy, centavos); §9: 32–34 (P&L realizado) |
 
 **PDFs de auditoría (generados por scripts, no por MD):**
 - `Auditoria_Datos_Reales_Mercado_TecData.pdf` — desde `auditoria/datos/resultado_mercado_real.json`
@@ -620,4 +620,22 @@ La documentación se alineó con los cambios de código de la extensión **Sprin
 
 Cambios de código asociados: `Carteras.tsx` (selector jerárquico Cliente→Cartera con búsqueda, totales Valor Total/P&L, corrección de centavos), `DetalleCartera.tsx` (datos reales), `index.css` (tokens `tec-*`), `architecture/sql/008_trigger_holdings_precio_medio.sql`, `tools/seed_carteras_para_todos_clientes.sql`, `tools/fix_carteras_duplicadas_y_precios.sql` y `tools/fix_carteras_legacy_sin_cliente.sql`. Verificación: build + Vitest Sprint 5 (12/12), pruebas PostgreSQL locales del trigger y de la limpieza, y confirmación en Supabase (trigger `tgenabled='O'`; 6 carteras por cliente, 26 posiciones, 0 legacy). Redespliegue a producción y regeneración de pantallazos 08/09 quedan pendientes.
 
-**Fin del documento consolidado · Tec Data · v1.2 · 25 de diciembre de 2026**
+---
+
+## 14. Actualización 26/12/2026 — Sprint 8 (T8.9–T8.10): Historial de Ganancias Realizadas en `/carteras`
+
+Se integró en la vista principal de Carteras el historial de P&L realizado (`realized_pnl`), que hasta ahora solo era visible en `/carteras/:id` (`DetalleCartera.tsx`) y no tenía acceso desde `/carteras`.
+
+| Documento | Cambio integrado |
+|-----------|------------------|
+| `Sprint8_Acta_Execucion.md` (ampliación) + `.pdf` | §2: tareas T8.9 (diagnóstico RLS/consulta) y T8.10 (integración en `Carteras.tsx`); §3: archivos; §4: verificación Playwright/build/regresión; §5: nota de RLS y limpieza pendiente |
+| `GO_LIVE_CHECKLIST_actualizado.md` (v1.3) | §9: verificaciones 32–34 (lectura RLS de `realized_pnl`, historial visible en `/carteras`, build sin regresiones nuevas) |
+| `Ciclo_de_Sprints_TecData.pdf` (raíz y `documentos/`) | `S8_EXT`: T8.9–T8.10, 24 puntos, KPIs, pruebas UT-S8-EXT-06/07 y AC-S8-EXT-05 |
+| `Plan_Trabajo_TecData_Gestion_Integral.pdf` | §9.2: fila **S8** ampliada con P&L realizado en `/carteras` y 24 puntos |
+| `Diseño_Base_de_Datos_Supabase_TecData.pdf` | §9: tabla `realized_pnl`, política RLS de lectura y trigger 009 de cálculo en ventas |
+| `Logica_de_Negocios_y_Reglas_TecData.pdf` | §9: regla de ganancia realizada, retorno porcentual, presentación en USD y filtrado por cartera |
+| `architecture/task_plan.md` §24 · `architecture/progress.md` | Trazabilidad T8.9/T8.10, AC-S8-EXT-05 y bitácora del 26/12/2026 |
+
+Cambios de código asociados: `app/src/components/pages/Carteras.tsx` (carga de `realized_pnl`, interfaz `RealizedPnlRow`, `realizedTabla` filtrado por `portfolio_id`, bloque «Historial de Ganancias Realizadas (N)» con total acumulado) y verificación de `DetalleCartera.tsx` contra Supabase (`error: null, data: Array(4)`; total +USD 18.460,00 en «Cartera Inicial»). Verificación: `npm run build` OK y Playwright con sesión admin (4 filas + total en `/carteras` y `/carteras/:id`). Pendientes: retirar el `console.log` de diagnóstico, corregir los 5 fallos preexistentes de `pages_sprint6*`, redesplegar a producción y regenerar pantallazos.
+
+**Fin del documento consolidado · Tec Data · v1.3 · 26 de diciembre de 2026**

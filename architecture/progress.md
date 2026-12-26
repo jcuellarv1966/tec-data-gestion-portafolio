@@ -1,8 +1,8 @@
 # progress.md — Bitácora de ejecución del Piloto del Sistema
 
 ** Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
-** Última actualización:** 2026-12-25  
-** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · ✅ **Fase T COMPLETADA** (pruebas unitarias 25/25 y handshake Exit 0: Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) · ✅ **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · ✅ **Sprints 1–4 COMPLETADOS** (Hitos H1–H4) · ✅ **Sprint 4 cerrado el 2026-12-23** (T4.1–T4.6 en commits `4cd6d99`…`4c602fd`; UAT 18/18; manual, revisión de seguridad, checklist y runbook entregados) · ✅ **Validación RF/RNF ejecutada (`2ae3b0b`)**: 11/38 cumplidos · 14 parciales · 13 pendientes · ✅ **Sprint 5 completado (`85d52fa`)**: 17/38 cumplidos · 9 parciales · 12 pendientes · ✅ **Sprint 6 completado**: T6.1, T6.2, T6.3, T6.5, T6.7, T6.8 ejecutados · T6.4/T6.6 bloqueados (Nivel Rojo) · ✅ **Sprint 7 completado**: T7.1, T7.2, T7.3, T7.4, T7.5, T7.6, T7.7, T7.11, T7.12 ejecutados · T7.8/T7.9 bloqueados (Nivel Rojo) · T7.10 bloqueado (contrato Twelve Data) · **ESTADO TRAS S7: 27/38 CUMPLIDOS · 7 PARCIALES · 4 PENDIENTES** · ✅ **EXTENSIÓN POST-S7 (2026-12-25, T7.14–T7.17) COMPLETADA**: auditoría de resiliencia/consistencia/stress con datos reales de 6 proveedores; exclusión `/api/*` del rewrite, auth fail-closed en Functions, marcado `stale` de precios de referencia, TradingView para índices y redespliegue a producción (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`, 14/14 `(Live)`) · ⏸ **Pendiente para go-live definitivo:** firma del checklist, contrato/factura de Twelve Data (RNF-11 bloqueante), rotación de claves locales, variables y crons en Vercel, cobertura ≥ 85 % de lógica crítica, pentest OWASP ZAP y prueba k6 (Sprint 7 canónico)
+** Última actualización:** 2026-12-26  
+** Estado global:** ✅ **SPRINT 0 COMPLETADO** · Gate E cerrado · Nivel Verde habilitado · ✅ **Fase T COMPLETADA** (pruebas unitarias 25/25 y handshake Exit 0: Supabase, Twelve Data, Alpha Vantage, Gold API, Binance) · ✅ **Fase A2 (Despliegue a producción) COMPLETADA** — app desplegada en Vercel y rutas verificadas · ✅ **Sprints 1–4 COMPLETADOS** (Hitos H1–H4) · ✅ **Sprint 4 cerrado el 2026-12-23** (T4.1–T4.6 en commits `4cd6d99`…`4c602fd`; UAT 18/18; manual, revisión de seguridad, checklist y runbook entregados) · ✅ **Validación RF/RNF ejecutada (`2ae3b0b`)**: 11/38 cumplidos · 14 parciales · 13 pendientes · ✅ **Sprint 5 completado (`85d52fa`)**: 17/38 cumplidos · 9 parciales · 12 pendientes · ✅ **Sprint 6 completado**: T6.1, T6.2, T6.3, T6.5, T6.7, T6.8 ejecutados · T6.4/T6.6 bloqueados (Nivel Rojo) · ✅ **Sprint 7 completado**: T7.1, T7.2, T7.3, T7.4, T7.5, T7.6, T7.7, T7.11, T7.12 ejecutados · T7.8/T7.9 bloqueados (Nivel Rojo) · T7.10 bloqueado (contrato Twelve Data) · **ESTADO TRAS S7: 27/38 CUMPLIDOS · 7 PARCIALES · 4 PENDIENTES** · ✅ **EXTENSIÓN POST-S7 (2026-12-25, T7.14–T7.17) COMPLETADA**: auditoría de resiliencia/consistencia/stress con datos reales de 6 proveedores; exclusión `/api/*` del rewrite, auth fail-closed en Functions, marcado `stale` de precios de referencia, TradingView para índices y redespliegue a producción (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`, 14/14 `(Live)`) · ✅ **S8_EXT (25–26/12/2026, T8.1–T8.10) COMPLETADO**: Carteras con datos reales por cliente, selector jerárquico, totales en USD, trigger 008 de precio medio ponderado, limpieza de legacy y **historial de Ganancias Realizadas integrado en `/carteras`** (T8.9/T8.10; 4 filas y +USD 18.460,00 verificados en navegador real) · ⏸ **Pendiente para go-live definitivo:** firma del checklist, contrato/factura de Twelve Data (RNF-11 bloqueante), rotación de claves locales, variables y crons en Vercel, cobertura ≥ 85 % de lógica crítica, pentest OWASP ZAP y prueba k6 (Sprint 7 canónico), redespliegue a producción con S8_EXT
 
 ---
 
@@ -101,6 +101,9 @@
 | 89 | 2026-12-25 | Post-S7 · T7.16 | Marcado `stale` de precios de referencia y coherencia de proveedores | ✅ Completado | `useLiveMarketData.ts`, `mockData.js`, `Mercado.tsx`, `Dashboard.tsx`, `DetalleActivo.tsx`, 2 pruebas nuevas; TradingView para `SPX`/`IXIC`/`WTI/USD`; `HG/USD` a 2 decimales |
 | 90 | 2026-12-25 | Post-S7 · T7.17 | Redespliegue a producción y verificación post-corrección | ✅ Completado | `dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`; `/api/*` JSON (405/401/429), 14/14 `(Live)`, Playwright 6/6, Vitest 147/152; reporte `10_verificacion_post_correccion.md` |
 | 91 | 2026-12-25 | Post-S7 · Commit | Commit `69bff3a`: hardening de mercado real y capas de API serverless (T7.14–T7.17) — API `/api/provider-health`, `/api/quote/:symbol`, `/api/twelve-history/:symbol`, componente `EjeX`, script `seed-clients`, refactors en `Clientes`, `EstadoFuentes`, `MonitorUptime`, `useLiveMarketData`, `useHistoricalData`, `vite.config.ts` | ✅ Completado (commit local `69bff3a`, pendiente de push a origin/main) |
+| 92 | 2026-12-26 | S8_EXT · T8.9 | Verificación de `realized_pnl` bajo RLS en Supabase (sesión admin): 4 registros en `portfolio_id = 2a028b9e-…` («Cartera Inicial»), `error: null` en `/carteras/:id`; diagnóstico: `/carteras` no mostraba el historial ni enlazaba al detalle | ✅ Completado | Playwright + Supabase REST; `architecture/sql/008_realized_pnl.sql`, `009_trigger_realized_pnl.sql` |
+| 93 | 2026-12-26 | S8_EXT · T8.10 | `Carteras.tsx`: carga de `realized_pnl`, `RealizedPnlRow`, `realizedTabla` filtrado por `portfolio_id` y bloque «Historial de Ganancias Realizadas (N)» con total acumulado y estado vacío | ✅ Completado | `app/src/components/pages/Carteras.tsx`; verificación Playwright: 4 filas, `+USD 18.460,00` |
+| 94 | 2026-12-26 | S8_EXT · Docs | Integración de T8.9/T8.10 en actas, checklist, consolidado, `task_plan.md` §24, Ciclo de Sprints, Plan de Trabajo, Base de Datos y Lógica de Negocios (MD y PDF) | ✅ Completado | `diseno_tecdat/documentos/`, `diseno_tecdat/DOCUMENTOS_CONSOLIDADO.md`, `architecture/task_plan.md` |
 
 ---
 
@@ -132,6 +135,9 @@
 | Error | Auth condicional fail-open (`if (SECRET && ...)`) en endpoints de mercado | ✅ Resuelto: validación fail-closed (`401` cuando no hay secreto) |
 | Prueba | Verificación post-corrección en navegador real (Playwright, Chromium) | ✅ 6/6 escenarios, 14/14 `(Live)` en producción, 14 badges `stale` + banner con proveedores bloqueados, 0 pageErrors |
 | Prueba | Vitest tras T7.14–T7.17 | ✅ 147/152 superadas, 0 fallidas, 5 omitidas (Nivel Rojo) |
+| Prueba | Historial de Ganancias Realizadas en `/carteras` y `/carteras/:id` (26/12/2026) | ✅ 4 filas y total `+USD 18.460,00` en «Cartera Inicial» (Playwright, sesión admin); `error: null` en consulta `realized_pnl` |
+| Prueba | `npm run build` tras T8.10 | ✅ 2.335 módulos transformados, sin errores |
+| Error | 5 fallos preexistentes en `pages_sprint6*` (botón «Exportar CSV» ausente sin selección de cliente) | ⚠️ Confirmados idénticos sobre `HEAD` (selector jerárquico); pendientes de corregir, sin regresiones nuevas |
 
 ---
 
@@ -159,6 +165,7 @@
 - Validación de requisitos (`2ae3b0b`, reporte 20): 24 RF + 14 RNF contrastados contra 48 commits y código real → 11 cumplidos, 14 parciales, 13 pendientes; go-live bloqueado por RNF-11.
 - Sprint 5 (canónico, `85d52fa`, reporte 21): **Completado** con 7/7 tareas (T5.1–T5.7). Autenticación real con Supabase Auth (login, recuperación, logout, cambio de contraseña), alta de carteras con objetivo/benchmark/horizonte (migración SQL 005), valoración y rentabilidad desde `holdings`/`transactions`/`quotes`, clientes KYC persistentes y estado de fuentes con latencia real. Trazabilidad actualizada: **17/38 cumplidos · 9 parciales · 12 pendientes**.
 - Cobertura de pruebas (reporte 22): `@vitest/coverage-v8@3.2.7` instalado localmente; primera medición 12,69 % global (72–100 % en los 7 archivos con pruebas unitarias), por debajo de la meta ≥ 85 % de lógica crítica.
+- Sprint 8 (extensión S8_EXT, 25–26/12/2026): datos reales en Carteras y DetalleCartera, selector jerárquico Cliente→Cartera, totales en USD, trigger 008 de precio medio ponderado, limpieza de legacy y **historial de Ganancias Realizadas integrado en `/carteras`** (`T8.9`/`T8.10`), verificado con 4 filas y `+USD 18.460,00` para «Cartera Inicial». Documentación MD/PDF alineada en `diseno_tecdat/` y `architecture/task_plan.md` §24.
 
 ---
 
@@ -166,7 +173,7 @@
 
 | # | Acción | Origen | Condición |
 |---|--------|--------|-----------|
-| 0 | **No subir cambios al repositorio sin autorización explícita del usuario** | Instrucción del usuario 2026-12-23 | 🔒 Vigente |
+| 0 | **No subir cambios al repositorio sin autorización explícita del usuario** | Instrucción del usuario 2026-12-23 | 🔒 Vigente · excepción autorizada el 2026-12-26 para el push de esta actualización (T8.9/T8.10 y documentación) |
 | 1 | Ejecutar Sprint 6 (T6.1–T6.8) | `task_plan.md` §19 | 📋 Planificado |
 | 2 | Ampliar pruebas unitarias hasta ≥ 85 % de lógica crítica | Reporte 22 · RNF-04 | ⏳ Alta |
 | 3 | Firmar el `diseno_tecdat/documentos/GO_LIVE_CHECKLIST.md` (PO, Arquitecto, Desarrollador) | `GO_LIVE_CHECKLIST.md` §4 · AC-S4-06 | ⏸ Pendiente |

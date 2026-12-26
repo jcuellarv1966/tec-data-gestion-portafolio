@@ -680,13 +680,15 @@ story.append(tbl(
         ["S5", "11–12", "Carteras y movimientos", "Portfolios, holdings, transacciones y valoración", "15"],
         ["S6", "13–14", "Reportes, alertas y CRM", "PDF/CSV, alertas, notificaciones y módulo de leads", "18"],
         ["S7", "15–16", "Hardening y despliegue", "Pentest, UAT, carga, producción, documentación y capacitación", "17"],
-        ["S8 (ext. post-cierre)", "17–18", "Carteras con datos reales y precio medio ponderado", "Selector Cliente→Cartera, totales Valor Total/P&L, corrección centavos→USD, trigger 008 en BD, seed por cliente y limpieza de legacy", "19"],
+        ["S8 (ext. post-cierre)", "17–18", "Carteras con datos reales, precio medio ponderado y P&L realizado", "Selector Cliente→Cartera, totales Valor Total/P&L, corrección centavos→USD, trigger 008 en BD, seed por cliente y limpieza de legacy, historial de Ganancias Realizadas en /carteras y /carteras/:id", "24"],
     ],
     [1.5 * cm, 1.9 * cm, 3.9 * cm, 7.5 * cm, CONTENT_W - 14.8 * cm], aligns={4}))
 story.append(p(
-    "Extensión Sprint 8 (S8_EXT, 25/12/2026): tras el cierre de Sprint 7 se endureció el módulo de Carteras (S5) "
-    "con datos reales filtrados por cartera, el panel de exportación CSV separado de la tabla (S6 · RF-15) y la "
-    "migración 008, que mantiene el precio medio ponderado de <i>holdings</i> con un trigger atómico en Supabase. "
+    "Extensión Sprint 8 (S8_EXT, 25–26/12/2026): tras el cierre de Sprint 7 se endureció el módulo de Carteras (S5) "
+    "con datos reales filtrados por cartera, el panel de exportación CSV separado de la tabla (S6 · RF-15), la "
+    "migración 008, que mantiene el precio medio ponderado de <i>holdings</i> con un trigger atómico en Supabase, y "
+    "la integración del historial de <b>Ganancias Realizadas</b> (<i>realized_pnl</i>, migraciones 008/009) en "
+    "<i>/carteras</i> y <i>/carteras/:id</i>, filtrado por <i>portfolio_id</i> y protegido por RLS (T8.9–T8.10). "
     "Detalle, mapeo por sprint de origen y evidencia en <i>Sprint8_Acta_Execucion.md</i> (acta S8_EXT del Ciclo de Sprints)."))
 story.append(figure("fig03_gantt.png", "Figura 9 · Cronograma de 16 semanas con hitos de control."))
 story.append(figure("fig09_velocity.png", "Figura 10 · Burndown y velocidad planificados (120 puntos totales)."))
