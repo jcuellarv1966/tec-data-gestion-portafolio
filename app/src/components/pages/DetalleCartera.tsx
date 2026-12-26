@@ -299,84 +299,89 @@ export default function DetalleCartera() {
       </div>
 
       {/* Historial de P&L Realizado (Ventas cerradas) */}
-      {esReal && realizedPnL.length > 0 && (
-        <div className="card p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-base font-bold text-tec-text">Historial de Ganancias Realizadas ({realizedPnL.length})</h3>
-              <p className="text-xs text-tec-muted">Operaciones de venta cerradas y su beneficio/pérdida consolidado</p>
-            </div>
-            <span className="text-xs bg-tec-success-l text-tec-success font-bold px-3 py-1 rounded-full">
-              Supabase realized_pnl
-            </span>
+      <div className="card p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="text-base font-bold text-tec-text">Historial de Ganancias Realizadas ({realizedPnL.length})</h3>
+            <p className="text-xs text-tec-muted">Operaciones de venta cerradas y su beneficio/pérdida consolidado</p>
           </div>
+          <span className="text-xs bg-tec-success-l text-tec-success font-bold px-3 py-1 rounded-full">
+            {esReal ? 'Supabase realized_pnl' : 'Modo referencia'}
+          </span>
+        </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200">
-                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Fecha</th>
-                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Activo</th>
-                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
-                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Compra Prom.</th>
-                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Venta</th>
-                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Ganancia Realizada</th>
-                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Retorno</th>
-                </tr>
-              </thead>
-              <tbody>
-                {realizedPnL.map((r) => {
-                  const gananciaCentavos = Number(r.ganancia_realizada || 0);
-                  const gananciaPositiva = gananciaCentavos >= 0;
-                  const retornoPct = Number(r.rentabilidad_pct || 0);
-                  return (
-                    <tr key={r.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
-                      <td className="py-3.5 text-sm text-tec-muted font-mono">
-                        {new Date(r.fecha).toLocaleDateString('es-ES')}
-                      </td>
-                      <td className="py-3.5 text-sm font-bold text-tec-text">
-                        {assetsMap[r.asset_id] || r.asset_id}
-                      </td>
-                      <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{r.cantidad}</td>
-                      <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{formatoCentavosUSD(Number(r.precio_compra_promedio))}</td>
-                      <td className="py-3.5 text-sm text-right text-tec-text font-mono font-medium">{formatoCentavosUSD(Number(r.precio_venta))}</td>
-                      <td className="py-3.5 text-sm text-right">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
-                          gananciaPositiva ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
-                        }`}>
-                          {gananciaPositiva ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                          {`${gananciaPositiva ? '+' : '-'}${formatoCentavosUSD(Math.abs(gananciaCentavos))}`}
-                        </span>
-                      </td>
-                      <td className="py-3.5 text-sm text-right font-mono font-bold text-tec-text">
-                        {retornoPct >= 0 ? '+' : ''}{retornoPct.toFixed(2)}%
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-              {realizedPnL.length > 0 && (
-                <tfoot>
-                  <tr className="border-t-2 border-slate-200 bg-slate-50/70">
-                    <td colSpan={5} className="pt-4 pb-4 text-right text-sm font-bold uppercase tracking-wide text-tec-text">
-                      Total · Ganancia Realizada Acumulada
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200">
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Fecha</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Activo</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Compra Prom.</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio Venta</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Ganancia Realizada</th>
+                <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Retorno</th>
+              </tr>
+            </thead>
+            <tbody>
+              {realizedPnL.map((r) => {
+                const gananciaCentavos = Number(r.ganancia_realizada || 0);
+                const gananciaPositiva = gananciaCentavos >= 0;
+                const retornoPct = Number(r.rentabilidad_pct || 0);
+                return (
+                  <tr key={r.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                    <td className="py-3.5 text-sm text-tec-muted font-mono">
+                      {new Date(r.fecha).toLocaleDateString('es-ES')}
                     </td>
-                    <td className="pt-4 pb-4 text-right">
+                    <td className="py-3.5 text-sm font-bold text-tec-text">
+                      {assetsMap[r.asset_id] || r.asset_id}
+                    </td>
+                    <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{r.cantidad}</td>
+                    <td className="py-3.5 text-sm text-right text-tec-muted font-mono">{formatoCentavosUSD(Number(r.precio_compra_promedio))}</td>
+                    <td className="py-3.5 text-sm text-right text-tec-text font-mono font-medium">{formatoCentavosUSD(Number(r.precio_venta))}</td>
+                    <td className="py-3.5 text-sm text-right">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
-                        realizedPositivo ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
+                        gananciaPositiva ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
                       }`}>
-                        {realizedPositivo ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                        {realizedMostrado}
+                        {gananciaPositiva ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                        {`${gananciaPositiva ? '+' : '-'}${formatoCentavosUSD(Math.abs(gananciaCentavos))}`}
                       </span>
                     </td>
-                    <td></td>
+                    <td className="py-3.5 text-sm text-right font-mono font-bold text-tec-text">
+                      {retornoPct >= 0 ? '+' : ''}{retornoPct.toFixed(2)}%
+                    </td>
                   </tr>
-                </tfoot>
+                );
+              })}
+              {realizedPnL.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-tec-muted text-sm">
+                    No hay operaciones de venta cerradas registradas para esta cartera ({p.id}).
+                  </td>
+                </tr>
               )}
-            </table>
-          </div>
+            </tbody>
+            {realizedPnL.length > 0 && (
+              <tfoot>
+                <tr className="border-t-2 border-slate-200 bg-slate-50/70">
+                  <td colSpan={5} className="pt-4 pb-4 text-right text-sm font-bold uppercase tracking-wide text-tec-text">
+                    Total · Ganancia Realizada Acumulada
+                  </td>
+                  <td className="pt-4 pb-4 text-right">
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                      realizedPositivo ? 'bg-tec-success-l text-tec-success' : 'bg-tec-danger-l text-tec-danger'
+                    }`}>
+                      {realizedPositivo ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                      {realizedMostrado}
+                    </span>
+                  </td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            )}
+          </table>
         </div>
-      )}
+      </div>
     </div>
   );
 }
