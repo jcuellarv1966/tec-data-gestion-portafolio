@@ -165,3 +165,15 @@ Los componentes de mercado de Sprint 6 (`Mercado.tsx`, `DetalleActivo.tsx`, `Das
 ## 12. Mejora posterior de exportación CSV — Sprint 8 (25/12/2026 · T8.5 · RF-15)
 
 Los filtros de exportación de **T6.2 / RF-15** (tipo de movimiento y rango Desde/Hasta) se separaron del encabezado de *Posiciones en Cartera* en un panel propio **“Exportar movimientos (CSV)”**, en una sola fila, con el texto aclaratorio de que aplican **solo al archivo CSV** (cartera seleccionada + tipo + fechas) y no modifican la tabla de posiciones. La selección jerárquica **Cliente → Cartera** determina qué cartera se exporta. Detalle y verificación: `Sprint8_Acta_Execucion.md` (T8.5), `Carteras.tsx` (`exportarMovimientosCSV`).
+
+---
+
+## 13. Actualización de Mercado, Gráficos y Caché — `S8_EXT2` (27/12/2026 · T8.17, T8.22 · RF-01/RF-02/RF-10)
+
+| ID | Componente | Cambio integrado | Evidencia verificada |
+|----|------------|------------------|----------------------|
+| T8.17 | `Mercado.tsx` | Lotes concurrentes de 4 (sin pausa serial de 350 ms) y fix `fill` SVG con template string | 14/14 sparklines · 14/14 `(Live)` en 812–956 ms local |
+| T8.17 | `DetalleActivo.tsx` | Estado atómico `resultadoSerie`, spinner/badge de fuente (`Real · <proveedor>` / `Referencia local`), limpieza de `activoEnVivoLocal`, fix `height` negativo en velas, `pointerEvents="all"` y `aria-label` interpolado | 25/25 combinaciones (`1D`–`5A`) · 46 velas sin errores SVG |
+| T8.22 | `Mercado.tsx` + `useLiveMarketData.ts` | Botón **«Limpiar caché»**, `LIVE_CACHE_VERSION = '2026-12-27-v2'`, `limpiarCacheMercado()` y `limpiarCacheHistoricos()` | Invalidación automática y manual de datos `stale` |
+
+**Despliegue:** cambios en código local; pendientes de push y redeploy en Vercel.

@@ -5,13 +5,15 @@ import tailwindcss from '@tailwindcss/vite';
 /**
  * Devuelve la misma API serverless de producción (app/api/*) en desarrollo,
  * sin exponer claves en el bundle: las lee de .env solo en el servidor Vite.
- * Rutas: /api/quote/:symbol · /api/nasdaq-history/:symbol · /api/twelve-history/:symbol · /api/provider-health
+ * Rutas: /api/quote/:symbol · /api/nasdaq-history/:symbol · /api/alpha-history/:symbol · /api/twelve-history/:symbol · /api/provider-health
  */
 function tecDataApiDev(keys: { finnhub?: string; twelve?: string; alpha?: string }): Plugin {
   const quoteCache = new Map<string, { data: unknown; ts: number }>();
   const nasdaqCache = new Map<string, { data: unknown; ts: number }>();
+  const alphaCache = new Map<string, { data: unknown; ts: number }>();
   const twelveCache = new Map<string, { status: number; body: string; ts: number }>();
   let twelveBlockedUntil = 0;
+  let alphaBlockedUntil = 0;
 
   const HEADERS_NASDAQ = {
     'User-Agent':
@@ -185,6 +187,87 @@ function tecDataApiDev(keys: { finnhub?: string; twelve?: string; alpha?: string
           return json(res, 200, payload);
         } catch {
           return json(res, 502, { error: 'No se pudo contactar a Nasdaq Market Data.' });
+        }
+      });
+
+      server.middlewares.use('/api/alpha-history', async (req, res, next) => {
+        if (req.method !== 'GET') return next();
+        const symbol = simboloDe(req.url || '');
+        if (!symbol || !/^[A-Z0-9.\-]+$/.test(symbol) || symbol.includes('..')) {
+          return json(res, 400, { error: 'Parámetro symbol inválido.' });
+        }
+        if (!keys.alpha) {
+          return json(res, 503, { error: 'Sin credenciales de Alpha Vantage en servidor.', code: 'no_configured' });
+        }
+        const params = new URLSearchParams((req.url || '').split('?')[1] || '');
+        const rangeRaw = (params.get('range') || '1M').toUpperCase();
+        const range = ['1D', '1S', '1M', '1A', '5A'].includes(rangeRaw) ? rangeRaw : '1M';
+        const cacheKey = `${symbol}|${range}`;
+        const ttl = range === '1D' ? 30 * 60 * 1000 : 6 * 60 * 60 * 1000;
+        const cached = alphaCache.get(cacheKey);
+        if (cached && Date.now() - cached.ts < ttl) {
+          res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+          return json(res, 200, cached.data);
+        }
+        if (Date.now() < alphaBlockedUntil) {
+          return json(res, 429, { error: 'Alpha Vantage en pausa temporal por límite de cuota.', code: 'rate_limited' });
+        }
+        const url =
+          range === '1D'
+            ? `https://www.alphavantage.co/query?function=TIME_SERIES_INTRADAY&symbol=${encodeURIComponent(symbol)}&interval=15min&outputsize=compact&apikey=${keys.alpha}`
+            : range === '5A'
+              ? `https://www.alphavantage.co/query?function=TIME_SERIES_WEEKLY&symbol=${encodeURIComponent(symbol)}&apikey=${keys.alpha}`
+              : `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${encodeURIComponent(symbol)}&outputsize=compact&apikey=${keys.alpha}`;
+        try {
+          const upstream = await fetch(url, { signal: AbortSignal.timeout(8000) });
+          if (upstream.status === 429) {
+            alphaBlockedUntil = Date.now() + 5 * 60 * 1000;
+            return json(res, 429, { error: 'Alpha Vantage devolvió HTTP 429.', code: 'rate_limited' });
+          }
+          if (!upstream.ok) return json(res, upstream.status, { error: `Alpha Vantage respondió HTTP ${upstream.status}` });
+          const data: any = await upstream.json().catch(() => null);
+          if (!data) return json(res, 502, { error: 'Respuesta inválida de Alpha Vantage.' });
+          if (data.Note || data.Information) {
+            alphaBlockedUntil = Date.now() + 5 * 60 * 1000;
+            return json(res, 429, { error: 'Límite de cuota de Alpha Vantage alcanzado.', code: 'rate_limited' });
+          }
+          const rawSeries =
+            range === '1D'
+              ? data['Time Series (15min)']
+              : range === '5A'
+                ? data['Weekly Time Series']
+                : data['Time Series (Daily)'];
+          if (!rawSeries || typeof rawSeries !== 'object') {
+            return json(res, 404, { error: 'Sin serie histórica disponible en Alpha Vantage.', code: 'no_data' });
+          }
+          let points = Object.keys(rawSeries).sort().map((k) => {
+            const row = rawSeries[k];
+            const d = new Date(range === '1D' ? `${k.replace(' ', 'T')}Z` : `${k}T21:00:00Z`);
+            const close = Number(row?.['4. close']);
+            if (Number.isNaN(d.getTime()) || !Number.isFinite(close) || close <= 0) return null;
+            const open = Number(row?.['1. open']);
+            const high = Number(row?.['2. high']);
+            const low = Number(row?.['3. low']);
+            return {
+              fecha: d.toISOString(),
+              precio: close,
+              open: Number.isFinite(open) && open > 0 ? open : close,
+              high: Number.isFinite(high) && high > 0 ? high : close,
+              low: Number.isFinite(low) && low > 0 ? low : close,
+            };
+          }).filter((p): p is { fecha: string; precio: number; open: number; high: number; low: number } => p !== null);
+          if (range === '1D') points = points.slice(-48);
+          else if (range === '1S') points = points.slice(-7);
+          else if (range === '1M') points = points.slice(-23);
+          else if (range === '1A') points = points.slice(-100);
+          else if (range === '5A') points = bucketPoints(points.slice(-260), 120);
+          if (points.length < 2) return json(res, 404, { error: 'Serie histórica insuficiente.', code: 'no_data' });
+          const payload = { symbol, range, provider: 'Alpha Vantage', points };
+          alphaCache.set(cacheKey, { data: payload, ts: Date.now() });
+          res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+          return json(res, 200, payload);
+        } catch {
+          return json(res, 502, { error: 'No se pudo contactar a Alpha Vantage.' });
         }
       });
 

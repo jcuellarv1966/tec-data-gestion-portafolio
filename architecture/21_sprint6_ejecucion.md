@@ -2,11 +2,11 @@
 
 **Sprint:** S6 · Semanas 13–14 · **18 puntos** · **Numeración canónica** (Plan §9.2)  
 **Origen:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §9.2, §9.4 (P1/P2) · `auditoria/reportes/20_validacion_requisitos_plan_T4.md` §6  
-**Estado:** 📋 PLANIFICADO (pendiente de ejecución tras Sprint 5)  
+**Estado:** ✅ EJECUTADO LOCALMENTE (6/8 tareas completadas · T6.4/T6.6 bloqueadas Nivel Rojo)  
 **Nivel de autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para envío de comunicaciones reales y Meta Graph API  
-**Fecha de planificación:** 2026-12-23  
+**Fecha de planificación:** 2026-12-23 · **Actualización:** 2026-12-27 (alineación `S8_EXT2` `T8.17` y `T8.22`)  
 **Predecesor:** Sprint 5 (commit `85d52fa`, reporte 21) completado  
-**Sucesor:** Sprint 7 (hardening y go-live, pendiente de planificación formal)
+**Sucesor:** Sprint 7 (hardening y go-live, ejecutado)
 
 ---
 
@@ -29,14 +29,14 @@ Cerrar los entregables de **reportes, notificaciones, CRM y visualización de me
 
 | ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado | Dependencias | Autorización |
 |----|-------|----------|-------------|----------|--------|--------|--------------|--------------|
-| **T6.1** | Tarjetas de cotización con sparkline para los 14 activos (RF-01) y series históricas con rangos Día–5 años en `DetalleActivo.tsx` (RF-02) | RF-01 · RF-02 | Frontend / Backend | 12 | 3 | ⏳ Pendiente | T6.8, crons en Vercel | 🟢 Verde |
-| **T6.2** | Generación real de reportes PDF y CSV desde datos Supabase + descarga efectiva | RF-14 | Frontend / Backend | 10 | 3 | ⏳ Pendiente | S5 completado | 🟢 Verde |
-| **T6.3** | Exportación funcional de movimientos a CSV con filtros por fecha y tipo | RF-15 | Frontend / Backend | 6 | 2 | ⏳ Pendiente | S5 completado | 🟢 Verde |
-| **T6.4** | Envío de notificaciones por correo (SMTP/Edge Function) y bandeja real en app alimentada por `notification_queue` | RF-13 | Backend / Frontend | 10 | 3 | ⏳ Pendiente | Proveedor correo + crons | 🔴 Rojo |
-| **T6.5** | Registro de interacciones y leads de clientes con persistencia en Supabase (CRM) | RF-16 | Frontend / Backend | 8 | 2 | ⏳ Pendiente | S5 completado | 🟢 Verde |
-| **T6.6** | Programación de publicaciones con integración a Meta Graph API (**Nivel Rojo**: requiere autorización y credenciales) | RF-17 | Backend / DevOps | 8 | 2 | ⏳ Pendiente | Token Meta + autorización | 🔴 Rojo |
-| **T6.7** | Pruebas unitarias y E2E de reportes, exportación, notificaciones y CRM | RNF-04 | QA | 8 | 2 | ⏳ Pendiente | T6.1–T6.6 | 🟢 Verde |
-| **T6.8** | Verificación de state de fuentes con alerta ante caída de proveedor (continuación T5.6) | RF-11 | Frontend | 3 | 1 | ⏳ Pendiente | S5 completado | 🟢 Verde |
+| **T6.1** | Tarjetas de cotización con sparkline para los 14 activos (RF-01) y series históricas con rangos Día–5 años en `DetalleActivo.tsx` (RF-02) | RF-01 · RF-02 | Frontend / Backend | 12 | 3 | ✅ Completado | T6.8, crons en Vercel | 🟢 Verde |
+| **T6.2** | Generación real de reportes PDF y CSV desde datos Supabase + descarga efectiva | RF-14 | Frontend / Backend | 10 | 3 | ✅ Completado | S5 completado | 🟢 Verde |
+| **T6.3** | Exportación funcional de movimientos a CSV con filtros por fecha y tipo | RF-15 | Frontend / Backend | 6 | 2 | ✅ Completado | S5 completado | 🟢 Verde |
+| **T6.4** | Envío de notificaciones por correo (SMTP/Edge Function) y bandeja real en app alimentada por `notification_queue` | RF-13 | Backend / Frontend | 10 | 3 | ⏳ Pendiente (Nivel Rojo) | Proveedor correo + crons | 🔴 Rojo |
+| **T6.5** | Registro de interacciones y leads de clientes con persistencia en Supabase (CRM) | RF-16 | Frontend / Backend | 8 | 2 | ✅ Completado | S5 completado | 🟢 Verde |
+| **T6.6** | Programación de publicaciones con integración a Meta Graph API (**Nivel Rojo**: requiere autorización y credenciales) | RF-17 | Backend / DevOps | 8 | 2 | ⏳ Pendiente (Nivel Rojo) | Token Meta + autorización | 🔴 Rojo |
+| **T6.7** | Pruebas unitarias y E2E de reportes, exportación, notificaciones y CRM | RNF-04 | QA | 8 | 2 | ⚠️ Ejecutado (cobertura parcial) | T6.1–T6.6 | 🟢 Verde |
+| **T6.8** | Verificación de state de fuentes con alerta ante caída de proveedor (continuación T5.6) | RF-11 | Frontend | 3 | 1 | ✅ Completado | S5 completado | 🟢 Verde |
 
 **Total:** 65 h · **18 puntos**
 
@@ -168,4 +168,14 @@ Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccio
 
 ---
 
-*Actualizado: 2026-12-25 · Plan canónico §19 · Sprint 6 completado + mantenimiento T7.16 integrado.*
+## 11. Mejoras de rendimiento, gráficos y caché en `Mercado.tsx` / `DetalleActivo.tsx` (27/12/2026 — S8_EXT2 · T8.17, T8.22)
+
+| ID | Componente | Cambio integrado | Impacto verificado |
+|----|------------|------------------|--------------------|
+| T8.17 | `Mercado.tsx` | Carga de sparklines por lotes concurrentes de 4 (sin `sleep(350)` serial) y corrección de `fill` SVG con template string | 14/14 sparklines · 14/14 `(Live)` en 812–956 ms local |
+| T8.17 | `DetalleActivo.tsx` | Estado atómico `resultadoSerie` por `simbolo|rango`, spinner e insignia de origen (`Real · <proveedor> (<N> pts)` / `Referencia local`), limpieza de `activoEnVivoLocal`, fix `height` negativo en velas, `pointerEvents="all"` y `aria-label` interpolado | 25/25 combinaciones (`1D`–`5A`) en Playwright · 46 velas sin errores SVG |
+| T8.22 | `Mercado.tsx` + `useLiveMarketData.ts` | Botón **«Limpiar caché»** + invalidación automática por `LIVE_CACHE_VERSION = '2026-12-27-v2'` (`tec_data_live_cache_version`) | Evita navegadores atrapados en caché `stale` de despliegues previos |
+
+---
+
+*Actualizado: 2026-12-27 · Plan canónico §19 · Sprint 6 ejecutado + mantenimiento T7.16 y S8_EXT2 (T8.17, T8.22) integrados.*

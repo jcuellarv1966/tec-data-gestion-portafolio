@@ -72,4 +72,27 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 
 ---
 
-**Fin del documento · Sprint 8 · Acta de Ejecución · Tec Data · 25/26 de diciembre de 2026**
+## 6. Extensión `S8_EXT2` (27/12/2026 · `T8.11–T8.22`) — Mercado Real, Históricos Cloud, Persistencia `quotes` y Caché Versionada
+
+**Origen:** commits `a4920ff`, `1f32d44` y fixes locales `T8.19–T8.22` (pendientes de push y redeploy en Vercel).
+
+| ID | Archivo | Cambio realizado | Resultado verificado |
+|----|---------|------------------|----------------------|
+| T8.11 | `app/api/nasdaq-history/[symbol].ts` *(nuevo)* | Proxy Nasdaq Market Data OHLC sin clave (`1D`–`5A`, bucketing, caché solo `ok`) | HTTP 200 local; 502 en IP cloud Vercel |
+| T8.12 | `app/api/twelve-history/[symbol].ts` | Fix `'1wk'` → `'1week'` y bloqueo de `..` | `5A` ya no se degrada a `1day` |
+| T8.13 | `app/api/yahoo/[symbol].ts` | Timeout 8 s, UA Chrome 131 y `Cache-Control` solo `upstream.ok` | No envenena caché con 429 |
+| T8.14 | `app/vite.config.ts` | Middlewares `/api/nasdaq-history` y `/api/alpha-history`, caché dev y circuit breakers | Cuota protegida y respuesta inmediata |
+| T8.15 | `useLiveMarketData.ts` | Carga paralela 4 grupos + `liveSubscribers` + `Number.isFinite()` + fix `BTCUSDT` | 1.ª `(Live)` 187–329 ms · 14/14 en 812–956 ms |
+| T8.16 | `useHistoricalData.ts` | `NASDAQ_PROXIES`, `ALPHA_PROXIES`, `obtenerSerieConRespaldo`, circuit breakers, 4 dec. si `< 1` | 25/25 matriz `Real · <proveedor>` |
+| T8.17 | `DetalleActivo.tsx` + `Mercado.tsx` | Estado atómico, spinner/badge fuente, fix velas/`pointerEvents`/`aria-label`, lotes de 4 | 46 velas · 0 errores SVG · 14/14 sparklines |
+| T8.18 | `NuevoMovimiento.tsx` | Carga `holdings` y filtra activos con `cantidad > 0` al elegir `Venta` | Impide vender sin posición |
+| T8.19 | `app/api/prices.ts` | Fix `ReferenceError`, `BTCUSDT`, TradingView `america`/`futures`, Finnhub/Twelve directo | HTTP 200 · **14/14 `live`** (`stale: []`) |
+| T8.20 | `app/api/alpha-history/[symbol].ts` *(nuevo)* | Proxy Alpha Vantage (`1D`–`5A`, `Note`/`Information`→`429`, caché CDN `s-maxage=3600`) | HTTP 200 · 23 pts · cache hit |
+| T8.21 | `app/api/market-update.ts` | `GET` (Vercel Cron) + `POST`, `timingSafeEqual`, persistencia Supabase `quotes` (centavos) | `401` / `200 observed_only` (`14` quotes) / `405` |
+| T8.22 | `useLiveMarketData.ts` + `useHistoricalData.ts` + `Mercado.tsx` | `LIVE_CACHE_VERSION = '2026-12-27-v2'`, `limpiarCacheMercado()`, `limpiarCacheHistoricos()` y botón **«Limpiar caché»** | Invalida caché obsoleta automática y manualmente |
+
+**Pruebas `S8_EXT2`:** Vitest **15/15 archivos (147 passed · 5 skipped · 0 failed)** · `tsc --noEmit` **0 errores** en archivos tocados · `npm run build` **OK (1,10 s)**.
+
+---
+
+**Fin del documento · Sprint 8 · Acta de Ejecución · Tec Data · v1.2 · 27 de diciembre de 2026**

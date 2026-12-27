@@ -148,4 +148,21 @@ Evidencia: `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` (T8.9/T8.10) · 
 
 ---
 
-**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.3 · 26 de diciembre de 2026**
+## 10. Verificaciones añadidas tras `S8_EXT2` — Mercado real, históricos cloud, `quotes` y caché v2 (27/12/2026, `T8.11–T8.22`)
+
+| # | Verificación | Estado | Evidencia | Responsable |
+|---|--------------|--------|-----------|-------------|
+| 35 | Proxy `/api/nasdaq-history` (`1D`–`5A`), fix `'1week'` en Twelve y Yahoo sin cachear `429` | ✅ | HTTP 200 local (`AAPL`, `SPY`, `QQQ`, `SLV`, `CPER`, `USO`); nota: 502 en cloud | Backend |
+| 36 | Cotizaciones en vivo progresivas sin delay serial en `/mercado` y fix `BTCUSDT` | ✅ | Playwright local: 1.ª `(Live)` 187–329 ms; 14/14 en 812–956 ms | Frontend |
+| 37 | Históricos reales `1D`–`5A` y modo Velas sin errores SVG | ✅ | Matriz 25/25 `Real · <proveedor>`; 46 velas `AAPL 1M` sin errores `height`/`pointer-events` | Frontend / QA |
+| 38 | Filtro de activos con `cantidad > 0` al registrar `Venta` en `NuevoMovimiento.tsx` | ✅ | Commit `a4920ff`; lee `holdings` de la cartera activa | Frontend |
+| 39 | Endpoint agregado `GET /api/prices` operativo sin `500` ni self-fetch | ✅ | HTTP 200 · **14/14 `live`** · `stale: []` (incl. `BTC/USD` y `WTI/USD`) | Backend |
+| 40 | Proxy cloud `/api/alpha-history/[symbol].ts` operativo con caché agresiva | ✅ | HTTP 200 · 23 pts · `Alpha Vantage` · `s-maxage=3600` · cache hit confirmado | Backend |
+| 41 | Cron `/api/market-update` soporta `GET`/`POST`, `timingSafeEqual` y persistencia `quotes` | ✅ | `401` sin token · `200 observed_only` (`14` quotes) · `405` `DELETE` (`SUPABASE_SERVICE_ROLE_KEY` pendiente en Vercel) | Backend / DevOps |
+| 42 | Caché versionada (`2026-12-27-v2`) y botón **«Limpiar caché»** en `Mercado.tsx` | ✅ | Vitest 147/152 (0 fallidas), `tsc` 0 err en tocados, `npm run build` OK (1,10 s) | Frontend / QA |
+
+Evidencia: `diseno_tecdat/documentos/TABLA_ALINEACION_MD_PDF.md` · `Sprint8_Acta_Execucion.md` §6 · `architecture/task_plan.md` §25.
+
+---
+
+**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.4 · 27 de diciembre de 2026**

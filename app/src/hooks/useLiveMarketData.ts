@@ -1,6 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { ACTIVOS as MOCK_ACTIVOS } from '../data/mockData.js';
-import { fetchSerieReal } from './useHistoricalData.js';
+import { fetchSerieReal, limpiarCacheHistoricos } from './useHistoricalData.js';
+
+// Versión de la caché local: al incrementarla se descarta automáticamente
+// cualquier entrada vieja en navegadores que conservaron datos stale o de
+// despliegues anteriores.
+export const LIVE_CACHE_VERSION = '2026-12-27-v2';
+const LIVE_CACHE_KEY = 'tec_data_live_market';
+const LIVE_CACHE_LAST_FETCH_KEY = 'tec_data_live_last_fetch';
+const LIVE_CACHE_VERSION_KEY = 'tec_data_live_cache_version';
 
 // Caché a nivel de módulo: persiste entre montajes (React StrictMode) y entre
 // rutas (Mercado/DetalleActivo) sin bloquear refetch legítimos tras el TTL.
@@ -135,7 +143,14 @@ const formatoCambioTV = (change: number) =>
 
 function leerActivosPersistidos(): ActivoReal[] | null {
   try {
-    const raw = localStorage.getItem('tec_data_live_market');
+    const versionGuardada = localStorage.getItem(LIVE_CACHE_VERSION_KEY);
+    if (versionGuardada !== LIVE_CACHE_VERSION) {
+      localStorage.removeItem(LIVE_CACHE_KEY);
+      localStorage.removeItem(LIVE_CACHE_LAST_FETCH_KEY);
+      localStorage.setItem(LIVE_CACHE_VERSION_KEY, LIVE_CACHE_VERSION);
+      return null;
+    }
+    const raw = localStorage.getItem(LIVE_CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) return null;
@@ -151,9 +166,27 @@ function leerActivosPersistidos(): ActivoReal[] | null {
 
 function ultimoFetchExitoso(): number {
   try {
-    return parseInt(localStorage.getItem('tec_data_live_last_fetch') || '0', 10) || 0;
+    return parseInt(localStorage.getItem(LIVE_CACHE_LAST_FETCH_KEY) || '0', 10) || 0;
   } catch {
     return 0;
+  }
+}
+
+/**
+ * Borra toda la caché local y en memoria de precios en vivo e históricos
+ * (incluidos los límites de rate-limit locales) para forzar una recarga limpia.
+ */
+export function limpiarCacheMercado(): void {
+  cachedLiveActivos = null;
+  Object.keys(precioCache).forEach((k) => delete precioCache[k]);
+  Object.keys(lastCallByProvider).forEach((k) => delete lastCallByProvider[k]);
+  limpiarCacheHistoricos();
+  try {
+    localStorage.removeItem(LIVE_CACHE_KEY);
+    localStorage.removeItem(LIVE_CACHE_LAST_FETCH_KEY);
+    localStorage.setItem(LIVE_CACHE_VERSION_KEY, LIVE_CACHE_VERSION);
+  } catch {
+    // Almacenamiento no disponible: ya se limpió la caché en memoria
   }
 }
 
@@ -305,7 +338,7 @@ export function useLiveMarketData() {
 
       // Binance (cripto)
       if (proveedor === 'binance') {
-        const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(s.replace('/', 'USDT'))}`, {
+        const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(`${s.split('/')[0]}USDT`)}`, {
           signal: AbortSignal.timeout(8000),
         });
         if (res.ok) {
@@ -384,7 +417,7 @@ export function useLiveMarketData() {
         // 2. Intentar Binance para cripto
         const cripto = ['BTC/USD'];
         if (cripto.includes(s)) {
-          const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(s.replace('/', 'USDT'))}`, {
+          const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(`${s.split('/')[0]}USDT`)}`, {
             signal: AbortSignal.timeout(8000),
           });
           if (res.ok) {
@@ -630,8 +663,9 @@ export function useLiveMarketData() {
           if (results.some((r) => r.status === 'fulfilled' && r.value)) {
             emitirProgreso();
             try {
-              localStorage.setItem('tec_data_live_market', JSON.stringify(updatedActivos));
-              localStorage.setItem('tec_data_live_last_fetch', Date.now().toString());
+              localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(updatedActivos));
+              localStorage.setItem(LIVE_CACHE_LAST_FETCH_KEY, Date.now().toString());
+              localStorage.setItem(LIVE_CACHE_VERSION_KEY, LIVE_CACHE_VERSION);
             } catch { /* sin almacenamiento */ }
           }
         });
@@ -641,8 +675,9 @@ export function useLiveMarketData() {
       cachedLiveActivos = finalSnapshot;
       if (huboDatosEnVivo) {
         try {
-          localStorage.setItem('tec_data_live_market', JSON.stringify(finalSnapshot));
-          localStorage.setItem('tec_data_live_last_fetch', Date.now().toString());
+          localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(finalSnapshot));
+          localStorage.setItem(LIVE_CACHE_LAST_FETCH_KEY, Date.now().toString());
+          localStorage.setItem(LIVE_CACHE_VERSION_KEY, LIVE_CACHE_VERSION);
         } catch {
           // Almacenamiento no disponible: la caché en memoria sigue siendo válida
         }
@@ -668,6 +703,17 @@ export function useLiveMarketData() {
   }, [fetchPrecioSimbolo]);
 
   const refresh = useCallback(() => fetchLivePrices(true), [fetchLivePrices]);
+
+  const limpiarYRefrescar = useCallback(async () => {
+    limpiarCacheMercado();
+    const customs = leerCustomAssets()
+      .map(activoRealDesdeCustom)
+      .filter((c) => !INITIAL_ACTIVOS.some((b) => b.simbolo === c.simbolo));
+    const reset = [...INITIAL_ACTIVOS, ...customs];
+    if (montadoRef.current) setActivos(reset);
+    activosRef.current = reset;
+    await fetchLivePrices(true);
+  }, [fetchLivePrices]);
 
   useEffect(() => {
     montadoRef.current = true;
@@ -735,5 +781,5 @@ export function useLiveMarketData() {
     };
   }, []);
 
-  return { activos, loading, error, refresh, fetchPrecioSimbolo, ultimaSincronizacion };
+  return { activos, loading, error, refresh, limpiarCache: limpiarYRefrescar, fetchPrecioSimbolo, ultimaSincronizacion };
 }

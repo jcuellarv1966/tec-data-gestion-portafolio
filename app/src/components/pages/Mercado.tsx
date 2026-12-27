@@ -7,6 +7,7 @@ import {
   RefreshCw,
   Activity,
   AlertTriangle,
+  Trash2,
 } from 'lucide-react';
 import {
   generarSerieHistorica,
@@ -100,7 +101,7 @@ export default function Mercado() {
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('Todos');
   const [busqueda, setBusqueda] = useState('');
   const [rangoSeleccionado, setRangoSeleccionado] = useState<'1D' | '1S' | '1M' | '1A' | '5A'>('1M');
-  const { activos, loading, refresh, ultimaSincronizacion } = useLiveMarketData();
+  const { activos, loading, refresh, limpiarCache, ultimaSincronizacion } = useLiveMarketData();
   const navigate = useNavigate();
 
   // Filtrado de activos por categoría y término de búsqueda (RF-03)
@@ -188,6 +189,17 @@ export default function Mercado() {
           </p>
         </div>
         <div className="flex gap-2">
+          <button
+            onClick={() => {
+              setSeriesReales({});
+              limpiarCache();
+            }}
+            disabled={loading}
+            className="bg-white border border-slate-200 text-slate-700 font-semibold px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors shadow-sm text-sm flex items-center gap-1.5 disabled:opacity-50"
+            title="Limpia la caché local de cotizaciones e históricos y vuelve a consultar las APIs"
+          >
+            <Trash2 size={15} /> Limpiar caché
+          </button>
           <button
             onClick={refresh}
             disabled={loading}

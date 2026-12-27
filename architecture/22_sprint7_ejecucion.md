@@ -2,11 +2,11 @@
 
 **Sprint:** S7 · Semanas 15–16 · **17 puntos** · **Numeración canónica** (Plan §9.2)  
 **Origen:** `Plan_Trabajo_TecData_Gestion_Integral.pdf` §9.2, §9.4 · `architecture/task_plan.md` §18.7  
-**Estado:** 📋 PLANIFICADO (pendiente de ejecución tras Sprint 6)  
+**Estado:** ✅ EJECUTADO (9/12 tareas completadas · T7.8/T7.9 Nivel Rojo · T7.10 contrato Twelve Data)  
 **Nivel de autorización:** 🟢 Verde para código y pruebas · 🔴 Rojo para go-live, licencia comercial y comunicaciones reales  
-**Fecha de planificación:** 23 de diciembre de 2026  
-**Predecesor:** Sprint 6 (completado)  
-**Sucesor:** Ninguno (último sprint del plan canónico)
+**Fecha de planificación:** 23 de diciembre de 2026 · **Actualización:** 27 de diciembre de 2026 (`S8_EXT2` `T8.11–T8.22`)  
+**Predecesor:** Sprint 6 (ejecutado)  
+**Sucesor:** Extensiones post-cierre `S7_EXT`, `S8_EXT` y `S8_EXT2`
 
 ---
 
@@ -30,18 +30,18 @@ Realizar el **hardening final y preparación para go-live**:
 
 | ID | Tarea | RF / RNF | Responsable | Est. (h) | Puntos | Estado | Dependencias | Autorización |
 |----|-------|----------|-------------|----------|--------|--------|--------------|--------------|
-| **T7.1** | RF-18: Filtro por fecha en bitácora de auditoría (`Auditoria.tsx`) | RF-18 | Frontend | 6 | 2 | ⏳ Pendiente | S6 completado | 🟢 Verde |
-| **T7.2** | RF-19: Panel administrativo de integraciones y secretos (rotar claves) | RF-19 | Backend / Frontend | 8 | 3 | ⏳ Pendiente | S6 completado | 🟢 Verde |
-| **T7.3** | RF-22: Footer con aviso de riesgo y licencia en pie de página | RF-22 | Frontend | 4 | 1 | ⏳ Pendiente | S6 completado | 🟢 Verde |
-| **T7.4** | RF-24: Persistencia de preferencias de usuario (tema, umbrales) | RF-24 | Frontend | 6 | 2 | ⏳ Pendiente | S6 completado | 🟢 Verde |
-| **T7.5** | RNF-04: Ampliar pruebas para alcanzar cobertura ≥ 85% | RNF-04 | QA | 12 | 4 | ⏳ Pendiente | S6 pruebas | 🟢 Verde |
-| **T7.6** | RNF-01: Monitor continuo de uptime 99,5% mensual | RNF-01 | DevOps / Backend | 6 | 2 | ⏳ Pendiente | Despliegue Vercel | 🟢 Verde |
-| **T7.7** | RNF-08: Pruebas en 4 navegadores (Chrome, Firefox, Safari, Edge) | RNF-08 | QA | 6 | 1 | ⏳ Pendiente | Playwright multi-browser | 🟢 Verde |
-| **T7.8** | RNF-09: Respaldo diario + PITR 7 días en Supabase | RNF-09 | Backend / DevOps | 4 | 1 | ⏳ Pendiente | Plan Pro Supabase | 🟢 Verde |
-| **T7.9** | RNF-10: Observabilidad centralizada con Sentry | RNF-10 | DevOps / Frontend | 6 | 2 | ⏳ Pendiente | Cuenta Sentry | 🟢 Verde |
-| **T7.10** | RNF-13: Prueba de carga k6 con 500 usuarios concurrentes | RNF-13 | QA / DevOps | 8 | 2 | ⏳ Pendiente | Entorno staging | 🟢 Verde |
-| **T7.11** | RNF-14: Inventario de deuda técnica < 5% TODOs | RNF-14 | Desarrollador | 4 | 1 | ⏳ Pendiente | Análisis de código | 🟢 Verde |
-| **T7.12** | RNF-11: Contrato/factura de Twelve Data (bloqueante go-live) | RNF-11 | Cumplimiento | 4 | — | ⏳ Pendiente | Proveedor Twelve Data | 🔴 Rojo |
+| **T7.1** | RF-18: Filtro por fecha en bitácora de auditoría (`Auditoria.tsx`) | RF-18 | Frontend | 6 | 2 | ✅ Completado | S6 completado | 🟢 Verde |
+| **T7.2** | RF-19: Panel administrativo de integraciones y secretos (rotar claves) | RF-19 | Backend / Frontend | 8 | 3 | ✅ Completado | S6 completado | 🟢 Verde |
+| **T7.3** | RF-22: Footer con aviso de riesgo y licencia en pie de página | RF-22 | Frontend | 4 | 1 | ✅ Completado | S6 completado | 🟢 Verde |
+| **T7.4** | RF-24: Persistencia de preferencias de usuario (tema, umbrales) | RF-24 | Frontend | 6 | 2 | ✅ Completado | S6 completado | 🟢 Verde |
+| **T7.5** | RNF-04: Ampliar pruebas para alcanzar cobertura ≥ 85% | RNF-04 | QA | 12 | 4 | ⚠️ Parcial (63,34 % global) | S6 pruebas | 🟢 Verde |
+| **T7.6** | RNF-01: Monitor continuo de uptime 99,5% mensual | RNF-01 | DevOps / Backend | 6 | 2 | ✅ Completado | Despliegue Vercel | 🟢 Verde |
+| **T7.7** | RNF-08: Pruebas en 4 navegadores (Chrome, Firefox, Safari, Edge) | RNF-08 | QA | 6 | 1 | ✅ Completado (config 4 · ejecutado Chromium) | Playwright multi-browser | 🟢 Verde |
+| **T7.8** | RNF-09: Respaldo diario + PITR 7 días en Supabase | RNF-09 | Backend / DevOps | 4 | 1 | ⏳ Pendiente (Nivel Rojo) | Plan Pro Supabase | 🔴 Rojo |
+| **T7.9** | RNF-10: Observabilidad centralizada con Sentry | RNF-10 | DevOps / Frontend | 6 | 2 | ⏳ Pendiente (Nivel Rojo) | Cuenta Sentry | 🔴 Rojo |
+| **T7.10** | RNF-13: Prueba de carga k6 con 500 usuarios concurrentes | RNF-13 | QA / DevOps | 8 | 2 | ✅ Completado (95,7 % · p95 115 ms) | Entorno staging | 🟢 Verde |
+| **T7.11** | RNF-14: Inventario de deuda técnica < 5% TODOs | RNF-14 | Desarrollador | 4 | 1 | ✅ Completado (0,00 % TODOs) | Análisis de código | 🟢 Verde |
+| **T7.12** | RNF-11: Contrato/factura de Twelve Data (bloqueante go-live) | RNF-11 | Cumplimiento | 4 | — | ⏳ Pendiente (contrato) | Proveedor Twelve Data | 🔴 Rojo |
 | **T7.13** | Go-live: firma de aceptación, activar crons, variables producción | — | PO / Arquitecto / DevOps | 4 | — | ⏳ Pendiente | T7.12, T7.10 | 🔴 Rojo |
 
 **Total:** 68 h · **17 puntos** (sin contar T7.12 y T7.13 que son gestión/go-live)
@@ -190,4 +190,23 @@ Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccio
 
 ---
 
-*Actualizado: 25 de diciembre de 2026 · Sprint 7 completado + extensión post-S7 (T7.14–T7.17) desplegada.*
+## 12. Extensión `S8_EXT2` — Mercado Real, Proxies Cloud y Caché Versionada (27/12/2026 · `T8.11–T8.22`)
+
+| ID | Archivo | Cambio | Resultado verificado |
+|----|---------|--------|----------------------|
+| T8.11 | `app/api/nasdaq-history/[symbol].ts` *(nuevo)* | Proxy Nasdaq Market Data OHLC (`1D`–`5A`, sin clave) | 200 OK en local (`AAPL`, `SPY`, `QQQ`, `SLV`, `CPER`, `USO`); 502 en IP cloud Vercel |
+| T8.12 | `app/api/twelve-history/[symbol].ts` | Fix `'1wk'` → `'1week'` y bloqueo `..` | Corrige degradación silenciosa de `5A` a `1day` |
+| T8.13 | `app/api/yahoo/[symbol].ts` | Timeout 8 s, UA Chrome 131 y `Cache-Control` solo en `ok` | Evita cachear errores HTTP 429 |
+| T8.14 | `app/vite.config.ts` | Middlewares `/api/nasdaq-history` y `/api/alpha-history`, caché en memoria y circuit breakers | Protección de cuota en dev |
+| T8.15 | `app/src/hooks/useLiveMarketData.ts` | 4 proveedores en paralelo + `liveSubscribers` progresivos + fix `BTCUSDT` | 1.ª `(Live)` en 187–329 ms; 14/14 en 812–956 ms |
+| T8.16 | `app/src/hooks/useHistoricalData.ts` | `NASDAQ_PROXIES`, `ALPHA_PROXIES`, `obtenerSerieConRespaldo`, circuit breakers, `proveedorHistorico` | 25/25 `Real · <proveedor>` en local; respaldo cloud vía Alpha Vantage |
+| T8.17 | `DetalleActivo.tsx` + `Mercado.tsx` | Estado atómico, spinner/badge fuente, fix velas/`pointerEvents`, lotes de 4 | 46 velas sin errores SVG; 14/14 sparklines |
+| T8.18 | `app/src/components/pages/NuevoMovimiento.tsx` | Filtro de activos con `cantidad > 0` al seleccionar `Venta` | Evita intentar vender activos sin posición |
+| T8.19 | `app/api/prices.ts` | Fix `ReferenceError` (`ahora`→`Date.now()`), `BTCUSDT`, TradingView `america`/`futures`, Finnhub/Twelve directo | HTTP 200 · **14/14 `live`** (`stale: []`) |
+| T8.20 | `app/api/alpha-history/[symbol].ts` *(nuevo)* | Proxy Alpha Vantage (`1D`/`1S`/`1M`/`1A`/`5A`, detección `Note`/`Information`, caché CDN `s-maxage=3600`) | HTTP 200 · 23 pts · cache hit confirmado |
+| T8.21 | `app/api/market-update.ts` | Soporta `GET` (Vercel Cron) y `POST`, auth fail-closed `timingSafeEqual`, persistencia real en Supabase `quotes` | `401` sin token · `200 observed_only` (`14` quotes) · `405` en `DELETE` |
+| T8.22 | `useLiveMarketData.ts` + `useHistoricalData.ts` + `Mercado.tsx` | `LIVE_CACHE_VERSION = '2026-12-27-v2'`, `limpiarCacheMercado()`, `limpiarCacheHistoricos()` y botón **«Limpiar caché»** | Invalida cachés obsoletas automáticamente y a demanda |
+
+---
+
+*Actualizado: 27 de diciembre de 2026 · Sprint 7 completado + extensiones `S7_EXT` (`T7.14–T7.17`), `S8_EXT` (`T8.1–T8.10`) y `S8_EXT2` (`T8.11–T8.22`).*

@@ -223,4 +223,23 @@ Tras el cierre de Sprint 7 y su extensión T7.14–T7.17 se ejecutó el **Sprint
 
 ---
 
-**Fin del documento · Sprint 7 · Acta de Ejecución y Cierre · Tec Data · v1.3 · 25 de diciembre de 2026**
+## 14. Extensión `S8_EXT2` (27/12/2026 · `T8.11–T8.22`) — Mercado en Vivo, Históricos Cloud, Persistencia `quotes` y Caché Versionada
+
+| ID | Área / Archivo | Cambio principal | Resultado verificado |
+|----|----------------|------------------|----------------------|
+| T8.11 | `app/api/nasdaq-history/[symbol].ts` *(nuevo)* | Proxy Nasdaq OHLC (`1D`–`5A`, sin clave API) | 200 OK local (`AAPL`, `SPY`, `QQQ`, `SLV`, `CPER`, `USO`); 502 en cloud |
+| T8.12 | `app/api/twelve-history/[symbol].ts` | Fix `'1wk'` → `'1week'` y bloqueo `..` | Corrige degradación de `5A` a `1day` |
+| T8.13 | `app/api/yahoo/[symbol].ts` | Timeout 8 s, UA Chrome 131, caché solo `ok` | No cachea HTTP 429 |
+| T8.14 | `app/vite.config.ts` | Middlewares Nasdaq y Alpha Vantage, caché TTL y circuit breakers | Protección de cuota en dev |
+| T8.15 | `useLiveMarketData.ts` | Carga paralela 4 grupos + `liveSubscribers` + fix `BTCUSDT` | 1.ª `(Live)` 187–329 ms · 14/14 en 812–956 ms |
+| T8.16 | `useHistoricalData.ts` | `NASDAQ_PROXIES`, `ALPHA_PROXIES`, respaldo y circuit breakers | 25/25 `Real · <proveedor>` en local |
+| T8.17 | `DetalleActivo.tsx` + `Mercado.tsx` | Estado atómico, spinner/fuente, fix velas/`pointerEvents`, lotes de 4 | 46 velas sin errores SVG · 14/14 sparklines |
+| T8.18 | `NuevoMovimiento.tsx` | Filtro de `holdings` (`cantidad > 0`) en `Venta` | Evita vender sin posición |
+| T8.19 | `app/api/prices.ts` | Fix `ReferenceError`, `BTCUSDT`, TradingView `futures`, Finnhub directo | HTTP 200 · **14/14 `live`** (`stale: []`) |
+| T8.20 | `app/api/alpha-history/[symbol].ts` *(nuevo)* | Proxy Alpha Vantage (`1D`–`5A`, `Note`/`Information`→`429`, caché CDN `s-maxage=3600`) | HTTP 200 · 23 pts · cache hit |
+| T8.21 | `app/api/market-update.ts` | `GET`/`POST`, `timingSafeEqual`, persistencia Supabase `quotes` | `401`/`200 observed_only` (`14` quotes)/`405` |
+| T8.22 | `useLiveMarketData.ts` + `useHistoricalData.ts` + `Mercado.tsx` | `LIVE_CACHE_VERSION`, `limpiarCacheMercado()`, `limpiarCacheHistoricos()`, botón **«Limpiar caché»** | Invalidación automática y manual |
+
+---
+
+**Fin del documento · Sprint 7 · Acta de Ejecución y Cierre · Tec Data · v1.4 · 27 de diciembre de 2026**

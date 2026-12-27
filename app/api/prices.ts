@@ -41,7 +41,7 @@ function puedeLlamar(proveedor: string): boolean {
   return ahora - ultima >= RATE_LIMITS[proveedor];
 }
 function registrarLlamada(proveedor: string) {
-  lastCallByProvider[proveedor] = ahora;
+  lastCallByProvider[proveedor] = Date.now();
 }
 
 function formatearPrecio(precioNum: number): string {
@@ -75,7 +75,7 @@ async function consultarGold(simbolo: string): Promise<{ precio: number; cambio?
 
 // Binance (cripto)
 async function consultarBinance(simbolo: string): Promise<{ precio: number; cambio: number } | null> {
-  const pair = simbolo.replace('/', 'USDT');
+  const pair = `${simbolo.split('/')[0]}USDT`;
   const res = await fetchConTimeout(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(pair)}`);
   if (!res?.ok) return null;
   const data = await res.json().catch(() => null);
@@ -86,9 +86,9 @@ async function consultarBinance(simbolo: string): Promise<{ precio: number; camb
   return { precio, cambio };
 }
 
-// TradingView scanner (índices, crudo, futuros)
-async function consultarTradingView(tickers: string[]): Promise<Record<string, { close: number; change: number; high: number; low: number }>> {
-  const res = await fetchConTimeout('https://scanner.tradingview.com/america/scan', {
+// TradingView scanner (índices en america, crudo/futuros en futures)
+async function consultarTradingView(market: 'america' | 'futures', tickers: string[]): Promise<Record<string, { close: number; change: number; high: number; low: number }>> {
+  const res = await fetchConTimeout(`https://scanner.tradingview.com/${market}/scan`, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
     body: JSON.stringify({
@@ -108,28 +108,53 @@ async function consultarTradingView(tickers: string[]): Promise<Record<string, {
     const change = d[2];
     const high = d[3];
     const low = d[4];
-    if (typeof close === 'number' && close > 0) {
+    if (typeof close === 'number' && Number.isFinite(close) && close > 0) {
       resultado[ticker] = { close, change: typeof change === 'number' ? change : 0, high: typeof high === 'number' ? high : close, low: typeof low === 'number' ? low : close };
     }
   }
   return resultado;
 }
 
-// Acciones vía proxy serverless /api/quote (Finnhub o Twelve Data en servidor)
-async function consultarFinnhubProxy(simbolo: string): Promise<{ precio: number; cambio?: number; high?: number; low?: number; provider?: string } | null> {
-  const baseUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '';
-  const res = await fetchConTimeout(`${baseUrl}/api/quote/${encodeURIComponent(simbolo)}`);
-  if (!res?.ok) return null;
-  const data: any = await res.json().catch(() => null);
-  const precio = Number(data?.price);
-  if (!Number.isFinite(precio) || precio <= 0) return null;
-  return {
-    precio,
-    cambio: typeof data.changePct === 'number' ? data.changePct : undefined,
-    high: typeof data.high === 'number' ? data.high : undefined,
-    low: typeof data.low === 'number' ? data.low : undefined,
-    provider: data.provider || 'Finnhub',
-  };
+// Acciones consultadas directamente contra Finnhub (o Twelve Data como respaldo)
+// sin self-fetch a VERCEL_URL (evita Deployment Protection y llamadas circulares).
+async function consultarAccionDirecta(simbolo: string): Promise<{ precio: number; cambio?: number; high?: number; low?: number; provider?: string } | null> {
+  const finnhubKey = process.env.FINNHUB_API_KEY || process.env.VITE_FINNHUB_API_KEY;
+  const twelveKey = process.env.TWELVE_DATA_API_KEY || process.env.VITE_TWELVE_DATA_API_KEY;
+
+  if (finnhubKey) {
+    const res = await fetchConTimeout(
+      `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(simbolo)}&token=${finnhubKey}`,
+    );
+    if (res?.ok) {
+      const data: any = await res.json().catch(() => null);
+      const precio = Number(data?.c);
+      const prev = Number(data?.pc);
+      if (Number.isFinite(precio) && precio > 0) {
+        return {
+          precio,
+          cambio: Number.isFinite(prev) && prev > 0 ? ((precio - prev) / prev) * 100 : undefined,
+          high: Number(data?.h) || undefined,
+          low: Number(data?.l) || undefined,
+          provider: 'Finnhub',
+        };
+      }
+    }
+  }
+
+  if (twelveKey) {
+    const res = await fetchConTimeout(
+      `https://api.twelvedata.com/price?symbol=${encodeURIComponent(simbolo)}&apikey=${twelveKey}`,
+    );
+    if (res?.ok) {
+      const data: any = await res.json().catch(() => null);
+      const precio = Number(data?.price);
+      if (Number.isFinite(precio) && precio > 0 && !data?.msg) {
+        return { precio, provider: 'Twelve Data' };
+      }
+    }
+  }
+
+  return null;
 }
 
 export default async function handler(
@@ -201,11 +226,14 @@ export default async function handler(
     resultados.push({ simbolo: btcSym, estado: 'stale', ts: ahora, error: true });
   }
 
-  // TradingView (índices y crudo)
+  // TradingView (índices en america, crudo en futures)
   if (puedeLlamar('tradingview')) {
     registrarLlamada('tradingview');
-    const tvTickers = ['SP:SPX', 'NASDAQ:IXIC', 'NYMEX:CL1!'];
-    const tvData = await consultarTradingView(tvTickers);
+    const [tvAmerica, tvFutures] = await Promise.all([
+      consultarTradingView('america', ['SP:SPX', 'NASDAQ:IXIC']),
+      consultarTradingView('futures', ['NYMEX:CL1!']),
+    ]);
+    const tvData = { ...tvAmerica, ...tvFutures };
 
     const tvMap: Record<string, { simbolo: string; ticker: string }> = {
       'SP:SPX': { simbolo: 'SPX', ticker: 'SP:SPX' },
@@ -239,12 +267,12 @@ export default async function handler(
     for (const s of tvSyms) resultados.push({ simbolo: s, estado: 'stale', ts: ahora, error: true });
   }
 
-  // Acciones vía /api/quote (Finnhub/Twelve en servidor)
+  // Acciones consultadas directamente contra Finnhub/Twelve Data en servidor
   const finnhubSyms = SYMBOLS.filter((s) => s.proveedor === 'finnhub').map((s) => s.simbolo);
   if (puedeLlamar('finnhub')) {
     registrarLlamada('finnhub');
     const finResults = await Promise.all(
-      finnhubSyms.map((s) => consultarFinnhubProxy(s).then((r) => ({ simbolo: s, r })))
+      finnhubSyms.map((s) => consultarAccionDirecta(s).then((r) => ({ simbolo: s, r })))
     );
     for (const { simbolo, r } of finResults) {
       if (r) {

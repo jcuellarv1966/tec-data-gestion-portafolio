@@ -18,8 +18,8 @@
 | 5 | `Sprint7_Acta_Execucion.md` | `diseno_tecdat/documentos/` | — | ❌ Sin PDF | Generar PDF desde MD |
 | 6 | `Sprint7_Acta_Execucion_actualizado.md` | `diseno_tecdat/documentos/` | `Sprint7_Acta_Execucion.pdf` | ✅ Alineado | §13: enlace con mejoras Sprint 8 |
 | 7 | `ACTA_LICENCIA_TWELVE_DATA.md` | `diseno_tecdat/documentos/licencias/` | `Acta_Solicitud_Credenciales_y_Licencia_TecData.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
-| 8 | `Sprint8_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | ✅ Alineado | Carteras datos reales, selector jerárquico, totales, centavos, trigger 008, seeds y limpieza legacy (25/12/2026) |
-| 9 | `TABLA_ALINEACION_MD_PDF.md` | `diseno_tecdat/documentos/` | — (nuevo, índice de alineación) | ✅ Creado | Generar PDF desde MD (pendiente) |
+| 8 | `Sprint8_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | ✅ Alineado | `S8_EXT` (`T8.1–T8.10`) + `S8_EXT2` (`T8.11–T8.22`, 27/12/2026) |
+| 9 | `TABLA_ALINEACION_MD_PDF.md` | `diseno_tecdat/documentos/` | `TABLA_ALINEACION_MD_PDF.pdf` | ✅ Alineado | Matriz tabulada MD↔PDF (27/12/2026) |
 
 **PDFs de auditoría (generados por scripts, no por MD):**
 - `Auditoria_Datos_Reales_Mercado_TecData.pdf` — desde `auditoria/datos/resultado_mercado_real.json`
@@ -644,4 +644,21 @@ Se integró en la vista principal de Carteras el historial de P&L realizado (`re
 
 Cambios de código asociados: `app/src/components/pages/Carteras.tsx` (carga de `realized_pnl`, interfaz `RealizedPnlRow`, `realizedTabla` filtrado por `portfolio_id`, bloque «Historial de Ganancias Realizadas (N)» con total acumulado) y verificación de `DetalleCartera.tsx` contra Supabase (`error: null, data: Array(4)`; total +USD 18.460,00 en «Cartera Inicial»). Verificación: `npm run build` OK y Playwright con sesión admin (4 filas + total en `/carteras` y `/carteras/:id`). Pendientes: retirar el `console.log` de diagnóstico, corregir los 5 fallos preexistentes de `pages_sprint6*`, redesplegar a producción y regenerar pantallazos.
 
-**Fin del documento consolidado · Tec Data · v1.3 · 26 de diciembre de 2026**
+## 15. Actualización 27/12/2026 — Extensión `S8_EXT2` (`T8.11–T8.22`): Mercado en Vivo, Históricos Cloud, Persistencia `quotes` y Caché Versionada
+
+Se integraron los cambios de código de `a4920ff`, `1f32d44` y los fixes locales `T8.19–T8.22` en todos los MD y PDF de trabajo:
+
+| Documento | Cambio integrado |
+|-----------|------------------|
+| `TABLA_ALINEACION_MD_PDF.md` + `.pdf` | Matriz real verificada (`T8.11–T8.22`, métricas en vivo, estado final de PDFs) |
+| `Sprint8_Acta_Execucion.md` + `.pdf` | §6: tabla completa `S8_EXT2` (`T8.11–T8.22`) y pruebas verificadas |
+| `Sprint6_Acta_Execucion.md` + `.pdf` | §13: mejoras `T8.17` y `T8.22` en `Mercado.tsx` y `DetalleActivo.tsx` |
+| `Sprint7_Acta_Execucion_actualizado.md` + `.pdf` | §14: tabla `S8_EXT2` (`T8.11–T8.22`) |
+| `GO_LIVE_CHECKLIST_actualizado.md` (v1.4) + `.pdf` | §10: verificaciones 35–42 (`S8_EXT2`) |
+| `architecture/21_sprint6_ejecucion.md` · `22_sprint7_ejecucion.md` | Estado actualizado a `EJECUTADO` + secciones `S8_EXT2` |
+| `architecture/task_plan.md` §25 · `architecture/progress.md` filas 95–98 | Trazabilidad exacta `T8.11–T8.22` y métricas verificadas |
+| `Plan_Trabajo_TecData_Gestion_Integral.pdf` | §9.2: fila `S8_EXT2` (27/12/2026) |
+| `Ciclo_de_Sprints_TecData.pdf` (raíz y `documentos/`) | Bloque `S8_EXT2` (`T8.11–T8.22`, KPIs, tests y criterios AC) |
+| `Diseño_Base_de_Datos_Supabase_TecData.pdf` · `Logica_de_Negocios_y_Reglas_TecData.pdf` | Ingesta `quotes` (`market-update.ts`), filtro `Venta` desde `holdings`, cascada `Alpha Vantage` y caché versionada |
+
+**Fin del documento consolidado · Tec Data · v1.4 · 27 de diciembre de 2026**

@@ -632,66 +632,52 @@ Hardening y go-live definitivo: cerrar los requisitos no funcionales pendientes 
 
 ---
 
-## 23. Extensión Post-S7 — Optimización de Precios en Vivo y Datos Históricos (27/12/2026)
+## 25. Extensión `S8_EXT2` — Mercado en Vivo, Históricos Cloud, Persistencia `quotes` y Caché Versionada (27/12/2026)
 
-**Estado:** ✅ COMPLETADO EN CÓDIGO (pendiente de push a origin/main)  
-**Origen:** Cambios de código en 8 archivos de `app/` + 1 archivo nuevo (`app/api/nasdaq-history/`)  
-**Despliegue:** Local en `http://localhost:5174/` (pendiente de redeploy a Vercel)  
-**Autorización:** 🟢 Verde (código y pruebas) · 🔴 Rojo (despliegue a producción requiere autorización)
+**Estado:** ✅ COMPLETADO EN CÓDIGO (`a4920ff`, `1f32d44` + fixes locales `T8.19–T8.22`) · pendiente de push y redeploy en Vercel  
+**Origen:** Diagnóstico de delay en cotizaciones, ausencia de históricos `1D`–`5A` (`429` en Twelve Data `929/800` y Yahoo), `502` en Nasdaq desde IP cloud de Vercel, `500` en `/api/prices` y `405` en Cron `GET /api/market-update`  
+**Nota de numeración:** Se asignan los IDs **`T8.11–T8.22`** para no colisionar con `T8.1–T8.10` de `S8_EXT` (Carteras / trigger 008 / `realized_pnl`).
 
-### 23.1 Tareas añadidas (post-S7 extensión)
+### 25.1 Tareas ejecutadas (`S8_EXT2`)
 
 | ID | Tarea | RF / RNF · ADR | Responsable | Estado | Evidencia |
 |----|-------|----------------|-------------|--------|-----------|
-| **T8.1** | Endpoint `/api/prices` agregado: consulta agregada de todos los proveedores en una sola petición HTTP | RF-01, RF-10 · ADR-05 | Backend / DevOps | ✅ Completado | `app/api/prices.ts` |
-| **T8.2** | Endpoint `/api/nasdaq-history` agregado: series históricas Nasdaq (intradía e histórico) sin clave API | RF-02, RNF-03 · ADR-05 | Backend / DevOps | ✅ Completado | `app/api/nasdaq-history/[symbol].ts`, `vite.config.ts` middleware |
-| **T8.3** | `useLiveMarketData.ts`: carga paralela de 4 grupos (Gold, Binance, Acciones, TradingView) con emisión progresiva | RF-01, RF-10, RNF-03 | Frontend | ✅ Completado | `app/src/hooks/useLiveMarketData.ts` |
-| **T8.4** | `useHistoricalData.ts`: `obtenerSerieConRespaldo()` (Binance → Nasdaq → Yahoo → Twelve), circuit breaker 429/503, `proveedorHistorico` | RF-02, RNF-03, RNF-09 | Frontend / Datos | ✅ Completado | `app/src/hooks/useHistoricalData.ts` |
-| **T8.5** | `useHistoricalData.ts`: `NASDAQ_PROXIES` (SPY, QQQ, SLV, CPER, USO) para índices y materias primas | RF-02 · ADR-05 | Datos | ✅ Completado | `app/src/hooks/useHistoricalData.ts` |
-| **T8.6** | `DetalleActivo.tsx`: `resultadoSerie` con clave de cacheo, indicador de carga, fuente de datos en gráfico | RF-02 | Frontend | ✅ Completado | `app/src/components/pages/DetalleActivo.tsx` |
-| **T8.7** | `Mercado.tsx`: carga por lotes concurrentes (4 en paralelo) en lugar de secuencial con pausa 350ms | RF-01, RNF-03 | Frontend | ✅ Completado | `app/src/components/pages/Mercado.tsx` |
-| **T8.8** | `NuevoMovimiento.tsx`: ajustes de validación y renderizado | RF-08 | Frontend | ✅ Completado | `app/src/components/pages/NuevoMovimiento.tsx` |
-| **T8.9** | `vite.config.ts`: caché en quote/twelve/nasdaq, circuit breaker Twelve Data, timeouts reducidos 10s→5s/8s | RNF-03, RNF-09 | DevOps | ✅ Completado | `app/vite.config.ts` |
+| **T8.11** | Nuevo proxy `/api/nasdaq-history/[symbol].ts` (`1D`–`5A`, sin clave API, bucketing, caché solo `ok`) | RF-02, RNF-03 · ADR-05 | Backend / DevOps | ✅ Completado (`a4920ff`) | `app/api/nasdaq-history/[symbol].ts` (200 local; 502 en cloud) |
+| **T8.12** | Corrección `INTERVALS_PERMITIDOS` (`'1wk'` → `'1week'`) y bloqueo de `..` en `symbol` | RF-02, RNF-03 | Backend | ✅ Completado (`a4920ff`) | `app/api/twelve-history/[symbol].ts` |
+| **T8.13** | UA Chrome 131, `AbortSignal.timeout(8000)` y `Cache-Control` condicional solo cuando `upstream.ok` | RNF-03 | Backend | ✅ Completado (`a4920ff`) | `app/api/yahoo/[symbol].ts` |
+| **T8.14** | Middlewares dev `/api/nasdaq-history` y `/api/alpha-history`, caché TTL y circuit breakers Twelve/Alpha | RNF-03, RF-11 | DevOps | ✅ Completado | `app/vite.config.ts` |
+| **T8.15** | Carga **paralela** de 4 grupos (Gold, Binance, Acciones `/api/quote`, TradingView), **emisión progresiva** vía `liveSubscribers`, validación `Number.isFinite()` y fix `BTCUSDT` | RF-01, RF-10, RF-11, RNF-03 | Frontend | ✅ Completado | `app/src/hooks/useLiveMarketData.ts` |
+| **T8.16** | `NASDAQ_PROXIES`, `ALPHA_PROXIES`, `obtenerSerieConRespaldo()` (Binance → Nasdaq → Yahoo → Alpha Vantage → Twelve), circuit breakers `429`/`503`, `proveedorHistorico` y precisión 4 dec. si `< 1` | RF-02, RNF-03 | Frontend / Datos | ✅ Completado | `app/src/hooks/useHistoricalData.ts` |
+| **T8.17** | `DetalleActivo.tsx` (estado atómico `resultadoSerie`, badge de fuente, fix velas/`pointerEvents`/`aria-label`) y `Mercado.tsx` (lotes de 4, fix `fill` SVG) | RF-01, RF-02, RNF-03 | Frontend | ✅ Completado (`a4920ff`) | `DetalleActivo.tsx`, `Mercado.tsx` |
+| **T8.18** | `NuevoMovimiento.tsx`: carga `holdings` y filtra activos con `cantidad > 0` al seleccionar `Venta` | RF-08 | Frontend | ✅ Completado (`a4920ff`) | `app/src/components/pages/NuevoMovimiento.tsx` |
+| **T8.19** | Hardening `/api/prices.ts`: fix `ReferenceError` (`ahora`→`Date.now()`), fix `BTCUSDT`, TradingView `america`/`futures`, consulta Finnhub/Twelve directa sin self-fetch a `VERCEL_URL` | RF-01, RF-10, RNF-03 | Backend | ✅ Completado (local) | `app/api/prices.ts` (**14/14 `live`**) |
+| **T8.20** | Nuevo proxy `/api/alpha-history/[symbol].ts` (`1D`/`1S`/`1M`/`1A`/`5A`, detección `Note`/`Information` → `429`, caché memoria + CDN `s-maxage=3600`) | RF-02, RNF-03 · ADR-05 | Backend | ✅ Completado (local) | `app/api/alpha-history/[symbol].ts` (200 · 23 pts) |
+| **T8.21** | `/api/market-update.ts`: acepta **`GET` (Vercel Cron)** y **`POST`**, auth fail-closed `timingSafeEqual` y persistencia real en `quotes` (centavos `BIGINT`) si existe `SUPABASE_SERVICE_ROLE_KEY` | RNF-01, RNF-03, RNF-05 · ADR-05/06 | Backend / Seguridad | ✅ Completado (local) | `app/api/market-update.ts` (`401`/`200`/`405`) |
+| **T8.22** | Invalidación por versión (`LIVE_CACHE_VERSION = '2026-12-27-v2'`), `limpiarCacheMercado()`, `limpiarCacheHistoricos()` y botón **«Limpiar caché»** en `Mercado.tsx` | RF-10, RF-11 | Frontend | ✅ Completado (local) | `useLiveMarketData.ts`, `useHistoricalData.ts`, `Mercado.tsx` |
 
-### 23.2 Métricas de mejora de rendimiento
+### 25.2 Métricas verificadas (`S8_EXT2`)
 
-| Métrica | Antes | Después | Mejora |
-|---------|-------|---------|--------|
-| Tiempo de respuesta `/api/prices` | ~3.75s (secuencial) | ~0.58s (paralelo) | ~6.5x más rápido |
-| Timeout Finnhub/Twelve | 8s | 5s | ~38% menos espera |
-| Carga de históricas en Mercado | Secuencial + 350ms pausa/símbolo | Por lotes de 4 en paralelo | ~4x más rápido |
-| Circuit breaker Twelve Data | No existía | 5 min ante 429 | Evita agotamiento de cuota |
-| UI bloqueada durante carga | Sí (espera a todos los proveedores) | No (emisión progresiva) | UX mejorada |
+| Métrica | Antes | Después | Evidencia |
+|---------|-------|---------|-----------|
+| `GET /api/prices` | HTTP `500` (`FUNCTION_INVOCATION_FAILED`) | **HTTP 200 · 14/14 `live` · `stale: []`** | Smoke test Node en vivo |
+| `GET /api/alpha-history/AAPL?range=1M` | No existía | **HTTP 200 · 23 pts · cache hit** | Smoke test Node en vivo |
+| `/api/market-update` | `GET` → `405` · stub `0` quotes | `401` sin token · **`200 observed_only` (`14` quotes)** · `DELETE` → `405` | Smoke test Node en vivo |
+| 1.ª / 14/14 cotizaciones `(Live)` en `/mercado` (local) | Espera en serie (10–30+ s) | **187–329 ms / 812–956 ms** | Playwright Chromium |
+| Matriz `DetalleActivo` (`1D`–`5A` × 5 activos, local) | Fallos 429 | **25/25 `Real · <proveedor>`** | Playwright Chromium |
+| Modo Velas `AAPL 1M` | Errores SVG `height` negativo | **46 velas · 0 errores SVG** | Playwright Chromium |
+| Suite `Vitest` · `tsc` · `npm run build` | — | **15/15 (147 passed · 5 skipped · 0 failed)** · **0 err** en tocados · **1,10 s** | CLI local |
 
-### 23.3 Cambios de código por archivo
+### 25.3 Resumen consolidado de extensiones post-S7
 
-| Archivo | Líneas +/- | Cambio principal |
-|---------|------------|------------------|
-| `app/api/prices.ts` | +0/-0 (nuevo) | Endpoint agregado de precios en vivo |
-| `app/api/nasdaq-history/[symbol].ts` | +0/-0 (nuevo) | Endpoint Nasdaq series históricas |
-| `app/vite.config.ts` | +166/-12 | Middleware `/api/prices`, `/api/nasdaq-history`, caché, circuit breaker |
-| `app/api/twelve-history/[symbol].ts` | +4/-4 | Intervalo `1week`, validación `..` |
-| `app/api/yahoo/[symbol].ts` | +13/-15 | User-Agent Chrome 131, timeout 8s |
-| `app/src/hooks/useLiveMarketData.ts` | +268/-98 | Carga paralela, `liveSubscribers`, emisión progresiva |
-| `app/src/hooks/useHistoricalData.ts` | +213/-40 | `obtenerSerieConRespaldo`, Nasdaq proxy, circuit breaker |
-| `app/src/components/pages/DetalleActivo.tsx` | +70/-28 | Indicador de carga, fuente de datos en gráfico |
-| `app/src/components/pages/Mercado.tsx` | +30/-10 | Carga por lotes concurrentes |
-| `app/src/components/pages/NuevoMovimiento.tsx` | +65/-28 | Validación y renderizado |
+| Bloque | Fechas | Tareas | Estado | Despliegue Vercel |
+|--------|--------|--------|--------|-------------------|
+| `S7_EXT` | 25/12/2026 | T7.14–T7.17 | ✅ Completado | ✅ Desplegado (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`) |
+| `S8_EXT` | 25–26/12/2026 | T8.1–T8.10 | ✅ Completado (local + Supabase) | ⏳ Pendiente redeploy |
+| `S8_EXT2` | 27/12/2026 | T8.11–T8.22 | ✅ Completado (`a4920ff`, `1f32d44` + fixes locales) | ⏳ Pendiente push y redeploy |
 
 ---
 
-## 24. Actualización de Sprints con Cambios de Código Integrados
-
-| Sprint | Estado anterior | Estado actual | Cambios de código integrados |
-|--------|----------------|---------------|------------------------------|
-| S5 | ✅ Completado (17/38 requisitos) | ✅ Completado | `useLiveMarketData.ts`, `useHistoricalData.ts` (versión original) |
-| S6 | ✅ Completado (6/8 tareas) | ✅ Completado | `Mercado.tsx`, `DetalleActivo.tsx`, `NuevoMovimiento.tsx` (versión original) |
-| S7 | ✅ Completado (9/12 tareas) | ✅ Completado | `vite.config.ts`, `twelve-history`, `yahoo` (hardening) |
-| S8_EXT | ✅ Completado (T8.9/T8.10) | ✅ Completado + Extensión T8.1–T8.8 | `api/prices.ts`, `api/nasdaq-history/`, hooks optimizados, componentes actualizados |
-
----
-
-**Fin de la sección 22-24 · Tec Data · 27 de diciembre de 2026**
+**Fin de la sección 25 · Tec Data · 27 de diciembre de 2026**
 
 
 ### 22.2 Criterios de aceptación (AC-S7-EXT)
