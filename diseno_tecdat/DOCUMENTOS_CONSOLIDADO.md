@@ -13,12 +13,13 @@
 |---|--------------|------|-----------------|--------|------------|
 | 1 | `Sprint0_Acta_Execucion.md` | `diseno_tecdat/` | `Sprint0_Ejecucion_y_Cierre_Gate_E.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
 | 2 | `GO_LIVE_CHECKLIST.md` | `diseno_tecdat/documentos/` | — | ❌ Sin PDF | Generar PDF desde MD |
-| 3 | `Sprint6_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint6_Ejecucion_y_Cierre.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
-| 4 | `Sprint7_Acta_Execucion.md` | `diseno_tecdat/documentos/` | — | ❌ Sin PDF | Generar PDF desde MD |
-| 5 | `ACTA_LICENCIA_TWELVE_DATA.md` | `diseno_tecdat/documentos/licencias/` | `Acta_Solicitud_Credenciales_y_Licencia_TecData.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
-| 6 | `Sprint8_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | ✅ Alineado | Carteras datos reales, selector jerárquico, totales, centavos, trigger 008, seeds y limpieza legacy (25/12/2026) |
-| 7 | `Sprint7_Acta_Execucion_actualizado.md` | `diseno_tecdat/documentos/` | `Sprint7_Acta_Execucion.pdf` | ✅ Alineado | §13: enlace con mejoras Sprint 8 |
-| 8 | `GO_LIVE_CHECKLIST_actualizado.md` | `diseno_tecdat/documentos/` | `GO_LIVE_CHECKLIST.pdf` | ✅ Alineado | §8: verificaciones 27–31 (trigger 008, legacy, centavos); §9: 32–34 (P&L realizado) |
+| 3 | `GO_LIVE_CHECKLIST_actualizado.md` | `diseno_tecdat/documentos/` | `GO_LIVE_CHECKLIST.pdf` | ✅ Alineado | §8: verificaciones 27–31 (trigger 008, legacy, centavos); §9: 32–34 (P&L realizado) |
+| 4 | `Sprint6_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint6_Ejecucion_y_Cierre.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
+| 5 | `Sprint7_Acta_Execucion.md` | `diseno_tecdat/documentos/` | — | ❌ Sin PDF | Generar PDF desde MD |
+| 6 | `Sprint7_Acta_Execucion_actualizado.md` | `diseno_tecdat/documentos/` | `Sprint7_Acta_Execucion.pdf` | ✅ Alineado | §13: enlace con mejoras Sprint 8 |
+| 7 | `ACTA_LICENCIA_TWELVE_DATA.md` | `diseno_tecdat/documentos/licencias/` | `Acta_Solicitud_Credenciales_y_Licencia_TecData.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
+| 8 | `Sprint8_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | ✅ Alineado | Carteras datos reales, selector jerárquico, totales, centavos, trigger 008, seeds y limpieza legacy (25/12/2026) |
+| 9 | `TABLA_ALINEACION_MD_PDF.md` | `diseno_tecdat/documentos/` | — (nuevo, índice de alineación) | ✅ Creado | Generar PDF desde MD (pendiente) |
 
 **PDFs de auditoría (generados por scripts, no por MD):**
 - `Auditoria_Datos_Reales_Mercado_TecData.pdf` — desde `auditoria/datos/resultado_mercado_real.json`
@@ -564,17 +565,22 @@ El 22 de diciembre de 2026 se verificó la conectividad con la API de Twelve Dat
 
 ## 10. Resumen de estado de alineación MD → PDF
 
-| Documento MD | Estado MD | PDF existe | PDF actualizado | Acción requerida |
-|--------------|-----------|------------|-----------------|------------------|
-| `Sprint0_Acta_Execucion.md` | ✅ Actualizado | ✅ Sí | ⚠️ Parcial | Regenerar PDF desde MD |
-| `GO_LIVE_CHECKLIST.md` | ✅ Actualizado | ❌ No | — | Generar PDF desde MD |
-| `Sprint6_Acta_Execucion.md` | ✅ Actualizado | ✅ Sí | ⚠️ Parcial | Regenerar PDF desde MD |
-| `Sprint7_Acta_Execucion.md` | ✅ Actualizado | ❌ No | — | Generar PDF desde MD |
-| `ACTA_LICENCIA_TWELVE_DATA.md` | ✅ Actualizado | ✅ Sí | ⚠️ Parcial | Regenerar PDF desde MD |
+| Documento MD | Estado MD | PDF existe | PDF actualizado | Acción requerida | Prioridad |
+|--------------|-----------|------------|-----------------|------------------|-----------|
+| `Sprint0_Acta_Execucion.md` | ✅ Actualizado | ✅ Sí | ⚠️ Parcial | Regenerar PDF desde MD | Media |
+| `GO_LIVE_CHECKLIST.md` | ✅ Actualizado | ❌ No | — | Generar PDF desde MD | Alta |
+| `GO_LIVE_CHECKLIST_actualizado.md` | ✅ Actualizado | ✅ Sí | ⚠️ Parcial | Regenerar PDF | Alta |
+| `Sprint6_Acta_Execucion.md` | ✅ Actualizado | ✅ Sí | ⚠️ Parcial | Regenerar PDF desde MD | Media |
+| `Sprint7_Acta_Execucion.md` | ✅ Actualizado | ❌ No | — | Generar PDF desde MD | Media |
+| `Sprint7_Acta_Execucion_actualizado.md` | ✅ Actualizado | ✅ Sí | ⚠️ Parcial | Regenerar PDF | Media |
+| `ACTA_LICENCIA_TWELVE_DATA.md` | ✅ Actualizado | ✅ Sí | ⚠️ Parcial | Regenerar PDF desde MD | Media |
+| `Sprint8_Acta_Execucion.md` | ✅ Actualizado | ✅ Sí | ✅ Alineado | Sin acción | — |
+| `TABLA_ALINEACION_MD_PDF.md` | ✅ Creado | — (nuevo) | — | Generar PDF desde MD | Alta |
 
 **Acciones totales:**
 - 2 PDFs para generar nuevos (`GO_LIVE_CHECKLIST`, `Sprint7_Acta_Execucion`)
-- 3 PDFs para actualizar (`Sprint0`, `Sprint6`, `Acta_Licencia_Twelve_Data`)
+- 1 PDF nuevo para generar (`TABLA_ALINEACION_MD_PDF`)
+- 6 PDFs para actualizar (`Sprint0`, `GO_LIVE_CHECKLIST_actualizado`, `Sprint6`, `Sprint7_Acta_Execucion_actualizado`, `Acta_Licencia_Twelve_Data`)
 
 ---
 

@@ -70,7 +70,7 @@ function Sparkline({
         </defs>
         <path
           d={path}
-          fill="url(#grad-${serie.simbolo})"
+          fill={`url(#grad-${serie.simbolo})`}
         />
         <path
           d={path}
@@ -136,17 +136,27 @@ export default function Mercado() {
   useEffect(() => {
     let cancelado = false;
     const simbolos = simbolosVisiblesKey ? simbolosVisiblesKey.split(',') : [];
-    // Secuencial con pausa breve: evita ráfagas que excedan los límites por
-    // minuto de las fuentes gratuitas (p. ej. Twelve Data: 8 req/min);
-    // la caché de 5 min en fetchSerieReal absorbe montajes repetidos.
+    // Carga por lotes concurrentes (4 en paralelo): Binance y Nasdaq no tienen
+    // límite estricto de créditos/min y la caché de 5 min absorbe re-montajes.
     (async () => {
-      for (const simbolo of simbolos) {
-        const serie = await fetchSerieReal(simbolo, rangoSeleccionado);
-        if (!cancelado && serie) {
-          const clave = `${simbolo}|${rangoSeleccionado}`;
-          setSeriesReales((prev) => (prev[clave] ? prev : { ...prev, [clave]: serie }));
+      const BATCH_SIZE = 4;
+      for (let i = 0; i < simbolos.length; i += BATCH_SIZE) {
+        if (cancelado) return;
+        const lote = simbolos.slice(i, i + BATCH_SIZE);
+        const resultados = await Promise.all(
+          lote.map(async (simbolo) => ({
+            simbolo,
+            serie: await fetchSerieReal(simbolo, rangoSeleccionado),
+          })),
+        );
+        if (cancelado) return;
+        const nuevas: Record<string, SerieHistorica> = {};
+        for (const { simbolo, serie } of resultados) {
+          if (serie) nuevas[`${simbolo}|${rangoSeleccionado}`] = serie;
         }
-        await new Promise((resolve) => setTimeout(resolve, 350));
+        if (Object.keys(nuevas).length > 0) {
+          setSeriesReales((prev) => ({ ...prev, ...nuevas }));
+        }
       }
     })();
     return () => {

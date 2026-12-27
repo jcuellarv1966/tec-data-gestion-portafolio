@@ -43,15 +43,16 @@ export default async function handler(
     const upstream = await fetch(url, {
       headers: {
         'User-Agent':
-          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
       },
+      signal: AbortSignal.timeout(8000),
     });
     const body = await upstream.text();
-    res
-      .status(upstream.status)
-      .setHeader('Content-Type', 'application/json')
-      .setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600')
-      .send(body);
+    res.status(upstream.status).setHeader('Content-Type', 'application/json');
+    if (upstream.ok) {
+      res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+    }
+    res.send(body);
   } catch {
     res.status(502).json({ error: 'No se pudo contactar a Yahoo Finance.' });
   }

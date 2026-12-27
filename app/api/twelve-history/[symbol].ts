@@ -9,7 +9,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
  * En desarrollo local la misma ruta la atiende vite.config.ts.
  */
 const TWELVE_KEY = process.env.TWELVE_DATA_API_KEY || process.env.VITE_TWELVE_DATA_API_KEY;
-const INTERVALS_PERMITIDOS = ['15min', '1h', '1day', '1wk', '1month'];
+const INTERVALS_PERMITIDOS = ['15min', '1h', '1day', '1week', '1month'];
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'GET') {
@@ -22,7 +22,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
 
   const symbol = String(req.query.symbol || '').toUpperCase();
-  if (!symbol || symbol.length > 12 || !/^[A-Z0-9.\-/]+$/.test(symbol)) {
+  if (!symbol || symbol.length > 12 || !/^[A-Z0-9.\-/]+$/.test(symbol) || symbol.includes('..')) {
     res.status(400).json({ error: 'Parámetro symbol inválido.' });
     return;
   }

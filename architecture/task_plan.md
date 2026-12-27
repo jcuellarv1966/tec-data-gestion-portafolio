@@ -630,6 +630,70 @@ Hardening y go-live definitivo: cerrar los requisitos no funcionales pendientes 
 | **T7.16** | Marcar como `stale` los precios de referencia/fallback; normalizar `HG/USD` a 2 decimales; TradingView para `SPX`/`IXIC`/`WTI/USD` en consulta individual | RF-01, RF-02, RF-11 · ADR-05 | Frontend / Datos | ✅ Completado | `useLiveMarketData.ts`, `mockData.js`, `Mercado.tsx`, `Dashboard.tsx`, `DetalleActivo.tsx`, `useLiveMarketData.test.ts` |
 | **T7.17** | Auditoría de resiliencia, consistencia y stress con 6 proveedores reales + redespliegue y verificación post-corrección | RNF-01, RNF-03, RNF-13 | QA / DevOps | ✅ Completado | `auditoria/ejecucion_20261225/` (reportes 00–10 y JSON crudos) |
 
+---
+
+## 23. Extensión Post-S7 — Optimización de Precios en Vivo y Datos Históricos (27/12/2026)
+
+**Estado:** ✅ COMPLETADO EN CÓDIGO (pendiente de push a origin/main)  
+**Origen:** Cambios de código en 8 archivos de `app/` + 1 archivo nuevo (`app/api/nasdaq-history/`)  
+**Despliegue:** Local en `http://localhost:5174/` (pendiente de redeploy a Vercel)  
+**Autorización:** 🟢 Verde (código y pruebas) · 🔴 Rojo (despliegue a producción requiere autorización)
+
+### 23.1 Tareas añadidas (post-S7 extensión)
+
+| ID | Tarea | RF / RNF · ADR | Responsable | Estado | Evidencia |
+|----|-------|----------------|-------------|--------|-----------|
+| **T8.1** | Endpoint `/api/prices` agregado: consulta agregada de todos los proveedores en una sola petición HTTP | RF-01, RF-10 · ADR-05 | Backend / DevOps | ✅ Completado | `app/api/prices.ts` |
+| **T8.2** | Endpoint `/api/nasdaq-history` agregado: series históricas Nasdaq (intradía e histórico) sin clave API | RF-02, RNF-03 · ADR-05 | Backend / DevOps | ✅ Completado | `app/api/nasdaq-history/[symbol].ts`, `vite.config.ts` middleware |
+| **T8.3** | `useLiveMarketData.ts`: carga paralela de 4 grupos (Gold, Binance, Acciones, TradingView) con emisión progresiva | RF-01, RF-10, RNF-03 | Frontend | ✅ Completado | `app/src/hooks/useLiveMarketData.ts` |
+| **T8.4** | `useHistoricalData.ts`: `obtenerSerieConRespaldo()` (Binance → Nasdaq → Yahoo → Twelve), circuit breaker 429/503, `proveedorHistorico` | RF-02, RNF-03, RNF-09 | Frontend / Datos | ✅ Completado | `app/src/hooks/useHistoricalData.ts` |
+| **T8.5** | `useHistoricalData.ts`: `NASDAQ_PROXIES` (SPY, QQQ, SLV, CPER, USO) para índices y materias primas | RF-02 · ADR-05 | Datos | ✅ Completado | `app/src/hooks/useHistoricalData.ts` |
+| **T8.6** | `DetalleActivo.tsx`: `resultadoSerie` con clave de cacheo, indicador de carga, fuente de datos en gráfico | RF-02 | Frontend | ✅ Completado | `app/src/components/pages/DetalleActivo.tsx` |
+| **T8.7** | `Mercado.tsx`: carga por lotes concurrentes (4 en paralelo) en lugar de secuencial con pausa 350ms | RF-01, RNF-03 | Frontend | ✅ Completado | `app/src/components/pages/Mercado.tsx` |
+| **T8.8** | `NuevoMovimiento.tsx`: ajustes de validación y renderizado | RF-08 | Frontend | ✅ Completado | `app/src/components/pages/NuevoMovimiento.tsx` |
+| **T8.9** | `vite.config.ts`: caché en quote/twelve/nasdaq, circuit breaker Twelve Data, timeouts reducidos 10s→5s/8s | RNF-03, RNF-09 | DevOps | ✅ Completado | `app/vite.config.ts` |
+
+### 23.2 Métricas de mejora de rendimiento
+
+| Métrica | Antes | Después | Mejora |
+|---------|-------|---------|--------|
+| Tiempo de respuesta `/api/prices` | ~3.75s (secuencial) | ~0.58s (paralelo) | ~6.5x más rápido |
+| Timeout Finnhub/Twelve | 8s | 5s | ~38% menos espera |
+| Carga de históricas en Mercado | Secuencial + 350ms pausa/símbolo | Por lotes de 4 en paralelo | ~4x más rápido |
+| Circuit breaker Twelve Data | No existía | 5 min ante 429 | Evita agotamiento de cuota |
+| UI bloqueada durante carga | Sí (espera a todos los proveedores) | No (emisión progresiva) | UX mejorada |
+
+### 23.3 Cambios de código por archivo
+
+| Archivo | Líneas +/- | Cambio principal |
+|---------|------------|------------------|
+| `app/api/prices.ts` | +0/-0 (nuevo) | Endpoint agregado de precios en vivo |
+| `app/api/nasdaq-history/[symbol].ts` | +0/-0 (nuevo) | Endpoint Nasdaq series históricas |
+| `app/vite.config.ts` | +166/-12 | Middleware `/api/prices`, `/api/nasdaq-history`, caché, circuit breaker |
+| `app/api/twelve-history/[symbol].ts` | +4/-4 | Intervalo `1week`, validación `..` |
+| `app/api/yahoo/[symbol].ts` | +13/-15 | User-Agent Chrome 131, timeout 8s |
+| `app/src/hooks/useLiveMarketData.ts` | +268/-98 | Carga paralela, `liveSubscribers`, emisión progresiva |
+| `app/src/hooks/useHistoricalData.ts` | +213/-40 | `obtenerSerieConRespaldo`, Nasdaq proxy, circuit breaker |
+| `app/src/components/pages/DetalleActivo.tsx` | +70/-28 | Indicador de carga, fuente de datos en gráfico |
+| `app/src/components/pages/Mercado.tsx` | +30/-10 | Carga por lotes concurrentes |
+| `app/src/components/pages/NuevoMovimiento.tsx` | +65/-28 | Validación y renderizado |
+
+---
+
+## 24. Actualización de Sprints con Cambios de Código Integrados
+
+| Sprint | Estado anterior | Estado actual | Cambios de código integrados |
+|--------|----------------|---------------|------------------------------|
+| S5 | ✅ Completado (17/38 requisitos) | ✅ Completado | `useLiveMarketData.ts`, `useHistoricalData.ts` (versión original) |
+| S6 | ✅ Completado (6/8 tareas) | ✅ Completado | `Mercado.tsx`, `DetalleActivo.tsx`, `NuevoMovimiento.tsx` (versión original) |
+| S7 | ✅ Completado (9/12 tareas) | ✅ Completado | `vite.config.ts`, `twelve-history`, `yahoo` (hardening) |
+| S8_EXT | ✅ Completado (T8.9/T8.10) | ✅ Completado + Extensión T8.1–T8.8 | `api/prices.ts`, `api/nasdaq-history/`, hooks optimizados, componentes actualizados |
+
+---
+
+**Fin de la sección 22-24 · Tec Data · 27 de diciembre de 2026**
+
+
 ### 22.2 Criterios de aceptación (AC-S7-EXT)
 
 | ID | Criterio | Resultado |

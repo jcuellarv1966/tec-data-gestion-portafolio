@@ -18,7 +18,7 @@ export default function DetalleActivo() {
   const [tipoGrafico, setTipoGrafico] = useState<'velas' | 'lineas' | 'puntos'>('lineas');
   const [rangoTemporal, setRangoTemporal] = useState<'1D' | '1S' | '1M' | '1A' | '5A'>('1S');
   const [activoEnVivoLocal, setActivoEnVivoLocal] = useState<ActivoReal | null>(null); // precio en vivo del símbolo seleccionado
-  const [serieReal, setSerieReal] = useState<SerieHistorica | null>(null); // serie histórica real (Binance/Yahoo vía proxy)
+  const [resultadoSerie, setResultadoSerie] = useState<{ clave: string; serie: SerieHistorica | null } | null>(null);
   const [tooltipVisible, setTooltipVisible] = useState<boolean>(false);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [tooltipContent, setTooltipContent] = useState<string>('');
@@ -32,17 +32,26 @@ export default function DetalleActivo() {
 
   // Prioridad: 1) precio en vivo obtenido por fetchPrecioSimbolo, 2) activo del estado global, 3) mock
   const activoBase = activoEnVivoLocal ?? activoEnVivo ?? mockActivo;
+  const claveSerie = `${simboloURL}|${rangoTemporal}`;
+  const cargandoSerie = resultadoSerie?.clave !== claveSerie;
+  const serieReal = !cargandoSerie ? resultadoSerie?.serie ?? null : null;
 
   // Serie histórica real para el símbolo y rango seleccionados (RF-02)
   useEffect(() => {
     let cancelado = false;
     fetchSerieReal(simboloURL, rangoTemporal).then((serie) => {
-      if (!cancelado) setSerieReal(serie);
+      if (!cancelado) {
+        setResultadoSerie({ clave: claveSerie, serie });
+      }
+    }).catch(() => {
+      if (!cancelado) {
+        setResultadoSerie({ clave: claveSerie, serie: null });
+      }
     });
     return () => { cancelado = true; };
-  }, [simboloURL, rangoTemporal]);
+  }, [simboloURL, rangoTemporal, claveSerie]);
 
-  // Serie del rango seleccionado (real si cargó; determinística como respaldo),
+  // Serie del rango seleccionado (real si cargó; determinística como respaldo solo tras terminar carga),
   // anclada al precio vigente del activo
   const serieHistorica = useMemo(() => {
     try {
@@ -50,17 +59,19 @@ export default function DetalleActivo() {
         serieReal && serieReal.simbolo === simboloURL && serieReal.rango === rangoTemporal
           ? serieReal
           : null;
+      if (!valida && cargandoSerie) return null;
       const base = valida ?? generarSerieHistorica(simboloURL, rangoTemporal);
       const precioVigente = parseFloat(String(activoBase.precio).replace(/\./g, '').replace(',', '.'));
       return reescalarSerie(base, precioVigente);
     } catch {
       return null;
     }
-  }, [serieReal, simboloURL, rangoTemporal, activoBase.precio]);
+  }, [serieReal, cargandoSerie, simboloURL, rangoTemporal, activoBase.precio]);
 
   // Cargar precio en vivo al montar o al cambiar el símbolo (FORZAR llamada real)
   useEffect(() => {
     let cancelado = false;
+    setActivoEnVivoLocal(null);
     async function cargarPrecioEnVivo() {
       try {
         const actualizado = await fetchPrecioSimbolo(simboloURL, true); // force=true para ignorar rate limit y caché
@@ -192,10 +203,10 @@ export default function DetalleActivo() {
             </button>
           ) : (
             <>
-              <button className="bg-tec-success text-white font-bold px-4 py-3 text-sm rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label="Comprar {activoBase.simbolo}">
+              <button className="bg-tec-success text-white font-bold px-4 py-3 text-sm rounded-xl hover:bg-emerald-700 transition-colors shadow-sm" aria-label={`Comprar ${activoBase.simbolo}`}>
                 Comprar
               </button>
-              <button className="bg-tec-danger text-white font-bold px-4 py-3 text-sm rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label="Vender {activoBase.simbolo}">
+              <button className="bg-tec-danger text-white font-bold px-4 py-3 text-sm rounded-xl hover:bg-rose-700 transition-colors shadow-sm" aria-label={`Vender ${activoBase.simbolo}`}>
                 Vender
               </button>
             </>
@@ -207,7 +218,7 @@ export default function DetalleActivo() {
               }
             })}
             className="bg-tec-primary text-white font-bold px-4 py-3 text-[10px] rounded-xl hover:bg-tec-600 transition-colors shadow-sm flex items-center gap-2 whitespace-nowrap"
-            aria-label="Actualizar precio de {simboloURL}"
+            aria-label={`Actualizar precio de ${simboloURL}`}
           >
             <RefreshCw size={16} /> Actualizar precio
           </button>
@@ -300,15 +311,41 @@ export default function DetalleActivo() {
 
             {/* Gráfico dinámico basado en datos reales y tipo/rango seleccionado */}
             <div className="mt-6 h-80 bg-slate-900 rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden shadow-inner">
-              <div className="absolute top-3 left-4 text-xs font-medium text-slate-400 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-blue-400"></span>
-                Modo: <span className="text-white uppercase font-bold">{tipoGrafico}</span> ({rangoTemporal})
+              <div className="absolute top-3 left-4 text-xs font-medium text-slate-400 flex items-center gap-2 flex-wrap">
+                <span className={`w-2 h-2 rounded-full ${cargandoSerie ? 'bg-amber-400 animate-pulse' : serieHistorica?.fuente === 'real' ? 'bg-emerald-400' : 'bg-blue-400'}`}></span>
+                <span>
+                  Modo: <span className="text-white uppercase font-bold">{tipoGrafico}</span> ({rangoTemporal})
+                </span>
+                {cargandoSerie ? (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">
+                    Cargando histórico…
+                  </span>
+                ) : serieHistorica?.fuente === 'real' ? (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">
+                    Real · {serieHistorica.proveedorHistorico || 'API'} ({serieHistorica.puntos.length} pts)
+                  </span>
+                ) : serieHistorica ? (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">
+                    Referencia local (sintética)
+                  </span>
+                ) : null}
               </div>
               <div className="absolute top-3 right-4 text-xs font-mono text-slate-400">
                 USD {activoBase.precio}
               </div>
 
               <div className="flex-1 flex items-end pt-6 pb-2">
+                {cargandoSerie && !serieHistorica ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 text-xs">
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-400"></div>
+                    <span>Obteniendo serie histórica ({rangoTemporal})…</span>
+                  </div>
+                ) : !serieHistorica ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-400 text-xs">
+                    <span className="font-semibold text-slate-300">Sin datos históricos disponibles para {simboloURL} ({rangoTemporal})</span>
+                    <span>Verifique conectividad o seleccione otra ventana temporal.</span>
+                  </div>
+                ) : (
                 <svg
                   className="w-full h-full overflow-visible cursor-crosshair"
                   viewBox="0 0 500 150"
@@ -334,7 +371,7 @@ export default function DetalleActivo() {
                           setTooltipVisible(true);
                         }} onMouseLeave={() => setTooltipVisible(false)}>
                           {/* Área de hover invisible más grande para facilitar el targeting */}
-                          <circle cx={p.x} cy={p.y} r={8} fill="transparent" pointer-events="all" />
+                          <circle cx={p.x} cy={p.y} r={8} fill="transparent" pointerEvents="all" />
                           <circle cx={p.x} cy={p.y} r={3} fill="#3b82f6" opacity={0.8} />
                         </g>
                       ))}
@@ -349,7 +386,7 @@ export default function DetalleActivo() {
                           setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
                           setTooltipVisible(true);
                         }} onMouseLeave={() => setTooltipVisible(false)}>
-                          <circle cx={p.x} cy={p.y} r={8} fill="transparent" pointer-events="all" />
+                          <circle cx={p.x} cy={p.y} r={8} fill="transparent" pointerEvents="all" />
                           <circle cx={p.x} cy={p.y} r={i === puntosGrafico.length - 1 ? 6 : 4} fill="#3b82f6" />
                         </g>
                       ))}
@@ -375,11 +412,11 @@ export default function DetalleActivo() {
                             {/* Área de hover ampliada para la vela */}
                             <rect
                               x={v.x - anchoVela / 2 - 4}
-                              y={v.yLow - 4}
+                              y={Math.min(v.yHigh, v.yLow) - 4}
                               width={anchoVela + 8}
-                              height={v.yHigh - v.yLow + 8}
+                              height={Math.max(1, Math.abs(v.yLow - v.yHigh) + 8)}
                               fill="transparent"
-                              pointer-events="all"
+                              pointerEvents="all"
                             />
                             <line x1={v.x} y1={v.yHigh} x2={v.x} y2={v.yLow} stroke={color} />
                             <rect
@@ -396,6 +433,7 @@ export default function DetalleActivo() {
                     </g>
                   )}
                 </svg>
+                )}
               </div>
 
               {/* Tooltip OHLC personalizado */}

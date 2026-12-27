@@ -1,4 +1,4 @@
-import { useState, useId, useEffect } from 'react';
+import { useState, useId, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ACTIVOS } from '../../data/mockData.js';
 import { ArrowLeft, CheckCircle2, Shield, AlertCircle } from 'lucide-react';
@@ -22,6 +22,7 @@ export default function NuevoMovimiento() {
   const [movimientosExistentes, setMovimientosExistentes] = useState<Array<any>>([]);
   const [activosMap, setActivosMap] = useState<Record<string, string>>({});
   const [activosDB, setActivosDB] = useState<Array<{ id: string; simbolo: string; nombre?: string; precio_actual?: number | null }>>([]);
+  const [holdingsActuales, setHoldingsActuales] = useState<Array<{ asset_id: string; cantidad: number }>>([]);
 
   const revisadoId = useId();
 
@@ -58,14 +59,23 @@ export default function NuevoMovimiento() {
         if (elegida) {
           setPortfolioId(elegida.id);
           setCarteraNombre(elegida.nombre || '');
-          // Cargar movimientos existentes de esta cartera para mostrar su estado real
-          const { data: movs, error: errMovs } = await supabase
-            .from('transactions')
-            .select('id, asset_id, tipo, cantidad, precio, valor, estado, fecha')
-            .eq('portfolio_id', elegida.id)
-            .order('fecha', { ascending: false });
+          // Cargar movimientos existentes y holdings de esta cartera
+          const [{ data: movs, error: errMovs }, { data: holds, error: errHolds }] = await Promise.all([
+            supabase
+              .from('transactions')
+              .select('id, asset_id, tipo, cantidad, precio, valor, estado, fecha')
+              .eq('portfolio_id', elegida.id)
+              .order('fecha', { ascending: false }),
+            supabase
+              .from('holdings')
+              .select('asset_id, cantidad')
+              .eq('portfolio_id', elegida.id)
+          ]);
           if (!errMovs && movs) {
             setMovimientosExistentes(movs as Array<any>);
+          }
+          if (!errHolds && holds) {
+            setHoldingsActuales(holds as Array<{ asset_id: string; cantidad: number }>);
           }
         } else {
           setErrorMsg(`No se encontró ninguna cartera con el identificador "${id || 'desconocido'}".`);
@@ -120,10 +130,41 @@ export default function NuevoMovimiento() {
     }
   };
 
-  // Opciones del desplegable: catálogo real de la BBDD; mock solo como fallback
-  const opcionesActivos = activosDB.length > 0
-    ? activosDB.map(a => ({ simbolo: a.simbolo, nombre: a.nombre || a.simbolo }))
-    : ACTIVOS.map(a => ({ simbolo: a.simbolo, nombre: a.nombre }));
+  // Opciones del desplegable: catálogo real de la BBDD; filtrado si es Venta
+  const assetIdsEnCartera = new Set(
+    holdingsActuales
+      .filter(h => Number(h.cantidad) > 0)
+      .map(h => h.asset_id)
+  );
+
+  const opcionesActivos = useMemo(() => {
+    const baseActivos = activosDB.length > 0
+      ? activosDB.map(a => ({ id: a.id, simbolo: a.simbolo, nombre: a.nombre || a.simbolo }))
+      : ACTIVOS.map(a => ({ id: activosMap[a.simbolo] || a.simbolo, simbolo: a.simbolo, nombre: a.nombre }));
+
+    if (tipo === 'Venta') {
+      return baseActivos.filter(a => assetIdsEnCartera.has(a.id));
+    }
+    return baseActivos;
+  }, [tipo, activosDB, holdingsActuales, assetIdsEnCartera, activosMap]);
+
+  const handleTipoChange = (nuevoTipo: 'Compra' | 'Venta' | 'Dividendo' | 'Comisión') => {
+    setTipo(nuevoTipo);
+    if (nuevoTipo === 'Venta') {
+      const activoActualId = activosMap[simbolo];
+      if (!assetIdsEnCartera.has(activoActualId)) {
+        const primerHolding = holdingsActuales.find(h => Number(h.cantidad) > 0);
+        if (primerHolding) {
+          const encontrado = activosDB.find(a => a.id === primerHolding.asset_id);
+          if (encontrado) {
+            handleActivoChange(encontrado.simbolo);
+          }
+        } else {
+          setSimbolo('');
+        }
+      }
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -252,7 +293,7 @@ export default function NuevoMovimiento() {
                 <select
                   aria-label="Tipo de Movimiento"
                   value={tipo}
-                  onChange={(e) => setTipo(e.target.value as any)}
+                  onChange={(e) => handleTipoChange(e.target.value as any)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none font-medium"
                 >
                   <option value="Compra">Compra</option>

@@ -8,6 +8,7 @@ import { fetchSerieReal } from './useHistoricalData.js';
 // reales (ver ultimoFetchExitoso), para no servir el mock como "fresco".
 let cachedLiveActivos: ActivoReal[] | null = null;
 let inFlightLivePrices: Promise<ActivoReal[]> | null = null;
+const liveSubscribers = new Set<(activos: ActivoReal[], syncLabel: string) => void>();
 const LIVE_CACHE_TTL_MS = 30000;
 const LIVE_MANUAL_THROTTLE_MS = 10000;
 
@@ -292,8 +293,8 @@ export function useLiveMarketData() {
         });
         if (res.ok) {
           const data = await res.json();
-          if (data && data.price) {
-            const precioNum = parseFloat(data.price);
+          const precioNum = Number(data?.price);
+          if (Number.isFinite(precioNum) && precioNum > 0) {
             const resultado = construirActivo(mockActivo, precioNum, 'Gold API');
             precioCache[s] = { data: resultado, timestamp: ahora };
             return resultado;
@@ -309,14 +310,15 @@ export function useLiveMarketData() {
         });
         if (res.ok) {
           const data = await res.json();
-          if (data && data.lastPrice) {
-            const precioNum = parseFloat(data.lastPrice);
-            const cambioNum = parseFloat(data.priceChangePercent || '0');
+          const precioNum = Number(data?.lastPrice);
+          const cambioNum = Number(data?.priceChangePercent);
+          if (Number.isFinite(precioNum) && precioNum > 0) {
+            const cambioVal = Number.isFinite(cambioNum) ? cambioNum : 0;
             const resultado: ActivoReal = {
               ...mockActivo,
               precio: formatearPrecio(precioNum),
-              cambio: `${cambioNum >= 0 ? '+' : ''}${cambioNum.toFixed(2)}%`.replace('.', ','),
-              up: cambioNum >= 0,
+              cambio: `${cambioVal >= 0 ? '+' : ''}${cambioVal.toFixed(2)}%`.replace('.', ','),
+              up: cambioVal >= 0,
               proveedor: 'Binance WS (Live)',
               estado: 'live',
               rangoDia: mockActivo.rangoDia ?? { min: mockActivo.precio, max: mockActivo.precio },
@@ -447,86 +449,99 @@ export function useLiveMarketData() {
     setError(null);
     inFlightLivePrices = (async (): Promise<ActivoReal[]> => {
       const base = cachedLiveActivos ?? activosRef.current;
-      let updatedActivos = [...base];
+      const updatedActivos = [...base];
       let huboDatosEnVivo = false;
+      const tvMetalChanges = new Map<string, number>();
 
-      // Gold API: oro (XAU), plata (XAG) y cobre (HG) en paralelo
+      const emitirProgreso = () => {
+        const snapshot = [...updatedActivos];
+        cachedLiveActivos = snapshot;
+        const hora = new Date().toLocaleTimeString();
+        liveSubscribers.forEach((cb) => cb(snapshot, hora));
+      };
+
+      // 1) Gold API: oro (XAU), plata (XAG) y cobre (HG) en paralelo
       const goldSymbols: Array<{ simbolo: string; endpoint: string }> = [
         { simbolo: 'XAU/USD', endpoint: 'XAU' },
         { simbolo: 'XAG/USD', endpoint: 'XAG' },
         { simbolo: 'HG/USD', endpoint: 'HG' },
       ];
-      const [goldResponses, btcRes] = await Promise.all([
-        Promise.all(
-          goldSymbols.map((g) => fetch(`https://api.gold-api.com/price/${g.endpoint}`, { signal: AbortSignal.timeout(8000) }).catch(() => null)),
-        ),
-        fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT', { signal: AbortSignal.timeout(8000) }).catch(() => null),
-      ]);
-
-      for (let i = 0; i < goldSymbols.length; i++) {
-        const goldRes = goldResponses[i];
-        if (!goldRes?.ok) continue;
-        const goldData = await goldRes.json().catch(() => null);
-        if (!goldData?.price) continue;
-        const idx = updatedActivos.findIndex((a) => a.simbolo === goldSymbols[i].simbolo);
-        if (idx === -1) continue;
-        const live = construirActivo(updatedActivos[idx], parseFloat(goldData.price), 'Gold API');
-        if (typeof goldData.change24h === 'number') {
-          live.cambio = `${goldData.change24h >= 0 ? '+' : ''}${goldData.change24h.toFixed(2)}%`.replace('.', ',');
-          live.up = goldData.change24h >= 0;
+      const tareaGold = Promise.all(
+        goldSymbols.map(async (g) => {
+          const goldRes = await fetch(`https://api.gold-api.com/price/${g.endpoint}`, { signal: AbortSignal.timeout(5000) }).catch(() => null);
+          if (!goldRes?.ok) return false;
+          const goldData = await goldRes.json().catch(() => null);
+          const precioNum = Number(goldData?.price);
+          if (!Number.isFinite(precioNum) || precioNum <= 0) return false;
+          const idx = updatedActivos.findIndex((a) => a.simbolo === g.simbolo);
+          if (idx === -1) return false;
+          const live = construirActivo(updatedActivos[idx], precioNum, 'Gold API');
+          const tvChange = tvMetalChanges.get(g.simbolo);
+          if (typeof tvChange === 'number') {
+            live.cambio = formatoCambioTV(tvChange);
+            live.up = tvChange >= 0;
+          } else if (typeof goldData.change24h === 'number') {
+            live.cambio = `${goldData.change24h >= 0 ? '+' : ''}${goldData.change24h.toFixed(2)}%`.replace('.', ',');
+            live.up = goldData.change24h >= 0;
+          }
+          updatedActivos[idx] = live;
+          return true;
+        }),
+      ).then((flags) => {
+        if (flags.some(Boolean)) {
+          huboDatosEnVivo = true;
+          emitirProgreso();
         }
-        updatedActivos[idx] = live;
-        huboDatosEnVivo = true;
-      }
+      });
 
-      if (btcRes?.ok) {
+      // 2) Binance (BTC/USD)
+      const tareaBinance = (async () => {
+        const btcRes = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT', { signal: AbortSignal.timeout(5000) }).catch(() => null);
+        if (!btcRes?.ok) return;
         const btcData = await btcRes.json().catch(() => null);
-        if (btcData?.lastPrice) {
-          const idx = updatedActivos.findIndex((a) => a.simbolo === 'BTC/USD');
-          if (idx !== -1) {
-            const precioNum = parseFloat(btcData.lastPrice);
-            const cambioNum = parseFloat(btcData.priceChangePercent || '0');
-            updatedActivos[idx] = {
-              ...updatedActivos[idx],
-              precio: formatearPrecio(precioNum),
-              cambio: `${cambioNum >= 0 ? '+' : ''}${cambioNum.toFixed(2)}%`.replace('.', ','),
-              up: cambioNum >= 0,
-              proveedor: 'Binance WS (Live)',
-              estado: 'live',
-              rangoDia: updatedActivos[idx].rangoDia ?? { min: updatedActivos[idx].precio, max: updatedActivos[idx].precio },
-            };
-            huboDatosEnVivo = true;
-          }
+        const precioNum = Number(btcData?.lastPrice);
+        if (!Number.isFinite(precioNum) || precioNum <= 0) return;
+        const idx = updatedActivos.findIndex((a) => a.simbolo === 'BTC/USD');
+        if (idx === -1) return;
+        const cambioNum = Number(btcData.priceChangePercent);
+        const cambioVal = Number.isFinite(cambioNum) ? cambioNum : 0;
+        updatedActivos[idx] = {
+          ...updatedActivos[idx],
+          precio: formatearPrecio(precioNum),
+          cambio: `${cambioVal >= 0 ? '+' : ''}${cambioVal.toFixed(2)}%`.replace('.', ','),
+          up: cambioVal >= 0,
+          proveedor: 'Binance WS (Live)',
+          estado: 'live',
+          rangoDia: updatedActivos[idx].rangoDia ?? { min: updatedActivos[idx].precio, max: updatedActivos[idx].precio },
+        };
+        huboDatosEnVivo = true;
+        emitirProgreso();
+      })();
+
+      // 3) Acciones vía proxy /api/quote en paralelo (sin esperar a Gold/Binance)
+      const finnhubSymbols = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'];
+      const tareaAcciones = Promise.all(
+        finnhubSymbols.map(async (sym) => {
+          const r = await fetchPrecioSimbolo(sym, true);
+          if (!r || !r.proveedor.includes('(Live)')) return false;
+          const idx = updatedActivos.findIndex((a) => a.simbolo === sym);
+          if (idx === -1) return false;
+          updatedActivos[idx] = r;
+          return true;
+        }),
+      ).then((flags) => {
+        if (flags.some(Boolean)) {
+          huboDatosEnVivo = true;
+          emitirProgreso();
         }
-      }
+      });
 
-      // Acciones vía proxy /api/quote (Finnhub con respaldo Twelve en servidor;
-      // AAPL incluida). Índices y WTI los cubre TradingView a continuación.
-      {
-        const finnhubSymbols = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'];
-        const results = await Promise.all(finnhubSymbols.map((sym) => fetchPrecioSimbolo(sym, true)));
-        results.forEach((r, i) => {
-          if (!r || !r.proveedor.includes('(Live)')) return;
-          const idx = updatedActivos.findIndex((a) => a.simbolo === finnhubSymbols[i]);
-          if (idx !== -1) {
-            updatedActivos[idx] = r;
-            huboDatosEnVivo = true;
-          }
-        });
-      }
-
-      // TradingView scanner — índices (SPX, IXIC), crudo WTI y cambio 24h de
-      // metales. Se envía como text/plain para evitar preflight CORS con
-      // Content-Type application/json (TradingView no lo permite).
-      const [tvIndices, tvFuturos] = await Promise.all([
-        consultarTradingView('america', ['SP:SPX', 'NASDAQ:IXIC']),
-        consultarTradingView('futures', ['NYMEX:CL1!', 'COMEX:GC1!', 'COMEX:SI1!', 'COMEX:HG1!']),
-      ]);
-
+      // 4) TradingView scanner — índices (SPX, IXIC), crudo WTI y cambio 24h de metales
       const aplicarTradingView = (
         filas: any[],
         mapa: Array<{ simbolo: string; ticker: string; soloCambio: boolean }>,
       ) => {
+        let cambioAlgo = false;
         for (const fila of filas) {
           const conf = mapa.find((m) => m.ticker === fila?.s);
           if (!conf) continue;
@@ -536,11 +551,13 @@ export function useLiveMarketData() {
           const change = fila.d?.[2];
           if (conf.soloCambio) {
             if (typeof change === 'number') {
+              tvMetalChanges.set(conf.simbolo, change);
               updatedActivos[idx] = {
                 ...updatedActivos[idx],
                 cambio: formatoCambioTV(change),
                 up: change >= 0,
               };
+              cambioAlgo = true;
             }
             continue;
           }
@@ -558,56 +575,79 @@ export function useLiveMarketData() {
             },
           };
           huboDatosEnVivo = true;
+          cambioAlgo = true;
         }
+        return cambioAlgo;
       };
 
-      aplicarTradingView(tvIndices, [
-        { simbolo: 'SPX', ticker: 'SP:SPX', soloCambio: false },
-        { simbolo: 'IXIC', ticker: 'NASDAQ:IXIC', soloCambio: false },
-      ]);
-      aplicarTradingView(tvFuturos, [
-        { simbolo: 'WTI/USD', ticker: 'NYMEX:CL1!', soloCambio: false },
-        { simbolo: 'XAU/USD', ticker: 'COMEX:GC1!', soloCambio: true },
-        { simbolo: 'XAG/USD', ticker: 'COMEX:SI1!', soloCambio: true },
-        { simbolo: 'HG/USD', ticker: 'COMEX:HG1!', soloCambio: true },
-      ]);
+      const tareaTradingView = Promise.all([
+        consultarTradingView('america', ['SP:SPX', 'NASDAQ:IXIC']).then((rows) =>
+          aplicarTradingView(rows, [
+            { simbolo: 'SPX', ticker: 'SP:SPX', soloCambio: false },
+            { simbolo: 'IXIC', ticker: 'NASDAQ:IXIC', soloCambio: false },
+          ]),
+        ),
+        consultarTradingView('futures', ['NYMEX:CL1!', 'COMEX:GC1!', 'COMEX:SI1!', 'COMEX:HG1!']).then((rows) =>
+          aplicarTradingView(rows, [
+            { simbolo: 'WTI/USD', ticker: 'NYMEX:CL1!', soloCambio: false },
+            { simbolo: 'XAU/USD', ticker: 'COMEX:GC1!', soloCambio: true },
+            { simbolo: 'XAG/USD', ticker: 'COMEX:SI1!', soloCambio: true },
+            { simbolo: 'HG/USD', ticker: 'COMEX:HG1!', soloCambio: true },
+          ]),
+        ),
+      ]).then((flags) => {
+        if (flags.some(Boolean)) emitirProgreso();
+      });
 
-      // Activos manuales (alta desde Dashboard): intentar precio en vivo vía
-      // serie real diaria; si ninguna fuente responde, quedan en '—' (manual)
+      // Esperar los 4 grupos principales en paralelo (el UI ya se actualizó progresivamente!)
+      await Promise.allSettled([tareaGold, tareaBinance, tareaAcciones, tareaTradingView]);
+
+      // Activos manuales (alta desde Dashboard): resolver en segundo plano sin
+      // bloquear la visualización ni la persistencia de los 14 activos principales
       const manuales = updatedActivos.filter((a) => a.estado === 'manual');
-      for (const actual of manuales) {
-        const serie = await fetchSerieReal(actual.simbolo, '1D');
-        if (!serie || serie.puntos.length === 0) continue;
-        const idx = updatedActivos.findIndex((a) => a.simbolo === actual.simbolo);
-        if (idx === -1) continue;
-        updatedActivos[idx] = {
-          ...actual,
-          precio: formatearPrecio(serie.precioActual),
-          cambio: `${serie.cambioPorcentual >= 0 ? '+' : ''}${serie.cambioPorcentual.toFixed(2)}%`.replace('.', ','),
-          up: serie.cambioPorcentual >= 0,
-          proveedor: 'Yahoo (Live)',
-          estado: 'live',
-          rangoDia: {
-            min: formatearPrecio(Math.min(...serie.puntos.map((p) => p.low ?? p.precio))),
-            max: formatearPrecio(Math.max(...serie.puntos.map((p) => p.high ?? p.precio))),
-          },
-        };
-        huboDatosEnVivo = true;
+      if (manuales.length > 0) {
+        Promise.allSettled(
+          manuales.map(async (actual) => {
+            const serie = await fetchSerieReal(actual.simbolo, '1D');
+            if (!serie || serie.puntos.length === 0) return false;
+            const idx = updatedActivos.findIndex((a) => a.simbolo === actual.simbolo);
+            if (idx === -1) return false;
+            updatedActivos[idx] = {
+              ...actual,
+              precio: formatearPrecio(serie.precioActual),
+              cambio: `${serie.cambioPorcentual >= 0 ? '+' : ''}${serie.cambioPorcentual.toFixed(2)}%`.replace('.', ','),
+              up: serie.cambioPorcentual >= 0,
+              proveedor: `${serie.proveedorHistorico || 'Mercado'} (Live)`,
+              estado: 'live',
+              rangoDia: {
+                min: formatearPrecio(Math.min(...serie.puntos.map((p) => p.low ?? p.precio))),
+                max: formatearPrecio(Math.max(...serie.puntos.map((p) => p.high ?? p.precio))),
+              },
+            };
+            return true;
+          }),
+        ).then((results) => {
+          if (results.some((r) => r.status === 'fulfilled' && r.value)) {
+            emitirProgreso();
+            try {
+              localStorage.setItem('tec_data_live_market', JSON.stringify(updatedActivos));
+              localStorage.setItem('tec_data_live_last_fetch', Date.now().toString());
+            } catch { /* sin almacenamiento */ }
+          }
+        });
       }
 
-      cachedLiveActivos = updatedActivos;
-      // Solo persistir como "fresco" si hubo al menos un dato en vivo real;
-      // si todo falló, el próximo montaje reintenta la red en lugar de
-      // servir el mock como si fuera caché válida.
+      const finalSnapshot = [...updatedActivos];
+      cachedLiveActivos = finalSnapshot;
       if (huboDatosEnVivo) {
         try {
-          localStorage.setItem('tec_data_live_market', JSON.stringify(updatedActivos));
+          localStorage.setItem('tec_data_live_market', JSON.stringify(finalSnapshot));
           localStorage.setItem('tec_data_live_last_fetch', Date.now().toString());
         } catch {
           // Almacenamiento no disponible: la caché en memoria sigue siendo válida
         }
       }
-      return updatedActivos;
+      return finalSnapshot;
     })().finally(() => {
       inFlightLivePrices = null;
     });
@@ -631,8 +671,18 @@ export function useLiveMarketData() {
 
   useEffect(() => {
     montadoRef.current = true;
+    const onProgress = (snapshot: ActivoReal[], hora: string) => {
+      if (montadoRef.current) {
+        setActivos(snapshot);
+        setUltimaSincronizacion(hora);
+      }
+    };
+    liveSubscribers.add(onProgress);
     fetchLivePrices();
-    return () => { montadoRef.current = false; };
+    return () => {
+      montadoRef.current = false;
+      liveSubscribers.delete(onProgress);
+    };
   }, [fetchLivePrices]);
 
   // Sincronizar catálogo desde Supabase (best-effort): fusiona assets
