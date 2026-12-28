@@ -1,6 +1,6 @@
 # 🔍 AUDITORÍA DE FEATURES — TEC DATA (Post Sprint 5)
 
-**Fecha:** 24/12/2026, 11:56:16 a. m. · **UTC:** 2026-12-24T16:56:16.425Z
+**Fecha:** 28/12/2026, 7:51:14 a. m. · **UTC:** 2026-12-28T12:51:14.485Z
 **Entornos:** Local (Vite dev) y Producción (Vercel) · **Features auditadas:** 29
 **Datos reales de mercado:** Gold API y Binance (5 activos consultados en vivo)
 
@@ -13,8 +13,8 @@
 | Consistencia SQL ↔ Frontend | 6 / 7 contratos | ❌ |
 | Consistencia precios reales | 5 / 5 activos | ✅ |
 | Resiliencia | 12 / 12 pruebas | ✅ |
-| Stress multirruta Local | 0 % (2614.78 RPS) | ❌ |
-| Stress multirruta Producción | 100 % (78.97 RPS) | ✅ |
+| Stress multirruta Local | 0 % (3274.49 RPS) | ❌ |
+| Stress multirruta Producción | 100 % (70.84 RPS) | ✅ |
 | Errores detectados | 29 | ⚠️ |
 
 ### Veredicto
@@ -35,35 +35,35 @@
 
 | ID | Feature | Ruta | Módulo | Crítica | Local | Prod | Tiempo Local (ms) | Tiempo Prod (ms) |
 |----|---------|------|--------|---------|-------|------|-------------------|------------------|
-| F01 | Dashboard y cotizaciones | `/` | S1 | Sí | ERROR | 200 | 14.76 | 297.89 |
-| F02 | Panel de mercado y filtros | `/mercado` | S1 | Sí | ERROR | 200 | 0.57 | 279.65 |
-| F03 | Detalle de activo y gráfico | `/mercado/AAPL` | S1/S6 | Sí | ERROR | 200 | 0.43 | 93.19 |
-| F04 | Detalle activo con slash | `/mercado/BTC/USD` | S1 | Sí | ERROR | 200 | 0.47 | 93.11 |
-| F05 | Login (Supabase Auth) | `/login` | S5 | Sí | ERROR | 200 | 0.57 | 97.34 |
-| F06 | Verificación MFA | `/login/verify` | S3 | Sí | ERROR | 200 | 0.28 | 92.38 |
-| F07 | Recuperar contraseña | `/login/recover` | S5 | Sí | ERROR | 200 | 0.39 | 98.9 |
-| F08 | Carteras y valoración real | `/carteras` | S5 | Sí | ERROR | 200 | 0.47 | 94.08 |
-| F09 | Alta de cartera (benchmark/horizonte) | `/carteras/nueva` | S5 | Sí | ERROR | 200 | 0.96 | 94.81 |
-| F10 | Detalle de cartera | `/carteras/1` | S2 | No | ERROR | 200 | 0.48 | 92.44 |
-| F11 | Nuevo movimiento | `/carteras/1/nuevo-movimiento` | S2 | Sí | ERROR | 200 | 0.27 | 92.69 |
-| F12 | Clientes y KYC | `/clientes` | S5 | Sí | ERROR | 200 | 0.22 | 93.35 |
-| F13 | Alta de cliente KYC | `/clientes/nuevo` | S5 | Sí | ERROR | 200 | 0.35 | 91.45 |
-| F14 | Alertas | `/alertas` | S6 | No | ERROR | 200 | 0.28 | 97.14 |
-| F15 | Nueva alerta | `/alertas/nueva` | S6 | No | ERROR | 200 | 0.17 | 91.16 |
-| F16 | Reportes PDF/CSV | `/reportes` | S6 | No | ERROR | 200 | 0.26 | 91.45 |
-| F17 | Vista previa reporte | `/reportes/1/preview` | S6 | No | ERROR | 200 | 0.18 | 91.54 |
-| F18 | Auditoría e integraciones | `/auditoria` | S3 | Sí | ERROR | 200 | 0.18 | 92 |
-| F19 | Preferencias y cambio de clave | `/ajustes` | S5 | Sí | ERROR | 200 | 0.21 | 93.18 |
-| F20 | Modo oscuro | `/ajustes/tema` | S2 | No | ERROR | 200 | 0.19 | 108.7 |
-| F21 | Estado de fuentes (latencia real) | `/fuentes` | S5 | Sí | ERROR | 200 | 0.34 | 92.31 |
-| F22 | Salud Supabase | `/salud-supabase` | S2 | No | ERROR | 200 | 0.76 | 93.06 |
-| F23 | Aviso de riesgo | `/aviso-riesgo` | S7 | Sí | ERROR | 200 | 0.18 | 92.85 |
-| F24 | Búsqueda global | `/busqueda` | S7 | No | ERROR | 200 | 0.15 | 91.67 |
-| F25 | CRM Leads | `/leads` | S6 | No | ERROR | 200 | 0.15 | 97.04 |
-| F26 | Publicaciones | `/publicaciones` | S6 | No | ERROR | 200 | 0.15 | 91.62 |
-| F27 | Panel móvil | `/movil` | S2 | No | ERROR | 200 | 0.12 | 91.85 |
-| F28 | Clientes móvil | `/movil/clientes` | S2 | No | ERROR | 200 | 0.12 | 93.29 |
-| F29 | Ruta inexistente (404 SPA) | `/ruta-inexistente-xyz` | Resiliencia | No | ERROR | 200 | 0.21 | 100.7 |
+| F01 | Dashboard y cotizaciones | `/` | S1 | Sí | ERROR | 200 | 13.61 | 909.84 |
+| F02 | Panel de mercado y filtros | `/mercado` | S1 | Sí | ERROR | 200 | 0.78 | 808.73 |
+| F03 | Detalle de activo y gráfico | `/mercado/AAPL` | S1/S6 | Sí | ERROR | 200 | 0.64 | 409.2 |
+| F04 | Detalle activo con slash | `/mercado/BTC/USD` | S1 | Sí | ERROR | 200 | 1.21 | 106.51 |
+| F05 | Login (Supabase Auth) | `/login` | S5 | Sí | ERROR | 200 | 1.05 | 100.71 |
+| F06 | Verificación MFA | `/login/verify` | S3 | Sí | ERROR | 200 | 0.71 | 96.36 |
+| F07 | Recuperar contraseña | `/login/recover` | S5 | Sí | ERROR | 200 | 0.82 | 244.76 |
+| F08 | Carteras y valoración real | `/carteras` | S5 | Sí | ERROR | 200 | 0.85 | 93.43 |
+| F09 | Alta de cartera (benchmark/horizonte) | `/carteras/nueva` | S5 | Sí | ERROR | 200 | 0.93 | 109.3 |
+| F10 | Detalle de cartera | `/carteras/1` | S2 | No | ERROR | 200 | 0.57 | 139.77 |
+| F11 | Nuevo movimiento | `/carteras/1/nuevo-movimiento` | S2 | Sí | ERROR | 200 | 0.3 | 92.1 |
+| F12 | Clientes y KYC | `/clientes` | S5 | Sí | ERROR | 200 | 0.25 | 95.43 |
+| F13 | Alta de cliente KYC | `/clientes/nuevo` | S5 | Sí | ERROR | 200 | 0.27 | 92.27 |
+| F14 | Alertas | `/alertas` | S6 | No | ERROR | 200 | 0.21 | 92.36 |
+| F15 | Nueva alerta | `/alertas/nueva` | S6 | No | ERROR | 200 | 0.23 | 96.22 |
+| F16 | Reportes PDF/CSV | `/reportes` | S6 | No | ERROR | 200 | 0.15 | 95.98 |
+| F17 | Vista previa reporte | `/reportes/1/preview` | S6 | No | ERROR | 200 | 0.14 | 92.76 |
+| F18 | Auditoría e integraciones | `/auditoria` | S3 | Sí | ERROR | 200 | 0.29 | 94.6 |
+| F19 | Preferencias y cambio de clave | `/ajustes` | S5 | Sí | ERROR | 200 | 0.22 | 93.76 |
+| F20 | Modo oscuro | `/ajustes/tema` | S2 | No | ERROR | 200 | 0.19 | 92.27 |
+| F21 | Estado de fuentes (latencia real) | `/fuentes` | S5 | Sí | ERROR | 200 | 0.14 | 93.4 |
+| F22 | Salud Supabase | `/salud-supabase` | S2 | No | ERROR | 200 | 0.5 | 94.49 |
+| F23 | Aviso de riesgo | `/aviso-riesgo` | S7 | Sí | ERROR | 200 | 0.16 | 94.6 |
+| F24 | Búsqueda global | `/busqueda` | S7 | No | ERROR | 200 | 0.16 | 94.9 |
+| F25 | CRM Leads | `/leads` | S6 | No | ERROR | 200 | 0.13 | 92 |
+| F26 | Publicaciones | `/publicaciones` | S6 | No | ERROR | 200 | 0.13 | 93.17 |
+| F27 | Panel móvil | `/movil` | S2 | No | ERROR | 200 | 0.11 | 92.95 |
+| F28 | Clientes móvil | `/movil/clientes` | S2 | No | ERROR | 200 | 0.11 | 91.23 |
+| F29 | Ruta inexistente (404 SPA) | `/ruta-inexistente-xyz` | Resiliencia | No | ERROR | 200 | 0.11 | 92.13 |
 
 ## 4. Consistencia de Contratos SQL ↔ Frontend
 
@@ -98,15 +98,15 @@
 | R2-NuevoCliente.tsx | Manejo de errores en NuevoCliente.tsx | try/catch + insert | try=true, insert=true | true |
 | R2-Preferencias.tsx | Manejo de errores en Preferencias.tsx | try/catch + updateUser | try=true, updateUser=true | true |
 | R2-EstadoFuentes.tsx | Manejo de errores en EstadoFuentes.tsx | try/catch + AbortSignal.timeout | try=true, AbortSignal.timeout=true | true |
-| R3-/api/market-update | Endpoint protegido /api/market-update sin secreto | 401 o 405 (sin 500) | HTTP 405 | true |
-| R3-/api/market-webhook | Endpoint protegido /api/market-webhook sin secreto | 401 o 405 (sin 500) | HTTP 405 | true |
+| R3-/api/market-update | Endpoint protegido /api/market-update sin secreto | 401 o 405 (sin 500) | HTTP 401 | true |
+| R3-/api/market-webhook | Endpoint protegido /api/market-webhook sin secreto | 401 o 405 (sin 500) | HTTP 401 | true |
 | R4 | Gold API con símbolo inválido | HTTP 4xx (app aplica fallback) | HTTP 404 | true |
 | R5 | Proveedor inalcanzable | Error de red / timeout controlado | fetch failed | true |
 | R6 | RLS activo en tablas núcleo | 14/14 tablas con RLS | 0 registros auditados | true |
 
 ## 7. Stress Multirruta
 
-### LOCAL — 60 peticiones, 12 concurrencias, 2614.78 RPS, 0 % éxito
+### LOCAL — 60 peticiones, 12 concurrencias, 3274.49 RPS, 0 % éxito
 
 | Ruta | Total | Éxitos | Fallos | Prom (ms) | p50 (ms) | p95 (ms) | Tasa éxito |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -117,16 +117,16 @@
 | /clientes | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
 | /login | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
 
-### PRODUCCIÓN — 60 peticiones, 12 concurrencias, 78.97 RPS, 100 % éxito
+### PRODUCCIÓN — 60 peticiones, 12 concurrencias, 70.84 RPS, 100 % éxito
 
 | Ruta | Total | Éxitos | Fallos | Prom (ms) | p50 (ms) | p95 (ms) | Tasa éxito |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| / | 10 | 10 | 0 | 133.55 | 94.68 | 302 | 100 |
-| /mercado | 10 | 10 | 0 | 115.13 | 97.43 | 279.92 | 100 |
-| /carteras | 10 | 10 | 0 | 134.9 | 97.24 | 297.83 | 100 |
-| /fuentes | 10 | 10 | 0 | 152.19 | 93.61 | 296.62 | 100 |
-| /clientes | 10 | 10 | 0 | 152.46 | 95.98 | 293.9 | 100 |
-| /login | 10 | 10 | 0 | 131.92 | 93.19 | 296.69 | 100 |
+| / | 10 | 10 | 0 | 134.93 | 96.48 | 293.08 | 100 |
+| /mercado | 10 | 10 | 0 | 155.39 | 100.55 | 297.78 | 100 |
+| /carteras | 10 | 10 | 0 | 132.88 | 96.37 | 290.01 | 100 |
+| /fuentes | 10 | 10 | 0 | 132.29 | 95.5 | 282.76 | 100 |
+| /clientes | 10 | 10 | 0 | 132.81 | 96.59 | 287.94 | 100 |
+| /login | 10 | 10 | 0 | 150.52 | 96.54 | 284.05 | 100 |
 
 
 ## 8. Errores Detectados

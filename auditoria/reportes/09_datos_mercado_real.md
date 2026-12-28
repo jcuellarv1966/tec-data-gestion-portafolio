@@ -1,17 +1,17 @@
 # 📈 DATOS REALES DEL MERCADO FINANCIERO
 
-**Fecha y hora (UTC):** 2026-12-24T16:56:01.976Z
+**Fecha y hora (UTC):** 2026-12-28T12:51:14.550Z
 **Objetivo:** Obtener precios reales de mercado desde proveedores públicos (sin clave de API) para validar el consumo de datos en la app Tec Data.
 
 ## Precios obtenidos
 
 | Proveedor | Activo | Símbolo | Precio (USD) | Cambio 24h | Tendencia | Estado | Tiempo (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gold API | XAU/USD | XAU/USD | 3631,11 | +0,00% | al alza | OK | 522.914666 |
-| Gold API | XAG/USD | XAG/USD | 42,56 | +0,00% | al alza | OK | 472.730541 |
-| Gold API | HG/USD | HG/USD | 5,41 | +0,00% | al alza | OK | 163.693833 |
-| Binance | BTC/USD | BTC/USD | 49.847,74 | +6,36% | al alza | OK | 564.652542 |
-| Binance | ETH/USD | ETH/USD | 1583,17 | +5,12% | al alza | OK | 404.943792 |
+| Gold API | XAU/USD | XAU/USD | 3592,49 | +0,00% | al alza | OK | 512.736083 |
+| Gold API | XAG/USD | XAG/USD | 41,66 | +0,00% | al alza | OK | 471.747458 |
+| Gold API | HG/USD | HG/USD | 5,41 | +0,00% | al alza | OK | 158.187958 |
+| Binance | BTC/USD | BTC/USD | 48.336,98 | -3,01% | a la baja | OK | 301.680667 |
+| Binance | ETH/USD | ETH/USD | 1535,85 | -3,63% | a la baja | OK | 255.678875 |
 
 ## Observaciones
 - Los precios se obtuvieron de APIs públicas: **Gold API** (oro, plata, cobre) y **Binance** (Bitcoin, Ethereum).
