@@ -9,7 +9,7 @@ interface EjeXProps {
  * Eje X dinámico: genera etiquetas de fecha según el horizonte temporal seleccionado.
  * - 1D: horas (00:00, 06:00, 12:00, 18:00)
  * - 1S: días de la semana (Lun, Mar, Mié, ...)
- * - 1M: días del mes (01, 08, 15, 22, 29)
+ * - 1M: día-mes del mes (01-01, 08-01, 15-01, 22-01, 29-01)
  * - 1A: meses (Ene, Mar, May, Jul, Sep, Nov)
  * - 5A: años (2022, 2024, 2026)
  */
@@ -34,8 +34,11 @@ export function EjeX({ rangoTemporal, puntos }: EjeXProps) {
           });
         case '1S':
           return fecha.toLocaleDateString('es-ES', { weekday: 'short' });
-        case '1M':
-          return fecha.toLocaleDateString('es-ES', { day: '2-digit' });
+        case '1M': {
+          const dia = String(fecha.getDate()).padStart(2, '0');
+          const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+          return `${dia}-${mes}`;
+        }
         case '1A':
           return fecha.toLocaleDateString('es-ES', { month: 'short' });
         case '5A':
