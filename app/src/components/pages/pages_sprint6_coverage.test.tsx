@@ -141,6 +141,22 @@ describe('Mercado — tarjetas con sparkline y filtros (RF-01, RF-02, RF-03)', (
     fireEvent.click(tarjetaAAPL);
     await waitFor(() => expect(screen.getByText('DETALLE_ACTIVO')).toBeInTheDocument());
   });
+
+  it('incluye acciones añadidas desde Supabase (ANT) en la categoría Acciones', async () => {
+    localStorage.setItem('tec_data_custom_assets', JSON.stringify([
+      { simbolo: 'ANT', nombre: 'Anthropic', assetClass: 'accion', proveedor: 'Yahoo Finance' },
+    ]));
+    try {
+      const Mercado = (await import('./Mercado')).default;
+      renderConRuta(React.createElement(Mercado));
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Categoría: Acciones' }));
+      expect(await screen.findByRole('button', { name: /Cotización de ANT/i })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Cotización de SPX/i })).not.toBeInTheDocument();
+    } finally {
+      localStorage.removeItem('tec_data_custom_assets');
+    }
+  });
 });
 
 // ===========================================================================

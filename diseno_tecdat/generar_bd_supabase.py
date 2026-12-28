@@ -493,8 +493,47 @@ def pdf_bd_supabase():
                "desde <b>assets</b> y totalizan <b>ganancia_realizada</b>. Verificado en Supabase con sesión admin: 4 registros para "
                "«Cartera Inicial» (portfolio_id 2a028b9e-…), total +USD 18.460,00 tanto en /carteras como en /carteras/:id.", S_BODY))
     E.append(Spacer(1, 5*mm))
+
+    # ========== 10. CACHÉ COMPARTIDA DE HISTÓRICOS (S8_EXT3 / MIGRACIÓN 010) ==========
+    E.append(PageBreak())
+    E.append(P("10. Caché compartida de históricos · market_history_cache (S8_EXT3)", S_H1))
+    E.append(P("La extensión <b>S8_EXT3</b> (27/12/2026, T8.25/T8.26) incorpora la migración <b>tools/010_market_history_cache.sql</b> "
+               "y el módulo <b>app/src/lib/historyCacheServer.ts</b> para compartir series históricas entre los 4 proxies "
+               "(<i>alpha-history</i>, <i>twelve-history</i>, <i>nasdaq-history</i> y <i>finnhub-history</i>, con imports ESM <code>.js</code> "
+               "para Node26). La tabla <b>market_history_cache</b> complementa la ingesta de datos de mercado junto a <b>quotes</b> "
+               "sin sustituir la procedencia ni el estado de cada activo.", S_BODY))
+    cache_filas = [
+        ("Migración y módulo", "tools/010_market_history_cache.sql · app/src/lib/historyCacheServer.ts"),
+        ("Clave de registro", "Combinación única de proveedor (provider), símbolo y rango (1D, 1S, 1M, 1A, 5A)"),
+        ("Contenido", "Serie histórica en columna <b>jsonb</b> (puntos OHLC y metadatos del proveedor)"),
+        ("RLS de lectura", "SELECT público (consulta habilitada para el cliente anónimo/autenticado)"),
+        ("RLS de escritura", "Escritura restringida EXCLUSIVAMENTE a <b>SUPABASE_SERVICE_ROLE_KEY</b> mediante upsert "
+                             "<code>merge-duplicates</code> sobre la clave (proveedor, símbolo, rango); "
+                             "nunca se expone service_role al navegador (invariante I-02)"),
+        ("TTL", "6 horas; expirada la entrada se refresca desde el proveedor de la cascada"),
+        ("Degradación", "Silenciosa: si la tabla o la credencial de servicio no están disponibles, el proxy continúa sin caché compartida "
+                        "y mantiene su caché local/CDN, sin romper la respuesta"),
+        ("Activación pendiente", "Ejecutar el SQL 010 en Supabase y configurar <b>SUPABASE_SERVICE_ROLE_KEY</b> en Vercel; "
+                                 "hasta entonces la tabla/caché compartida no está activa"),
+    ]
+    data_cache = [[P("Aspecto", S_CELL_H), P("Definición y regla", S_CELL_H)]]
+    for asp, reg in cache_filas:
+        data_cache.append([P(asp, S_CELL_B), P(reg, S_CELL)])
+    E.append(tabla_estandar(data_cache, [4.2*cm, 12.8*cm]))
+    E.append(Spacer(1, 4*mm))
+    E.append(P("<b>Relación con la cascada de históricos (S8_EXT3):</b> los proxies consultan primero la caché compartida y, "
+               "si no hay entrada vigente (TTL 6 h), obtienen la serie del proveedor correspondiente y la guardan con upsert "
+               "<code>merge-duplicates</code>. Finnhub es la primera fuente para índices, materias primas y acciones "
+               "(con <code>FINNHUB_PROXIES</code> SPY/QQQ/SLV/CPER/USO), seguida de Nasdaq, Yahoo, Alpha Vantage y Twelve; "
+               "BTC/XAU se resuelven con Binance. La clave Finnhub actual carece de acceso a <code>/stock/candle</code> "
+               "(<code>403</code>), por lo que <code>/api/finnhub-history</code> devuelve <code>503</code> y cortocircuita la cascada.", S_BODY))
+    E.append(P("<b>Evidencia (27/12/2026):</b> Producción 14/14 <code>(Live)</code>; errores de API en primera carga reducidos "
+               "de ~20+ a 8 gracias a los breakers de 5 min; <code>/api/alpha-history/USO?range=1M</code> y "
+               "<code>/api/nasdaq-history/SPY?range=1M</code> (Preview) HTTP 200; <code>/api/twelve-history/USO</code> 429 "
+               "(cuota agotada). Detalle en <i>Sprint8_Acta_Execucion.md</i> §7 y <i>TABLA_ALINEACION_MD_PDF.md</i> §9.", S_BODY))
+    E.append(Spacer(1, 5*mm))
     E.append(HRFlowable(width="100%", thickness=1, color=TEC_BORD))
-    E.append(P("Fin del documento · Diseño de Base de Datos Supabase · Tec Data · v1.2 · 26 de diciembre de 2026", S_CAPTION))
+    E.append(P("Fin del documento · Diseño de Base de Datos Supabase · Tec Data · v1.3 · 27 de diciembre de 2026", S_CAPTION))
 
     doc.build(E)
     print("PDF generado:", path)

@@ -16,7 +16,7 @@ Este documento describe el procedimiento de despliegue y operaciones de la aplic
 ### 2.2 Arquitectura de la Aplicación
 - **Frontend:** React 19 + React Router 6 + Vite 7 + Tailwind CSS 4
 - **Backend:** Supabase (PostgreSQL + Auth + Realtime + Edge Functions)
-- **Datos de mercado:** Gold API, Binance WS, Twelve Data, Finnhub
+- **Datos de mercado:** Gold API, Binance WS, TradingView, Finnhub, Twelve Data, Alpha Vantage, Nasdaq (con caché compartida en Supabase)
 - **Enrutamiento:** SPA con React Router (rewrite en Vercel para rutas profundas)
 
 ---
@@ -36,11 +36,14 @@ Este documento describe el procedimiento de despliegue y operaciones de la aplic
 | Variable | Descripción |
 |----------|-------------|
 | `VITE_TWELVE_DATA_API_KEY` | Clave de Twelve Data (requiere licencia comercial) |
-| `VITE_ALPHA_VANTAGE_API_KEY` | Clave de Alpha Vantage |
+| `VITE_ALPHA_VANTAGE_API_KEY` | Clave de Alpha Vantage (interfaz de estado de fuentes) |
+| `ALPHA_VANTAGE_API_KEY` | Clave de Alpha Vantage **solo servidor** (`/api/alpha-history`) — Secret en Preview |
+| `FINNHUB_API_KEY` | Clave Finnhub **solo servidor** (alias de `VITE_FINNHUB_API_KEY`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Escritura de la caché compartida `market_history_cache` y persistencia en `quotes`; **nunca** con prefijo `VITE_` |
 | `MARKET_UPDATE_SECRET` | Secreto para endpoint de actualización de mercado (cron) |
 | `MARKET_WEBHOOK_SECRET` | Secreto para webhooks de proveedores de mercado |
 
-**Importante:** Ninguna de estas variables debe versionarse en Git. Configúralas en la consola de Vercel (Settings → Environment Variables).
+**Importante:** Ninguna de estas variables debe versionarse en Git. Configúralas en la consola de Vercel (Settings → Environment Variables). Las claves con prefijo `VITE_` se embeben en el bundle del navegador; las claves de servidor deben ir sin prefijo y como **Secret**.
 
 ### 3.4 Configuración de Variables en Vercel (Producción)
 
@@ -54,10 +57,23 @@ Para configurar las variables de entorno en Vercel:
    - `VITE_SUPABASE_ANON_KEY` — Clave anónima de Supabase
    - `VITE_FINNHUB_API_KEY` — Clave de API de Finnhub (acciones/índices)
    - `VITE_TWELVE_DATA_API_KEY` — Clave de Twelve Data (requiere licencia comercial)
-   - `VITE_ALPHA_VANTAGE_API_KEY` — Clave de Alpha Vantage
+   - `VITE_ALPHA_VANTAGE_API_KEY` — Clave de Alpha Vantage (cliente)
+   - `ALPHA_VANTAGE_API_KEY` — Clave de Alpha Vantage (servidor, Secret)
+   - `SUPABASE_SERVICE_ROLE_KEY` — Escritura de caché compartida (servidor, Secret)
    - `MARKET_UPDATE_SECRET` — Secreto para endpoint de actualización de mercado (cron)
    - `MARKET_WEBHOOK_SECRET` — Secreto para webhooks de proveedores de mercado
 5. Después de agregar cada variable, haz un **Redeploy** para aplicar los cambios
+
+### 3.5 Caché compartida de históricos y réplica a Preview (S8_EXT3)
+
+1. Ejecutar `tools/010_market_history_cache.sql` en el SQL Editor de Supabase (crea `market_history_cache` con RLS SELECT público; sin política INSERT para anon).
+2. Configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel (Production y Preview) y redesplegar.
+3. Para replicar variables de `app/.env` a Preview:
+   ```bash
+   cd app
+   npx vercel@latest env set --file .env --environment preview --force
+   ```
+4. Verificación: `GET /api/alpha-history/USO?range=1M` → `200`, `GET /api/finnhub-history/AAPL?range=1M` → `503` si el plan no incluye `/stock/candle`, `GET /api/quote/AAPL` → `200 Finnhub`.
 
 > ⚠️ **Advertencia de seguridad:** Nunca subas un archivo `.env` con valores reales al repositorio. El archivo `app/.env` está en `.gitignore` y solo debe usarse localmente.
 
@@ -109,7 +125,7 @@ Después de cada despliegue, verifica:
 
 | Endpoint | Frecuencia | Propósito |
 |----------|------------|-----------|
-| `/api/market-update` | Cada 15 minutos | Actualización de precios de mercado |
+| `/api/market-update` | Diario 06:00 UTC (`0 6 * * *`, `app/vercel.json`) | Actualización programada de precios de mercado |
 
 ### 5.2 Webhooks Configurados
 

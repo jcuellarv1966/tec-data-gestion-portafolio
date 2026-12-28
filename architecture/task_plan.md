@@ -673,7 +673,8 @@ Hardening y go-live definitivo: cerrar los requisitos no funcionales pendientes 
 |--------|--------|--------|--------|-------------------|
 | `S7_EXT` | 25/12/2026 | T7.14–T7.17 | ✅ Completado | ✅ Desplegado (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`) |
 | `S8_EXT` | 25–26/12/2026 | T8.1–T8.10 | ✅ Completado (local + Supabase) | ⏳ Pendiente redeploy |
-| `S8_EXT2` | 27/12/2026 | T8.11–T8.22 | ✅ Completado (`a4920ff`, `1f32d44` + fixes locales) | ⏳ Pendiente push y redeploy |
+| `S8_EXT2` | 27/12/2026 | T8.11–T8.22 | ✅ Completado (`a4920ff`, `1f32d44` + fixes locales) | ✅ Desplegado con `S8_EXT3` (§26) |
+| `S8_EXT3` | 27/12/2026 | T8.23–T8.30 | ✅ Completado y desplegado | ✅ Preview `dpl_7coVpFEF2eqRKEMzSATwzsYcb6q7` · Production `dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk`, `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX` |
 
 ---
 
@@ -738,3 +739,49 @@ Hardening y go-live definitivo: cerrar los requisitos no funcionales pendientes 
 - **RLS:** la lectura de `realized_pnl` requiere sesión con perfil `admin`/`gestor`/`analista` o propiedad de la cuenta (`a.client_id = auth.uid()`); sin sesión PostgREST responde `[]` sin error.
 - **Pendientes de limpieza:** retirar `console.log("DEBUG REALIZED PNL")` en `DetalleCartera.tsx` y corregir los tests preexistentes del selector jerárquico.
 - **Documentación alineada:** `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` (.pdf), `GO_LIVE_CHECKLIST_actualizado.md` (.pdf §9), `DOCUMENTOS_CONSOLIDADO.md` §14, `Ciclo_de_Sprints_TecData.pdf`, `Plan_Trabajo_TecData_Gestion_Integral.pdf`, `Diseño_Base_de_Datos_Supabase_TecData.pdf` y `Logica_de_Negocios_y_Reglas_TecData.pdf`.
+
+---
+
+## 26. Extensión `S8_EXT3` — Resiliencia histórica, caché compartida y filtro dinámico de acciones (27/12/2026)
+
+**Estado:** ✅ COMPLETADO Y DESPLEGADO (Preview + Production)  
+**Origen:** Continuación de `S8_EXT2` (`T8.11–T8.22`) para acotar los errores de API en la primera carga, proteger las cuotas de proveedores históricos por visitante y corregir la exclusión de activos manuales/Supabase en el filtro «Acciones» y en la caché de cotizaciones  
+**Sprints de origen:** S5 (RF-01, RF-10), S6 (RF-03), S7 (RF-02, RNF-03, RNF-05) · **ADR:** ADR-05 §7, ADR-06 §7  
+**Despliegues:** Preview `dpl_7coVpFEF2eqRKEMzSATwzsYcb6q7` (y posteriores) · Production `dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk`, `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX` → https://tec-data-gestion-portafolio-r1ym.vercel.app
+
+### 26.1 Tareas ejecutadas (`S8_EXT3`)
+
+| ID | Sprint origen | RF/RNF | Descripción | Archivos | Estado |
+|----|---------------|--------|-------------|----------|--------|
+| **T8.23** | S7 | RF-02, RNF-03 | Nuevo proxy de velas Finnhub `/stock/candle` por rango (`1D`=15min, `1S`=60min, `1M`=D, `1A`=D, `5A`=W), caché memoria 5 min + CDN `Cache-Control: public, s-maxage=300, stale-while-revalidate=600`, circuit breaker servidor ante `403`/`429` → `503 unavailable`. La clave actual no incluye `/stock/candle` (`403 You don't have access to this resource`), por lo que hoy devuelve `503` y actúa solo como cortocircuito sin entregar velas | `app/api/finnhub-history/[symbol].ts` *(nuevo)*, `app/vite.config.ts` (middleware `/api/finnhub-history`) | ✅ Completado (limitado por plan Finnhub) |
+| **T8.24** | S7 | RNF-03 | Finnhub como primera fuente para acciones/ETFs y `FINNHUB_PROXIES` (SPY/QQQ/SLV/CPER/USO); breakers `finnhubBlockedUntil` y `nasdaqBlockedUntil` (5 min ante `502`/`503`); `histFailAt` 15 s → 60 s; `limpiarCacheHistoricos()` reinicia ambos. Cascada: BTC/XAU→Binance; índices/materias→Finnhub proxy→Nasdaq proxy→Yahoo→Alpha→Twelve; acciones→Finnhub→Nasdaq→Yahoo→Alpha→Twelve | `app/src/hooks/useHistoricalData.ts` | ✅ Completado |
+| **T8.25** | S7 | RNF-03, RNF-05 | Tabla Supabase `market_history_cache` con clave `provider\|símbolo\|rango`, payload `jsonb`, RLS con SELECT público (`anon`/`authenticated`) y escritura SOLO con `SUPABASE_SERVICE_ROLE_KEY` (upsert `merge-duplicates`), TTL 6 h y degradación silenciosa si falta tabla o clave. Pendiente: ejecutar el SQL y configurar la clave en Vercel | `tools/010_market_history_cache.sql` *(nuevo)*, `app/src/lib/historyCacheServer.ts` *(nuevo)* | ✅ Completado en código · ⏳ activación pendiente |
+| **T8.26** | S7 | RNF-03 | Los proxies leen primero la caché compartida y guardan el payload tras respuesta válida, evitando consumir cuota de Alpha Vantage (25 req/día) y Twelve Data (800 créditos/día) por visitante; import ESM con extensión `.js` (`../../src/lib/historyCacheServer.js`) para Node26 de Vercel Functions | `app/api/alpha-history/[symbol].ts`, `app/api/twelve-history/[symbol].ts`, `app/api/nasdaq-history/[symbol].ts`, `app/api/finnhub-history/[symbol].ts` | ✅ Completado |
+| **T8.27** | S6 | RF-03 | Filtro «Acciones» dinámico (`!a.simbolo.includes('/') && !['SPX','IXIC'].includes(a.simbolo)`) en lugar de lista fija de 7 símbolos; incluye ANT (Anthropic) y SHOP (Shopify) procedentes de Supabase `assets` | `app/src/components/pages/Mercado.tsx` | ✅ Completado |
+| **T8.28** | S5 | RF-01, RF-10 | Helper `conCustoms(base)` fusiona los activos manuales/Supabase en el estado inicial, en cache hits y al construir snapshots, evitando que ANT/SHOP desaparezcan cuando la caché de 14 activos semilla está fresca | `app/src/hooks/useLiveMarketData.ts` | ✅ Completado |
+| **T8.29** | S7 | RF-03, RNF-03 | Pruebas nuevas: `useHistoricalData.test.ts` (+3: Finnhub primero, breaker Finnhub, breaker Nasdaq), `historyCacheServer.test.ts` (+4, nuevo), `pages_sprint6_coverage.test.tsx` (+1: ANT en categoría Acciones). Total: **16 archivos, 155 passed \| 5 skipped** | `app/src/hooks/useHistoricalData.test.ts`, `app/src/lib/historyCacheServer.test.ts` *(nuevo)*, `app/src/components/pages/pages_sprint6_coverage.test.tsx` | ✅ Completado |
+| **T8.30** | S7 | RNF-03, RNF-05 | Replicación de 6 variables a Preview desde `app/.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_FINNHUB_API_KEY`, `VITE_TWELVE_DATA_API_KEY`, `VITE_ALPHA_VANTAGE_API_KEY`, `ALPHA_VANTAGE_API_KEY` como Secret), adición de `ALPHA_VANTAGE_API_KEY` a `app/.env` y redespliegue Preview + Production | `app/.env`, Vercel (Preview/Production) | ✅ Completado |
+
+### 26.2 Verificación (`S8_EXT3`)
+
+| Verificación | Resultado | Evidencia |
+|--------------|-----------|-----------|
+| `/mercado` en Production | **14/14 `(Live)`** | Navegador real sobre `https://tec-data-gestion-portafolio-r1ym.vercel.app` |
+| Catálogo Supabase y filtro «Acciones» | **16 activos** → «Todos» 16, «Acciones» 9 (ANT y SHOP visibles); ANT `live 157,14 · Twelve Data (Live)` | `Mercado.tsx` + `useLiveMarketData.ts` (`conCustoms`) en Production (`dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX`) |
+| Errores de API en primera carga | Reducidos de **~20+ a 8**: `Nasdaq 502` y `Finnhub 503` acotados a 2 del primer lote paralelo por los breakers | `useHistoricalData.ts`, `useHistoricalData.test.ts` |
+| `/api/alpha-history/USO?range=1M` | **HTTP 200 real** | Smoke test en Production |
+| `/api/nasdaq-history/SPY?range=1M` | **HTTP 200 real** | Smoke test en Preview |
+| `/api/twelve-history/USO` | **HTTP 429** (cuota diaria agotada) | Smoke test; refuerza la necesidad de caché compartida |
+| `/api/finnhub-history/[symbol]` | **HTTP 503 `unavailable`** por `403 You don't have access to this resource` del plan Finnhub actual | Circuit breaker servidor (cortocircuito, sin velas) |
+| Build, tipado y pruebas | `npx vercel build --yes --environment preview` limpio · `tsc --noEmit` **0 errores** en archivos nuevos/modificados · `npx vitest run` **155 passed \| 5 skipped** (16 archivos) | CLI local |
+
+### 26.3 Pendientes y limitaciones
+
+1. **Activar la caché compartida:** ejecutar `tools/010_market_history_cache.sql` en Supabase y configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel; hasta entonces `historyCacheServer.ts` degrada silenciosamente y los proxies no comparten respuestas.
+2. **Plan Finnhub:** la clave actual no habilita `/stock/candle` (`403`); `/api/finnhub-history` solo actúa como cortocircuito (`503`) y no entrega velas hasta mejorar el plan.
+3. **Cuotas de proveedores:** Alpha Vantage (25 req/día) y Twelve Data (800 créditos/día) siguen expuestos a pasos sin caché compartida (`429` ya observado en `/api/twelve-history/USO`).
+4. Los bloqueos de go-live previos (RNF-11 contrato Twelve Data, firma del checklist, rotación de claves `VITE_*`) se mantienen sin cambios (§22.3, ADR-06 §7).
+
+---
+
+**Fin de la sección 26 · Tec Data · 27 de diciembre de 2026**

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   generarSerieHistorica,
   obtenerPuntosSparkline,
@@ -136,5 +136,84 @@ describe('serieDesdePuntos y reescalarSerie (fuentes reales)', () => {
     expect(velas.length).toBe(2);
     expect(velas[0]).toEqual({ fecha: 'a', open: 9, high: 15, low: 8, close: 14 });
     expect(velas[1]).toEqual({ fecha: 'c', open: 14, high: 16, low: 11, close: 12 });
+  });
+});
+
+const respuestaFetch = (status: number, body: unknown = {}) =>
+  Promise.resolve({
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  } as unknown as Response);
+
+describe('fetchSerieReal — Finnhub primero y circuit breakers (mitigación 502/429)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('usa Finnhub como primera fuente para acciones sin llamar a Nasdaq', async () => {
+    vi.resetModules();
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', (input: string) => {
+      urls.push(input);
+      if (input.startsWith('/api/finnhub-history/')) {
+        return respuestaFetch(200, {
+          points: [
+            { fecha: '2026-12-01T00:00:00.000Z', precio: 100, open: 99, high: 101, low: 98 },
+            { fecha: '2026-12-02T00:00:00.000Z', precio: 110, open: 100, high: 111, low: 99 },
+          ],
+        });
+      }
+      return respuestaFetch(404);
+    });
+    const { fetchSerieReal } = await import('./useHistoricalData');
+    const serie = await fetchSerieReal('AAPL', '1M');
+
+    expect(serie?.fuente).toBe('real');
+    expect(serie?.proveedorHistorico).toBe('Finnhub');
+    expect(serie?.precioActual).toBe(110);
+    expect(urls.some((u) => u.includes('/api/finnhub-history/AAPL?range=1M'))).toBe(true);
+    expect(urls.some((u) => u.includes('/api/nasdaq-history/'))).toBe(false);
+  });
+
+  it('abre circuit breaker de Finnhub ante 503 y no lo reintenta para otros símbolos', async () => {
+    vi.resetModules();
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', (input: string) => {
+      urls.push(input);
+      if (input.startsWith('/api/finnhub-history/')) return respuestaFetch(503, { code: 'unavailable' });
+      if (input.startsWith('/api/nasdaq-history/')) {
+        return respuestaFetch(200, {
+          points: [
+            { fecha: '2026-12-01T00:00:00.000Z', precio: 200, open: 199, high: 201, low: 198 },
+            { fecha: '2026-12-02T00:00:00.000Z', precio: 210, open: 200, high: 211, low: 199 },
+          ],
+        });
+      }
+      return respuestaFetch(404);
+    });
+    const { fetchSerieReal } = await import('./useHistoricalData');
+    await fetchSerieReal('AAPL', '1M');
+    await fetchSerieReal('MSFT', '1M');
+
+    expect(urls.filter((u) => u.startsWith('/api/finnhub-history/')).length).toBe(1);
+    expect(urls.filter((u) => u.startsWith('/api/nasdaq-history/')).length).toBe(2);
+  });
+
+  it('abre circuit breaker de Nasdaq ante 502 y no repite el fallo en cascada', async () => {
+    vi.resetModules();
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', (input: string) => {
+      urls.push(input);
+      if (input.startsWith('/api/finnhub-history/')) return respuestaFetch(503, { code: 'unavailable' });
+      if (input.startsWith('/api/nasdaq-history/')) return respuestaFetch(502, { error: 'Bad Gateway' });
+      return respuestaFetch(404);
+    });
+    const { fetchSerieReal } = await import('./useHistoricalData');
+    await fetchSerieReal('AAPL', '1M');
+    await fetchSerieReal('MSFT', '1M');
+
+    expect(urls.filter((u) => u.startsWith('/api/nasdaq-history/')).length).toBe(1);
   });
 });

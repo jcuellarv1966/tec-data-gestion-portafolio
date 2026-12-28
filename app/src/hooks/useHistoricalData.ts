@@ -290,9 +290,12 @@ const NASDAQ_PROXIES: Record<string, { symbol: string; assetclass: 'stocks' | 'e
   'WTI/USD': { symbol: 'USO', assetclass: 'etf', label: 'Nasdaq (proxy USO)' },
 };
 
-// Timeout corto para fuentes históricas (6s) y pausa automática si Twelve Data,
-// Yahoo o Alpha Vantage devuelven 429/503 para evitar retrasos y agotamiento de cuota.
+// Timeout corto para fuentes históricas (6s) y pausa automática si Finnhub,
+// Nasdaq, Twelve Data, Yahoo o Alpha Vantage fallan para evitar ráfagas de
+// peticiones y agotamiento de cuota desde IPs de servidor.
 const HIST_FETCH_TIMEOUT_MS = 6000;
+let finnhubBlockedUntil = 0;
+let nasdaqBlockedUntil = 0;
 let twelveBlockedUntil = 0;
 let yahooBlockedUntil = 0;
 let alphaBlockedUntil = 0;
@@ -301,10 +304,22 @@ let alphaBlockedUntil = 0;
 export function limpiarCacheHistoricos(): void {
   histCache.clear();
   histFailAt.clear();
+  finnhubBlockedUntil = 0;
+  nasdaqBlockedUntil = 0;
   twelveBlockedUntil = 0;
   yahooBlockedUntil = 0;
   alphaBlockedUntil = 0;
 }
+
+// ETFs en Finnhub como proxy de historia real para índices y materias primas;
+// la serie se ancla al precio en vivo de la tarjeta (Gold API / TradingView).
+const FINNHUB_PROXIES: Record<string, { symbol: string; label: string }> = {
+  SPX: { symbol: 'SPY', label: 'Finnhub (proxy SPY)' },
+  IXIC: { symbol: 'QQQ', label: 'Finnhub (proxy QQQ)' },
+  'XAG/USD': { symbol: 'SLV', label: 'Finnhub (proxy SLV)' },
+  'HG/USD': { symbol: 'CPER', label: 'Finnhub (proxy CPER)' },
+  'WTI/USD': { symbol: 'USO', label: 'Finnhub (proxy USO)' },
+};
 
 const ALPHA_PROXIES: Record<string, { symbol: string; label: string }> = {
   SPX: { symbol: 'SPY', label: 'Alpha Vantage (proxy SPY)' },
@@ -355,6 +370,52 @@ async function serieDesdeAlphaVantage(
   return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos, 'real', label) : null;
 }
 
+/**
+ * Serie histórica vía Finnhub Stock Candles (proxy serverless /api/finnhub-history).
+ * Si el plan no incluye velas o la cuota se agota (403/429/503), abre un
+ * circuit breaker de 5 min para no repetir el fallo por cada símbolo/rango.
+ */
+async function serieDesdeFinnhub(
+  simbolo: string,
+  rango: SerieHistorica['rango'],
+  nombre: string,
+  finnhubSymbol: string,
+  label: string,
+): Promise<SerieHistorica | null> {
+  if (Date.now() < finnhubBlockedUntil) return null;
+  const res = await fetch(
+    `/api/finnhub-history/${encodeURIComponent(finnhubSymbol)}?range=${rango}`,
+    { signal: AbortSignal.timeout(HIST_FETCH_TIMEOUT_MS) },
+  ).catch(() => null);
+  if (!res) return null;
+  if (res.status === 403 || res.status === 429 || res.status === 503) {
+    finnhubBlockedUntil = Date.now() + 5 * 60 * 1000;
+    return null;
+  }
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  const rawPoints: any[] = Array.isArray(data?.points) ? data.points : [];
+  if (rawPoints.length < 2) return null;
+  const puntos: PuntoHistorico[] = rawPoints
+    .map((p: any): PuntoHistorico | null => {
+      const precio = Number(p?.precio);
+      const d = p?.fecha ? new Date(p.fecha) : null;
+      if (!Number.isFinite(precio) || precio <= 0 || !d || Number.isNaN(d.getTime())) return null;
+      const open = Number(p?.open);
+      const high = Number(p?.high);
+      const low = Number(p?.low);
+      return {
+        fecha: d.toISOString(),
+        precio,
+        open: Number.isFinite(open) && open > 0 ? open : precio,
+        high: Number.isFinite(high) && high > 0 ? high : precio,
+        low: Number.isFinite(low) && low > 0 ? low : precio,
+      };
+    })
+    .filter((p): p is PuntoHistorico => p !== null);
+  return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos, 'real', label) : null;
+}
+
 async function serieDesdeNasdaq(
   simbolo: string,
   rango: SerieHistorica['rango'],
@@ -363,11 +424,17 @@ async function serieDesdeNasdaq(
   assetclass: 'stocks' | 'etf' | 'index',
   label: string,
 ): Promise<SerieHistorica | null> {
+  if (Date.now() < nasdaqBlockedUntil) return null;
   const res = await fetch(
     `/api/nasdaq-history/${encodeURIComponent(nasdaqSymbol)}?range=${rango}&assetclass=${assetclass}`,
     { signal: AbortSignal.timeout(HIST_FETCH_TIMEOUT_MS) },
   ).catch(() => null);
-  if (!res?.ok) return null;
+  if (!res) return null;
+  if (res.status === 502 || res.status === 503) {
+    nasdaqBlockedUntil = Date.now() + 5 * 60 * 1000;
+    return null;
+  }
+  if (!res.ok) return null;
   const data = await res.json().catch(() => null);
   const rawPoints: any[] = Array.isArray(data?.points) ? data.points : [];
   if (rawPoints.length < 2) return null;
@@ -507,8 +574,8 @@ async function serieDesdeYahoo(
  * Obtiene la serie histórica REAL con fuentes rápidas primero y respaldos
  * con circuit breaker para no agotar cuotas de Twelve Data, Yahoo ni Alpha Vantage:
  *   - BTC/USD, XAU/USD: Binance (directo, ilimitado) -> Yahoo
- *   - SPX, IXIC, XAG/USD, HG/USD, WTI/USD: Nasdaq ETF proxy -> Yahoo -> Alpha Vantage proxy -> Twelve
- *   - Acciones / manuales: Nasdaq -> Yahoo -> Alpha Vantage -> Twelve Data
+ *   - SPX, IXIC, XAG/USD, HG/USD, WTI/USD: Finnhub ETF proxy -> Nasdaq ETF proxy -> Yahoo -> Alpha Vantage proxy -> Twelve
+ *   - Acciones / manuales: Finnhub -> Nasdaq -> Yahoo -> Alpha Vantage -> Twelve Data
  */
 async function obtenerSerieConRespaldo(
   simbolo: string,
@@ -527,9 +594,14 @@ async function obtenerSerieConRespaldo(
     return serieDesdeYahoo(YAHOO_SYMBOLS[simbolo], rango, simbolo, nombre);
   }
 
-  // 2) Índices y materias primas: Nasdaq ETF proxy -> Yahoo -> Alpha Vantage proxy -> Twelve
+  // 2) Índices y materias primas: Finnhub ETF proxy -> Nasdaq ETF proxy -> Yahoo -> Alpha -> Twelve
   const proxy = NASDAQ_PROXIES[simbolo];
   if (proxy) {
+    const fhProxy = FINNHUB_PROXIES[simbolo];
+    if (fhProxy) {
+      const f = await serieDesdeFinnhub(simbolo, rango, nombre, fhProxy.symbol, fhProxy.label);
+      if (f) return f;
+    }
     const n = await serieDesdeNasdaq(simbolo, rango, nombre, proxy.symbol, proxy.assetclass, proxy.label);
     if (n) return n;
     const y = await serieDesdeYahoo(YAHOO_SYMBOLS[simbolo] ?? simbolo, rango, simbolo, nombre);
@@ -545,8 +617,10 @@ async function obtenerSerieConRespaldo(
     return null;
   }
 
-  // 3) Acciones (y tickers personalizados): Nasdaq -> Yahoo -> Alpha Vantage -> Twelve
+  // 3) Acciones (y tickers personalizados): Finnhub -> Nasdaq -> Yahoo -> Alpha -> Twelve
   if (!simbolo.includes('/') && !simbolo.startsWith('^')) {
+    const f = await serieDesdeFinnhub(simbolo, rango, nombre, simbolo, 'Finnhub');
+    if (f) return f;
     const n = await serieDesdeNasdaq(simbolo, rango, nombre, simbolo, 'stocks', 'Nasdaq');
     if (n) return n;
   }
@@ -573,9 +647,9 @@ export function fetchSerieReal(
   if (cacheada && Date.now() - cacheada.ts < HIST_CACHE_TTL_MS) {
     return Promise.resolve(cacheada.serie);
   }
-  // Enfriamiento breve tras fallo para no reintentar en ráfaga
+  // Enfriamiento tras fallo para no reintentar en ráfaga (ni en otros rangos)
   const ultimoFallo = histFailAt.get(clave);
-  if (ultimoFallo && Date.now() - ultimoFallo < 15000) {
+  if (ultimoFallo && Date.now() - ultimoFallo < 60000) {
     return Promise.resolve(null);
   }
   const enVuelo = histInFlight.get(clave);

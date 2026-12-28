@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { guardarHistoricoCompartido, leerHistoricoCompartido } from '../../src/lib/historyCacheServer.js';
 
 /**
  * Proxy serverless a Alpha Vantage para series históricas OHLC reales.
@@ -21,7 +22,9 @@ interface Punto {
   low: number;
 }
 
-const memCache = new Map<string, { payload: { symbol: string; range: Rango; provider: string; points: Punto[] }; ts: number }>();
+type PayloadSerie = { symbol: string; range: Rango; provider: string; points: Punto[] };
+
+const memCache = new Map<string, { payload: PayloadSerie; ts: number }>();
 let blockedUntil = 0;
 
 function parseSeriesObj(series: Record<string, Record<string, string>>, isIntraday: boolean): Punto[] {
@@ -101,6 +104,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     return;
   }
 
+  // Caché compartida en Supabase: evita gastar la cuota de 25 req/día por visitante.
+  const compartido = await leerHistoricoCompartido<PayloadSerie>('alpha-vantage', `${symbol}|${range}`, ttlMs);
+  if (compartido) {
+    memCache.set(cacheKey, { payload: compartido, ts: Date.now() });
+    res
+      .status(200)
+      .setHeader('Content-Type', 'application/json')
+      .setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400')
+      .json(compartido);
+    return;
+  }
+
   if (Date.now() < blockedUntil) {
     res.status(429).json({ error: 'Alpha Vantage en pausa temporal por límite de cuota.', code: 'rate_limited' });
     return;
@@ -167,6 +182,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
 
     const payload = { symbol, range, provider: 'Alpha Vantage', points };
     memCache.set(cacheKey, { payload, ts: Date.now() });
+    await guardarHistoricoCompartido('alpha-vantage', `${symbol}|${range}`, payload);
     res
       .status(200)
       .setHeader('Content-Type', 'application/json')

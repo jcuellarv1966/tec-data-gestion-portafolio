@@ -240,14 +240,18 @@ export function guardarCustomAsset(nuevo: ActivoCustomInput): ActivoCustomInput[
   return actualizados;
 }
 
+/** Fusiona el catálogo base con los activos manuales/Supabase guardados. */
+function conCustoms(base: ActivoReal[]): ActivoReal[] {
+  const customs = leerCustomAssets()
+    .map(activoRealDesdeCustom)
+    .filter((c) => !base.some((b) => b.simbolo === c.simbolo));
+  return [...base, ...customs];
+}
+
 export function useLiveMarketData() {
-  const [activos, setActivos] = useState<ActivoReal[]>(() => {
-    const base = cachedLiveActivos ?? leerActivosPersistidos() ?? INITIAL_ACTIVOS;
-    const customs = leerCustomAssets()
-      .map(activoRealDesdeCustom)
-      .filter((c) => !base.some((b) => b.simbolo === c.simbolo));
-    return [...base, ...customs];
-  });
+  const [activos, setActivos] = useState<ActivoReal[]>(() =>
+    conCustoms(cachedLiveActivos ?? leerActivosPersistidos() ?? INITIAL_ACTIVOS),
+  );
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [ultimaSincronizacion, setUltimaSincronizacion] = useState<string>('Hace un momento');
@@ -473,7 +477,9 @@ export function useLiveMarketData() {
       // carga fallida/mock (p. ej. escrita por una versión anterior); no
       // servirla como fresca, ir a la red.
       if (datosCache && datosCache.some((a) => a.proveedor.includes('(Live)'))) {
-        if (montadoRef.current) setActivos(datosCache);
+        // Re-fusionar activos manuales/Supabase: el snapshot cacheado solo
+        // contiene el catálogo semilla y no debe borrarlos en un cache hit.
+        if (montadoRef.current) setActivos(conCustoms(datosCache));
         return;
       }
     }
@@ -481,7 +487,7 @@ export function useLiveMarketData() {
     setLoading(true);
     setError(null);
     inFlightLivePrices = (async (): Promise<ActivoReal[]> => {
-      const base = cachedLiveActivos ?? activosRef.current;
+      const base = conCustoms(cachedLiveActivos ?? activosRef.current);
       const updatedActivos = [...base];
       let huboDatosEnVivo = false;
       const tvMetalChanges = new Map<string, number>();

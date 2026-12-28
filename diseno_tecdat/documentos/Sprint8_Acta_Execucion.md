@@ -1,9 +1,9 @@
 # Sprint 8 · Acta de Ejecución — Carteras con datos reales, precio medio ponderado (trigger 008) y UX jerárquica
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros
-**Fecha:** 25 de diciembre de 2026 · ampliación 26 de diciembre de 2026
-**Tipo:** Extensión post-cierre (S8_EXT), posterior a la extensión post-Sprint 7 (T7.14–T7.17)
-**Estado:** ✅ Ejecutado en código local y en Supabase (migración 008, limpieza de legacy y verificación de `realized_pnl` aplicadas por el usuario). Redespliegue a producción pendiente.
+**Fecha:** 25 de diciembre de 2026 · ampliación 26 y 27 de diciembre de 2026 (`S8_EXT3`)
+**Tipo:** Extensión post-cierre (`S8_EXT` → `S8_EXT2` → `S8_EXT3`), posterior a la extensión post-Sprint 7 (T7.14–T7.17)
+**Estado:** ✅ Ejecutado en código local, Supabase (migración 008, limpieza de legacy y verificación de `realized_pnl`) y Vercel (Production 14/14 `(Live)`, Preview con 6 variables). Pendiente activar caché compartida `market_history_cache` (SQL 010 + `SUPABASE_SERVICE_ROLE_KEY`) y contrato/factura Twelve Data (RNF-11).
 
 ---
 
@@ -95,4 +95,47 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 
 ---
 
-**Fin del documento · Sprint 8 · Acta de Ejecución · Tec Data · v1.2 · 27 de diciembre de 2026**
+---
+
+## 7. Extensión `S8_EXT3` (27/12/2026) — Resiliencia de históricos, caché compartida y filtro dinámico de acciones
+
+Continuación de `S8_EXT2` (`T8.11–T8.22`). Objetivo: reducir los errores de API en primera carga, compartir históricos entre proveedores y reflejar con exactitud el catálogo de acciones de Supabase.
+
+### 7.1. Tareas `T8.23–T8.30`
+
+| ID | Sprint · RF/RNF | Archivo(s) | Cambio y resultado |
+|----|-----------------|------------|--------------------|
+| T8.23 | S7 · RF-02/RNF-03 | `app/api/finnhub-history/[symbol].ts` *(nuevo)* · `app/vite.config.ts` | Proxy velas Finnhub `/stock/candle` (1D=15min, 1S=60min, 1M=D, 1A=D, 5A=W), caché memoria 5 min + CDN `s-maxage=300, stale-while-revalidate=600`, breaker 403/429 → 503. **Limitación:** la clave Finnhub actual no tiene acceso a candles (`403 You don't have access to this resource`); hoy devuelve 503 y solo cortocircuita la cascada. |
+| T8.24 | S7 · RNF-03 | `app/src/hooks/useHistoricalData.ts` | Finnhub primera fuente + `FINNHUB_PROXIES` (SPY/QQQ/SLV/CPER/USO), `finnhubBlockedUntil`/`nasdaqBlockedUntil` 5 min ante 502/503, `histFailAt` 15s→60s, `limpiarCacheHistoricos()` reinicia breakers. Cascada: BTC/XAU→Binance; índices/materias→Finnhub→Nasdaq→Yahoo→Alpha→Twelve; acciones→Finnhub→Nasdaq→Yahoo→Alpha→Twelve. |
+| T8.25 | S7 · RNF-03/RNF-05 | `tools/010_market_history_cache.sql` *(nuevo)* · `app/src/lib/historyCacheServer.ts` *(nuevo)* | Supabase `market_history_cache` (clave `provider`/símbolo/rango, `jsonb`, RLS SELECT público, escritura SOLO `SUPABASE_SERVICE_ROLE_KEY` upsert `merge-duplicates`, TTL 6 h, degradación silenciosa). **Pendiente activar:** ejecutar SQL + configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel. |
+| T8.26 | S7 · RNF-03 | `alpha-history`, `twelve-history`, `nasdaq-history`, `finnhub-history` | Los 4 proxies leen/guardan caché compartida; import ESM con `.js` para Node26. |
+| T8.27 | S6 · RF-03 | `app/src/components/pages/Mercado.tsx` | Filtro «Acciones» dinámico (`!simbolo.includes('/') && !['SPX','IXIC'].includes(simbolo)`), incluye ANT (Anthropic) y SHOP (Shopify) de Supabase `assets`. |
+| T8.28 | S5 · RF-01/RF-10 | `app/src/hooks/useLiveMarketData.ts` | Helper `conCustoms()` preserva activos manuales/Supabase en cache hits y snapshots. |
+| T8.29 | S7 · QA | `useHistoricalData.test.ts`, `historyCacheServer.test.ts` *(nuevo)*, `pages_sprint6_coverage.test.tsx` | +8 tests (3 + 4 + 1); total **16 archivos · 155 passed \| 5 skipped**. |
+| T8.30 | S7 · Despliegue | `app/.env` · Vercel | Preview con 6 variables (5 Config + `ALPHA_VANTAGE_API_KEY` Secret); `ALPHA_VANTAGE_API_KEY` añadida a `app/.env`; Production `dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk` y `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX`; alias `https://tec-data-gestion-portafolio-r1ym.vercel.app`. |
+
+### 7.2. Verificación ejecutada
+
+| Prueba | Resultado |
+|--------|-----------|
+| Producción 14/14 `(Live)` y catálogo | ✅ «Todos» 16 y «Acciones» 9 con ANT `live 157,14 · Twelve Data (Live)` (y SHOP) |
+| Errores de API en primera carga | ✅ De ~20+ a **8**: los breakers acotan los 502/503 a 2 del primer lote |
+| `/api/alpha-history/USO?range=1M` | ✅ **HTTP 200** |
+| `/api/nasdaq-history/SPY?range=1M` (Preview) | ✅ **HTTP 200** |
+| `/api/twelve-history/USO` | ⚠️ **429** (cuota agotada) |
+| `/api/finnhub-history` | ⚠️ **503**: clave Finnhub sin acceso a `/stock/candle` (`403`); cortocircuita la cascada |
+| `vercel build` · `tsc --noEmit` · `vitest` | ✅ build limpio · 0 errores en archivos tocados · **155 passed \| 5 skipped** (16 archivos, +8 tests) |
+
+### 7.3. Pendientes activos
+
+| Pendiente | Origen | Condición |
+|-----------|--------|-----------|
+| Ejecutar `tools/010_market_history_cache.sql` | T8.25 | Requerido para crear `market_history_cache` y sus políticas RLS |
+| Configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel | T8.25 | Sin ella la caché compartida degrada silenciosamente (solo lectura pública) |
+| Clave Finnhub con acceso a `/stock/candle` | T8.23 | Hoy `/api/finnhub-history` devuelve `503` (`403 You don't have access to this resource`) |
+| Cuota de Twelve Data | T8.30 | `/api/twelve-history/USO` devuelve `429` (queda como último respaldo) |
+| Contrato/factura Twelve Data | RNF-11 | Sigue bloqueando el go-live definitivo |
+
+---
+
+**Fin del documento · Sprint 8 · Acta de Ejecución · Tec Data · v1.3 · 27 de diciembre de 2026**

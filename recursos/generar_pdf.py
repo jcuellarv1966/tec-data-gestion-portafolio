@@ -681,6 +681,7 @@ story.append(tbl(
         ["S6", "13–14", "Reportes, alertas y CRM", "PDF/CSV, alertas, notificaciones y módulo de leads", "18"],
         ["S7", "15–16", "Hardening y despliegue", "Pentest, UAT, carga, producción, documentación y capacitación", "17"],
         ["S8 (ext. post-cierre)", "17–18", "Carteras con datos reales, precio medio ponderado y P&L realizado", "Selector Cliente→Cartera, totales Valor Total/P&L, corrección centavos→USD, trigger 008 en BD, seed por cliente y limpieza de legacy, historial de Ganancias Realizadas en /carteras y /carteras/:id", "24"],
+        ["S8_EXT3 (27/12/2026)", "27/12", "Resiliencia histórica, caché compartida y filtro dinámico de acciones", "Proxy velas Finnhub con breaker 403/429→503, Finnhub primera fuente y breakers de 5 min, caché Supabase market_history_cache (TTL 6 h) en los 4 proxies históricos, filtro «Acciones» dinámico con ANT/SHOP, conCustoms() y 6 variables en Preview/Production", "—"],
     ],
     [1.5 * cm, 1.9 * cm, 3.9 * cm, 7.5 * cm, CONTENT_W - 14.8 * cm], aligns={4}))
 story.append(p(
@@ -690,6 +691,39 @@ story.append(p(
     "la integración del historial de <b>Ganancias Realizadas</b> (<i>realized_pnl</i>, migraciones 008/009) en "
     "<i>/carteras</i> y <i>/carteras/:id</i>, filtrado por <i>portfolio_id</i> y protegido por RLS (T8.9–T8.10). "
     "Detalle, mapeo por sprint de origen y evidencia en <i>Sprint8_Acta_Execucion.md</i> (acta S8_EXT del Ciclo de Sprints)."))
+story.append(p(
+    "Extensión Sprint 8 · tercera continuación (S8_EXT3, 27/12/2026): sobre S8_EXT2 (T8.11–T8.22) se reforzó la "
+    "resiliencia de los históricos, la protección de cuotas y la conservación de activos manuales (T8.23–T8.30). "
+    "Se incorporó el proxy de velas <font face='Courier'>app/api/finnhub-history/[symbol].ts</font> con caché "
+    "memoria y CDN de 5 min y breaker <font face='Courier'>403/429 → 503</font> (la clave vigente no habilita "
+    "<font face='Courier'>/stock/candle</font> y devuelve <font face='Courier'>403</font>), y Finnhub pasó a ser "
+    "la primera fuente en <font face='Courier'>useHistoricalData.ts</font> con breakers "
+    "<font face='Courier'>finnhubBlockedUntil</font> / <font face='Courier'>nasdaqBlockedUntil</font> de 5 min y "
+    "<font face='Courier'>histFailAt</font> de 15 s a 60 s (T8.23–T8.24). Se creó la caché compartida Supabase "
+    "<font face='Courier'>market_history_cache</font> (TTL 6 h, SELECT público por RLS, escritura solo con "
+    "<font face='Courier'>SUPABASE_SERVICE_ROLE_KEY</font>, degradación silenciosa; T8.25) y se integró en los "
+    "cuatro proxies históricos <font face='Courier'>alpha</font>, <font face='Courier'>twelve</font>, "
+    "<font face='Courier'>nasdaq</font> y <font face='Courier'>finnhub</font> (T8.26). El filtro «Acciones» de "
+    "<font face='Courier'>Mercado.tsx</font> pasó a ser dinámico e incluye ANT y SHOP desde Supabase (T8.27 · RF-03), "
+    "mientras <font face='Courier'>conCustoms()</font> preserva los activos manuales en los aciertos de caché "
+    "(T8.28 · RF-01/RF-10). Verificación: Producción 14/14 <i>(Live)</i>; «Todos» 16 y «Acciones» 9 con ANT "
+    "<i>live 157,14 · Twelve Data (Live)</i>; errores de API en primera carga reducidos de ~20+ a 8 por los "
+    "breakers; <font face='Courier'>vercel build</font> limpio y <b>155 passed | 5 skipped</b> (16 archivos, +8 "
+    "tests; T8.29). Despliegue con 6 variables en Preview (5 Config + <font face='Courier'>ALPHA_VANTAGE_API_KEY"
+    "</font> Secret), adición de esta clave a <font face='Courier'>app/.env</font> y Production "
+    "<font face='Courier'>dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk</font> / "
+    "<font face='Courier'>dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX</font> bajo el alias "
+    "<i>https://tec-data-gestion-portafolio-r1ym.vercel.app</i> (T8.30). <b>Pendiente para activar la caché "
+    "compartida:</b> ejecutar <font face='Courier'>tools/010_market_history_cache.sql</font> en Supabase y "
+    "configurar <font face='Courier'>SUPABASE_SERVICE_ROLE_KEY</font> en Vercel. Detalle en "
+    "<i>architecture/task_plan.md</i> §26 y <i>architecture/progress.md</i>."))
+story.append(tbl(
+    ["Trazabilidad S8_EXT3", "Requisito", "Cambio", "Evidencia"],
+    [
+        ["RF-03", "Filtro «Acciones» dinámico", "Mercado.tsx incluye ANT y SHOP desde Supabase assets; conCustoms() los preserva en cache hits (T8.27–T8.28)", "«Todos» 16 · «Acciones» 9; ANT live 157,14 · Twelve Data (Live)"],
+        ["RNF-03", "Circuit breakers + caché compartida", "Proxy Finnhub 403/429→503, breakers Finnhub/Nasdaq de 5 min, market_history_cache (TTL 6 h, RLS) integrada en los 4 proxies históricos (T8.23–T8.26, T8.30)", "Errores 1.ª carga ~20+→8; 14/14 (Live); 155 passed | 5 skipped"],
+    ],
+    [2.2 * cm, 3.4 * cm, 6.6 * cm, CONTENT_W - 12.2 * cm]))
 story.append(figure("fig03_gantt.png", "Figura 9 · Cronograma de 16 semanas con hitos de control."))
 story.append(figure("fig09_velocity.png", "Figura 10 · Burndown y velocidad planificados (120 puntos totales)."))
 

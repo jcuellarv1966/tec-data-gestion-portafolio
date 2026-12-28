@@ -5,13 +5,15 @@ import tailwindcss from '@tailwindcss/vite';
 /**
  * Devuelve la misma API serverless de producción (app/api/*) en desarrollo,
  * sin exponer claves en el bundle: las lee de .env solo en el servidor Vite.
- * Rutas: /api/quote/:symbol · /api/nasdaq-history/:symbol · /api/alpha-history/:symbol · /api/twelve-history/:symbol · /api/provider-health
+ * Rutas: /api/quote/:symbol · /api/finnhub-history/:symbol · /api/nasdaq-history/:symbol · /api/alpha-history/:symbol · /api/twelve-history/:symbol · /api/provider-health
  */
 function tecDataApiDev(keys: { finnhub?: string; twelve?: string; alpha?: string }): Plugin {
   const quoteCache = new Map<string, { data: unknown; ts: number }>();
+  const finnhubCache = new Map<string, { data: unknown; ts: number }>();
   const nasdaqCache = new Map<string, { data: unknown; ts: number }>();
   const alphaCache = new Map<string, { data: unknown; ts: number }>();
   const twelveCache = new Map<string, { status: number; body: string; ts: number }>();
+  let finnhubBlockedUntil = 0;
   let twelveBlockedUntil = 0;
   let alphaBlockedUntil = 0;
 
@@ -112,6 +114,77 @@ function tecDataApiDev(keys: { finnhub?: string; twelve?: string; alpha?: string
         }
         if (!keys.finnhub && !keys.twelve) return json(res, 503, { error: 'Sin credenciales de mercado configuradas en servidor.', code: 'no_configured' });
         return json(res, 404, { error: 'Sin cotización disponible para el símbolo.', code: 'no_data' });
+      });
+
+      server.middlewares.use('/api/finnhub-history', async (req, res, next) => {
+        if (req.method !== 'GET') return next();
+        const symbol = simboloDe(req.url || '');
+        if (!symbol || !/^[A-Z0-9.\-]+$/.test(symbol) || symbol.includes('..')) {
+          return json(res, 400, { error: 'Parámetro symbol inválido.' });
+        }
+        if (!keys.finnhub) {
+          return json(res, 503, { error: 'Sin credenciales de Finnhub en servidor.', code: 'no_configured' });
+        }
+        const params = new URLSearchParams((req.url || '').split('?')[1] || '');
+        const rangeRaw = (params.get('range') || '1M').toUpperCase();
+        const conf: Record<string, { resolution: string; days: number; maxPuntos: number }> = {
+          '1D': { resolution: '15', days: 2, maxPuntos: 96 },
+          '1S': { resolution: '60', days: 10, maxPuntos: 70 },
+          '1M': { resolution: 'D', days: 45, maxPuntos: 32 },
+          '1A': { resolution: 'D', days: 370, maxPuntos: 260 },
+          '5A': { resolution: 'W', days: 1830, maxPuntos: 260 },
+        };
+        const rangeConf = conf[rangeRaw];
+        if (!rangeConf) return json(res, 400, { error: 'Parámetro range inválido.' });
+        const cacheKey = `${symbol}|${rangeRaw}`;
+        const cached = finnhubCache.get(cacheKey);
+        if (cached && Date.now() - cached.ts < 300000) {
+          res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+          return json(res, 200, cached.data);
+        }
+        if (Date.now() < finnhubBlockedUntil) {
+          return json(res, 503, { error: 'Finnhub en pausa temporal por cuota o permisos.', code: 'unavailable' });
+        }
+        const ahoraSeg = Math.floor(Date.now() / 1000);
+        const url =
+          `https://finnhub.io/api/v1/stock/candle?symbol=${encodeURIComponent(symbol)}` +
+          `&resolution=${rangeConf.resolution}&from=${ahoraSeg - rangeConf.days * 86400}&to=${ahoraSeg}` +
+          `&token=${keys.finnhub}`;
+        try {
+          const upstream = await fetch(url, { signal: AbortSignal.timeout(8000) });
+          if (upstream.status === 403 || upstream.status === 429) {
+            finnhubBlockedUntil = Date.now() + 5 * 60 * 1000;
+            return json(res, 503, { error: 'Finnhub no disponible para velas históricas.', code: 'unavailable' });
+          }
+          if (!upstream.ok) return json(res, 502, { error: `Finnhub respondió HTTP ${upstream.status}` });
+          const data: any = await upstream.json().catch(() => null);
+          if (!data || data.s !== 'ok' || !Array.isArray(data.t) || !Array.isArray(data.c)) {
+            return json(res, 404, { error: 'Sin serie histórica disponible en Finnhub.', code: 'no_data' });
+          }
+          const puntos = [];
+          for (let i = 0; i < data.t.length; i++) {
+            const close = Number(data.c[i]);
+            const open = Number(data.o?.[i]);
+            const high = Number(data.h?.[i]);
+            const low = Number(data.l?.[i]);
+            const ts = Number(data.t[i]);
+            if (!Number.isFinite(close) || close <= 0 || !Number.isFinite(ts) || ts <= 0) continue;
+            puntos.push({
+              fecha: new Date(ts * 1000).toISOString(),
+              precio: close,
+              open: Number.isFinite(open) && open > 0 ? open : close,
+              high: Number.isFinite(high) && high > 0 ? high : close,
+              low: Number.isFinite(low) && low > 0 ? low : close,
+            });
+          }
+          if (puntos.length < 2) return json(res, 404, { error: 'Serie histórica insuficiente en Finnhub.', code: 'no_data' });
+          const payload = { symbol, range: rangeRaw, provider: 'Finnhub', points: puntos.slice(-rangeConf.maxPuntos) };
+          finnhubCache.set(cacheKey, { data: payload, ts: Date.now() });
+          res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+          return json(res, 200, payload);
+        } catch {
+          return json(res, 502, { error: 'No se pudo contactar a Finnhub.' });
+        }
       });
 
       server.middlewares.use('/api/nasdaq-history', async (req, res, next) => {

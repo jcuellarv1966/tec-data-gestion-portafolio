@@ -122,7 +122,9 @@ export default function Mercado() {
         return matchBusqueda && ['SPX', 'IXIC'].includes(a.simbolo);
       }
       if (categoriaSeleccionada === 'Acciones') {
-        return matchBusqueda && ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'].includes(a.simbolo);
+        // Cualquier ticker sin '/' que no sea índice (incluye activos dados de
+        // alta en Supabase como ANT o SHOP), en lugar de una lista fija.
+        return matchBusqueda && !a.simbolo.includes('/') && !['SPX', 'IXIC'].includes(a.simbolo);
       }
       return matchBusqueda;
     });

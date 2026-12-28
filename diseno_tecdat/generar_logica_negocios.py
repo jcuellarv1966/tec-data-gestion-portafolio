@@ -464,8 +464,58 @@ def pdf_logica():
                "Detalle en <i>Sprint8_Acta_Execucion.md</i> y <i>architecture/task_plan.md</i> §24.", S_BODY))
     E.append(PageBreak())
 
-    # ---------- 9. CONCLUSION ----------
-    E.append(P("9. Conclusión", S_H1))
+    # ---------- 9. CASCADA HISTÓRICA Y RESILIENCIA (S8_EXT3 / 27-12-2026) ----------
+    E.append(P("9. Cascada histórica, breakers y caché compartida (S8_EXT3)", S_H1))
+    E.append(P("La extensión <b>S8_EXT3</b> (27/12/2026, T8.23-T8.30) reordena la obtención de series históricas para "
+               "contener los errores de API de primera carga y compartir resultados entre proveedores. "
+               "<b>Finnhub pasa a ser la primera fuente</b> para índices, materias primas y acciones, con "
+               "<code>FINNHUB_PROXIES</code> (SPY, QQQ, SLV, CPER, USO) y el proxy <b>/api/finnhub-history</b> "
+               "sobre <code>/stock/candle</code> (1D=15min, 1S=60min, 1M=D, 1A=D, 5A=W), caché en memoria de 5 min y "
+               "CDN <code>s-maxage=300, stale-while-revalidate=600</code>, con breaker 403/429 a 503.", S_BODY))
+    cascada = [
+        ("BTC / XAU", "Binance", "Cripto y oro se resuelven directamente con Binance sin pasar por la cascada de acciones/índices"),
+        ("Índices y materias primas", "Finnhub → Nasdaq → Yahoo → Alpha Vantage → Twelve", "Con <code>FINNHUB_PROXIES</code> (SPY/QQQ/SLV/CPER/USO); si Finnhub devuelve 502/503 se bloquea 5 min y se continúa con Nasdaq"),
+        ("Acciones", "Finnhub → Nasdaq → Yahoo → Alpha Vantage → Twelve", "Incluye ANT (Anthropic) y SHOP (Shopify) del catálogo Supabase <code>assets</code>"),
+    ]
+    data_cas = [[P("Tipo de activo", S_CELL_H), P("Orden de fuentes", S_CELL_H), P("Regla de resolución", S_CELL_H)]]
+    for tipo, orden, regla in cascada:
+        data_cas.append([P(tipo, S_CELL_B), P(orden, S_CODE), P(regla, S_CELL)])
+    E.append(tabla_estandar(data_cas, [3.4*cm, 5.8*cm, 7.8*cm]))
+    E.append(Spacer(1, 4*mm))
+
+    resiliencia = [
+        ("Breakers históricos (T8.24)", "<code>finnhubBlockedUntil</code> y <code>nasdaqBlockedUntil</code> de 5 min ante 502/503; "
+                                        "<code>histFailAt</code> de 15s a 60s; <code>limpiarCacheHistoricos()</code> reinicia breakers y caché"),
+        ("Caché compartida (T8.25/T8.26)", "Supabase <code>market_history_cache</code> (SQL 010 + <code>historyCacheServer.ts</code>): "
+                                           "clave (proveedor, símbolo, rango), jsonb, TTL 6 h, RLS SELECT público y escritura SOLO "
+                                           "<code>SUPABASE_SERVICE_ROLE_KEY</code> (upsert <code>merge-duplicates</code>), degradación silenciosa; "
+                                           "los 4 proxies leen/guardan con import ESM <code>.js</code> para Node26"),
+        ("Filtro dinámico «Acciones» (T8.27)", "<code>Mercado.tsx</code>: <code>!simbolo.includes('/') &amp;&amp; !['SPX','IXIC'].includes(simbolo)</code>; "
+                                              "incluye ANT y SHOP desde Supabase <code>assets</code> («Todos» 16, «Acciones» 9)"),
+        ("Preservación de activos (T8.28)", "<code>conCustoms()</code> en <code>useLiveMarketData.ts</code> conserva activos manuales/Supabase "
+                                            "en los cache hits y snapshots; no se pierden cotizaciones añadidas por el usuario"),
+        ("Limitación Finnhub (T8.23)", "La clave actual no tiene acceso a <code>/stock/candle</code> (<code>403 You don't have access to this resource</code>): "
+                                       "el proxy responde 503 y solo cortocircuita la cascada; requiere plan con acceso a candles"),
+        ("Activación pendiente (T8.25)", "Ejecutar <code>tools/010_market_history_cache.sql</code> y configurar "
+                                         "<code>SUPABASE_SERVICE_ROLE_KEY</code> en Vercel; hasta entonces la caché compartida degrada silenciosamente"),
+    ]
+    data_res = [[P("Regla / componente", S_CELL_H), P("Comportamiento", S_CELL_H)]]
+    for nom, comp in resiliencia:
+        data_res.append([P(nom, S_CELL_B), P(comp, S_CELL)])
+    E.append(tabla_estandar(data_res, [4.6*cm, 12.4*cm]))
+    E.append(Spacer(1, 3*mm))
+    E.append(P("<b>Evidencia (27/12/2026):</b> Producción 14/14 <code>(Live)</code>; «Todos» 16 y «Acciones» 9 con ANT "
+               "<code>live 157,14 · Twelve Data (Live)</code>; errores de API en primera carga de ~20+ a 8 (502/503 acotados a 2 "
+               "del primer lote); <code>/api/alpha-history/USO?range=1M</code> y <code>/api/nasdaq-history/SPY?range=1M</code> "
+               "(Preview) HTTP 200; <code>/api/twelve-history/USO</code> 429 (cuota agotada); <code>vercel build</code> limpio, "
+               "<code>tsc --noEmit</code> 0 errores en tocados y <code>vitest</code> 155 passed · 5 skipped (16 archivos, +8 tests). "
+               "Despliegues Production <code>dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk</code> y <code>dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX</code>; "
+               "Preview con 6 variables (5 Config + <code>ALPHA_VANTAGE_API_KEY</code> Secret). "
+               "Detalle en <i>Sprint8_Acta_Execucion.md</i> §7 y <i>TABLA_ALINEACION_MD_PDF.md</i> §9.", S_BODY))
+    E.append(PageBreak())
+
+    # ---------- 10. CONCLUSION ----------
+    E.append(P("10. Conclusión", S_H1))
     E.append(P("El diseno de logica de negocio de Tec Data garantiza que toda interaccion entre la interfaz y la base de datos Supabase "
                "sea segura, trazable y determinista. Las reglas de validacion y restriccion se aplican en capas (frontend y backend) "
                "para evitar datos inconsistentes, y las formulas de calculo usan representacion decimal exacta para operaciones financieras. "
@@ -473,7 +523,7 @@ def pdf_logica():
                "para el go-live con licencia comercial de datos vigente y auditoria completa.", S_BODY))
     E.append(Spacer(1, 5*mm))
     E.append(HRFlowable(width="100%", thickness=1, color=TEC_BORD))
-    E.append(P("Fin del documento · Logica de negocios y reglas de validacion · Tec Data · v1.2 · 26 de diciembre de 2026", S_CAPTION))
+    E.append(P("Fin del documento · Logica de negocios y reglas de validacion · Tec Data · v1.3 · 27 de diciembre de 2026", S_CAPTION))
 
     doc.build(E)
     print("PDF generado:", path)

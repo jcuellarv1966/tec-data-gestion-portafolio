@@ -178,4 +178,17 @@ Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccio
 
 ---
 
-*Actualizado: 2026-12-27 · Plan canónico §19 · Sprint 6 ejecutado + mantenimiento T7.16 y S8_EXT2 (T8.17, T8.22) integrados.*
+## 12. Extensión `S8_EXT3` — Filtro dinámico de «Acciones» y activos manuales (27/12/2026 · `T8.27`, `T8.28`)
+
+Las tareas de `S8_EXT3` mapeadas a **S6 (RF-03)** corrigen la exclusión de los activos ANT (Anthropic) y SHOP (Shopify) procedentes de Supabase `assets`:
+
+| ID | Archivo | Cambio integrado | Impacto verificado |
+|----|---------|------------------|--------------------|
+| T8.27 | `app/src/components/pages/Mercado.tsx` | Filtro «Acciones» dinámico (`!a.simbolo.includes('/') && !['SPX','IXIC'].includes(a.simbolo)`) en lugar de la lista fija de 7 símbolos | Catálogo Supabase 16 activos → «Todos» 16, «Acciones» 9 (ANT y SHOP visibles) |
+| T8.28 | `app/src/hooks/useLiveMarketData.ts` | Helper `conCustoms(base)` fusiona activos manuales/Supabase en el estado inicial, en cache hits y al construir snapshots | ANT/SHOP no desaparecen con la caché de 14 activos semilla fresca; ANT `live 157,14 · Twelve Data (Live)` en Production |
+
+Además, `pages_sprint6_coverage.test.tsx` incorpora 1 prueba de regresión para ANT en la categoría «Acciones» (`T8.29`). Ver `architecture/task_plan.md` §26 y `architecture/progress.md` (#103–#105).
+
+---
+
+*Actualizado: 2026-12-27 · Plan canónico §19 · Sprint 6 ejecutado + mantenimiento T7.16, S8_EXT2 (T8.17, T8.22) y S8_EXT3 (T8.27, T8.28) integrados.*

@@ -1,13 +1,13 @@
-# GO-LIVE CHECKLIST — TEC DATA (Actualizado 24/12/2026)
+# GO-LIVE CHECKLIST — TEC DATA (Actualizado 27/12/2026 · v1.5)
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
 **Entorno:** Producción (Vercel)  
 **URL:** https://tec-data-gestion-portafolio-r1ym.vercel.app/  
 **Fecha de go-live planificada:** Condicionada a firma y contrato/factura de Twelve Data  
 **Responsable:** Product Owner / Arquitecto  
-**Versión de la aplicación:** 1.0.0  
-**Fecha de actualización:** 25 de diciembre de 2026  
-**Estado del Sprint 7:** ✅ EJECUTADO + EXTENSIÓN POST-S7 (T7.14–T7.17) DESPLEGADA (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`) + EXTENSIÓN SPRINT 8 (Carteras/trigger 008) EJECUTADA EN SUPABASE · redespliegue pendiente
+**Versión de la aplicación:** 1.0.0 · **Versión del documento:** 1.5  
+**Fecha de actualización:** 27 de diciembre de 2026  
+**Estado del Sprint 7:** ✅ EJECUTADO + EXTENSIÓN POST-S7 (T7.14–T7.17) DESPLEGADA (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`) + EXTENSIÓN SPRINT 8 (`S8_EXT`, `S8_EXT2` y `S8_EXT3` · T8.1–T8.30) DESPLEGADA EN PRODUCCIÓN (`dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk`, `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX`) · caché compartida `market_history_cache` pendiente de activación
 
 ---
 
@@ -165,4 +165,21 @@ Evidencia: `diseno_tecdat/documentos/TABLA_ALINEACION_MD_PDF.md` · `Sprint8_Act
 
 ---
 
-**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.4 · 27 de diciembre de 2026**
+---
+
+## 11. Verificaciones añadidas tras `S8_EXT3` — Resiliencia de históricos, caché compartida y filtro dinámico (27/12/2026, `T8.23–T8.30`)
+
+| # | Verificación | Estado | Evidencia | Responsable |
+|---|--------------|--------|-----------|-------------|
+| 43 | Proxy `/api/finnhub-history` (velas `/stock/candle`, 1D=15min/1S=60min/1M=D/1A=D/5A=W), caché 5 min + CDN `s-maxage=300, stale-while-revalidate=600` y breaker 403/429 → 503 | ⚠️ Limitación de clave | Clave Finnhub sin acceso a candles (`403 You don't have access to this resource`): hoy responde `503` y solo cortocircuita la cascada (T8.23) | Backend |
+| 44 | Caché compartida `market_history_cache` (SQL `010`, `historyCacheServer.ts`, RLS SELECT público, escritura SOLO `SUPABASE_SERVICE_ROLE_KEY` upsert `merge-duplicates`, TTL 6 h, degradación silenciosa) en los 4 proxies con ESM `.js` para Node26 | ⚠️ Pendiente activar | Ejecutar `tools/010_market_history_cache.sql` y configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel; hasta entonces degrada silenciosamente (T8.25/T8.26) | Backend / DevOps |
+| 45 | Breakers `finnhubBlockedUntil` / `nasdaqBlockedUntil` 5 min ante 502/503, `histFailAt` 15s→60s y `limpiarCacheHistoricos()`; Finnhub primero con `FINNHUB_PROXIES` (SPY/QQQ/SLV/CPER/USO) | ✅ | Errores de API en primera carga de ~20+ a **8** (502/503 acotados a 2 del primer lote); cascada BTC/XAU→Binance y acciones/índices/materias→Finnhub→Nasdaq→Yahoo→Alpha→Twelve (T8.24) | Frontend / Backend |
+| 46 | Filtro «Acciones» dinámico en `Mercado.tsx` (`!simbolo.includes('/') && !['SPX','IXIC'].includes(simbolo)`) y `conCustoms()` en `useLiveMarketData.ts` | ✅ | «Todos» 16 y «Acciones» 9, incluye ANT `live 157,14 · Twelve Data (Live)` y SHOP de Supabase `assets`; `conCustoms()` preserva activos manuales/Supabase en cache hits y snapshots (T8.27/T8.28) | Frontend |
+| 47 | Despliegue de Production y estado en vivo tras `S8_EXT3` | ✅ | `dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk` y `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX`; **14/14 `(Live)`** en `https://tec-data-gestion-portafolio-r1ym.vercel.app/` (T8.30) | DevOps |
+| 48 | Preview con 6 variables, secreto `ALPHA_VANTAGE_API_KEY` y verificación de proxies + QA | ✅ | Preview: 5 Config + `ALPHA_VANTAGE_API_KEY` Secret; `ALPHA_VANTAGE_API_KEY` en `app/.env`; `/api/alpha-history/USO?range=1M` **200**, `/api/nasdaq-history/SPY?range=1M` **200** en Preview, `/api/twelve-history/USO` **429** (cuota agotada); `vercel build` limpio, `tsc --noEmit` 0 errores en tocados, `vitest` **155 passed \| 5 skipped** (16 archivos, +8 tests) | DevOps / QA |
+
+Evidencia: `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` §7 · `diseno_tecdat/documentos/TABLA_ALINEACION_MD_PDF.md` §9 · `diseno_tecdat/DOCUMENTOS_CONSOLIDADO.md` §16 · `tools/010_market_history_cache.sql`.
+
+---
+
+**Fin del documento · GO-LIVE CHECKLIST · Tec Data · v1.5 · 27 de diciembre de 2026**

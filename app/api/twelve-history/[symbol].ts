@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { guardarHistoricoCompartido, leerHistoricoCompartido } from '../../src/lib/historyCacheServer.js';
 
 /**
  * Proxy serverless a Twelve Data time_series (históricos reales).
@@ -31,11 +32,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   const outputsizeRaw = parseInt(String(req.query.outputsize || '30'), 10);
   const outputsize = Number.isFinite(outputsizeRaw) ? Math.min(Math.max(outputsizeRaw, 1), 500) : 30;
 
+  const identificador = `${symbol}|${interval}|${outputsize}`;
+  const compartido = await leerHistoricoCompartido<unknown>('twelve', identificador);
+  if (compartido) {
+    res
+      .status(200)
+      .setHeader('Content-Type', 'application/json')
+      .setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600')
+      .json(compartido);
+    return;
+  }
+
   const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=${outputsize}&apikey=${TWELVE_KEY}`;
 
   try {
     const upstream = await fetch(url, { signal: AbortSignal.timeout(10000) });
     const body = await upstream.text();
+    if (upstream.ok) {
+      const parsed = await Promise.resolve(JSON.parse(body)).catch(() => null);
+      if (parsed && !parsed.msg) {
+        await guardarHistoricoCompartido('twelve', identificador, parsed);
+      }
+    }
     const response = res
       .status(upstream.status)
       .setHeader('Content-Type', 'application/json');

@@ -2,8 +2,9 @@
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
 **Fecha:** 27 de diciembre de 2026  
-**Estado:** Documentación lista para commit y push a GitHub  
-**Alcance:** Cambios de código en `app/` (8 archivos, +596/-233 líneas) alineados con documentos MD y PDF en `diseno_tecdat/`
+**Versión:** v2 · `S8_EXT3` (`T8.23–T8.30`)  
+**Estado:** Documentación lista para commit y push a GitHub · PDFs `S8_EXT3` pendientes de regeneración por el coordinador  
+**Alcance:** Cambios de código en `app/` y `tools/` alineados con documentos MD y PDF en `diseno_tecdat/` (`S8_EXT2` + `S8_EXT3`)
 
 ---
 
@@ -70,6 +71,7 @@
 | S7 / `S7_EXT` | T7.1–T7.17 | `vite.config.ts`, `twelve-history`, `yahoo`, `market-update.ts` | `architecture/22_sprint7_ejecucion.md`, `Sprint7_Acta_Execucion_actualizado.md` | `Sprint7_Acta_Execucion.pdf` |
 | `S8_EXT` | T8.1–T8.10 | `Carteras.tsx`, `DetalleCartera.tsx`, SQL `008`/`009` | `Sprint8_Acta_Execucion.md`, `DOCUMENTOS_CONSOLIDADO.md` §13–§14 | `Sprint8_Acta_Execucion.pdf`, `Ciclo_de_Sprints_TecData.pdf` |
 | `S8_EXT2` | T8.11–T8.22 | `nasdaq-history`, `alpha-history`, `prices.ts`, `market-update.ts`, `twelve-history`, `yahoo`, `vite.config.ts`, `useLiveMarketData.ts`, `useHistoricalData.ts`, `DetalleActivo.tsx`, `Mercado.tsx`, `NuevoMovimiento.tsx` | `Sprint8_Acta_Execucion.md` §6, `task_plan.md` §25, `progress.md`, `DOCUMENTOS_CONSOLIDADO.md` §15, `TABLA_ALINEACION_MD_PDF.md` | `Sprint8_Acta_Execucion.pdf`, `TABLA_ALINEACION_MD_PDF.pdf`, `Ciclo_de_Sprints_TecData.pdf`, `Plan_Trabajo_TecData_Gestion_Integral.pdf`, `Diseño_Base_de_Datos_Supabase_TecData.pdf`, `Logica_de_Negocios_y_Reglas_TecData.pdf` |
+| `S8_EXT3` | T8.23–T8.30 | `finnhub-history/[symbol].ts`, `vite.config.ts`, `useHistoricalData.ts`, `010_market_history_cache.sql`, `historyCacheServer.ts`, 4 proxies históricos, `Mercado.tsx`, `useLiveMarketData.ts`, 3 archivos de tests, `app/.env` | `Sprint8_Acta_Execucion.md` §7, `GO_LIVE_CHECKLIST_actualizado.md` §11, `TABLA_ALINEACION_MD_PDF.md` §9, `DOCUMENTOS_CONSOLIDADO.md` §16 | `Sprint8_Acta_Execucion.pdf`, `GO_LIVE_CHECKLIST.pdf`, `TABLA_ALINEACION_MD_PDF.pdf`, `Plan_Trabajo_TecData_Gestion_Integral.pdf`, `Ciclo_de_Sprints_TecData.pdf`, `Diseño_Base_de_Datos_Supabase_TecData.pdf`, `Logica_de_Negocios_y_Reglas_TecData.pdf`, `Compendio_Memoria_TecData_Etapa.pdf` |
 
 ---
 
@@ -143,7 +145,7 @@
 
 ---
 
-## 6. Estado Final de PDFs Generados (27/12/2026)
+## 6. Estado de PDFs Generados tras `S8_EXT2` (27/12/2026 · previo a `S8_EXT3`)
 
 | PDF | Origen | Script de generación | Estado |
 |-----|--------|----------------------|--------|
@@ -181,4 +183,75 @@
 
 ---
 
-**Fin del documento · Tec Data · v1.0 · 27 de diciembre de 2026**
+---
+
+## 9. Alineación `S8_EXT3` (27/12/2026 · `T8.23–T8.30`)
+
+Continuación de `S8_EXT2` (`T8.11–T8.22`): resiliencia de históricos, caché compartida en Supabase, filtro dinámico de acciones y despliegue Production/Preview.
+
+### 9.1. Archivos de código modificados / creados (`S8_EXT3`)
+
+| # | Archivo | Tipo | Cambio principal | RF/RNF | Tarea |
+|---|---------|------|------------------|--------|-------|
+| 1 | `app/api/finnhub-history/[symbol].ts` | Nuevo | Proxy velas Finnhub `/stock/candle` (1D=15min, 1S=60min, 1M=D, 1A=D, 5A=W), caché memoria 5 min + CDN `s-maxage=300, stale-while-revalidate=600`, breaker 403/429 → 503 | RF-02 · RNF-03 | T8.23 |
+| 2 | `app/vite.config.ts` | Modificado | Middleware dev `/api/finnhub-history` | RF-02 · RNF-03 | T8.23 |
+| 3 | `app/src/hooks/useHistoricalData.ts` | Modificado | Finnhub primera fuente + `FINNHUB_PROXIES` (SPY/QQQ/SLV/CPER/USO), `finnhubBlockedUntil`/`nasdaqBlockedUntil` 5 min, `histFailAt` 15s→60s, `limpiarCacheHistoricos()` reinicia breakers | RNF-03 | T8.24 |
+| 4 | `tools/010_market_history_cache.sql` | Nuevo | Tabla Supabase `market_history_cache` (clave `provider`/símbolo/rango, `jsonb`, RLS SELECT público, escritura solo `SUPABASE_SERVICE_ROLE_KEY` con upsert `merge-duplicates`, TTL 6 h) | RNF-03 · RNF-05 | T8.25 |
+| 5 | `app/src/lib/historyCacheServer.ts` | Nuevo | Lectura/escritura de caché compartida con TTL 6 h y degradación silenciosa | RNF-03 · RNF-05 | T8.25 |
+| 6 | `app/api/alpha-history/[symbol].ts` | Modificado | Lee/guarda caché compartida; import ESM con `.js` para Node26 | RNF-03 | T8.26 |
+| 7 | `app/api/twelve-history/[symbol].ts` | Modificado | Lee/guarda caché compartida; import ESM con `.js` para Node26 | RNF-03 | T8.26 |
+| 8 | `app/api/nasdaq-history/[symbol].ts` | Modificado | Lee/guarda caché compartida; import ESM con `.js` para Node26 | RNF-03 | T8.26 |
+| 9 | `app/api/finnhub-history/[symbol].ts` | Ampliado | Lee/guarda caché compartida; import ESM con `.js` para Node26 | RNF-03 | T8.26 |
+| 10 | `app/src/components/pages/Mercado.tsx` | Modificado | Filtro «Acciones» dinámico (`!simbolo.includes('/') && !['SPX','IXIC'].includes(simbolo)`), incluye ANT y SHOP de Supabase `assets` | RF-03 | T8.27 |
+| 11 | `app/src/hooks/useLiveMarketData.ts` | Modificado | Helper `conCustoms()` preserva activos manuales/Supabase en cache hits y snapshots | RF-01 · RF-10 | T8.28 |
+| 12 | `app/src/hooks/useHistoricalData.test.ts` | Modificado | +3 tests (cascada/breakers) | RNF-03 · QA | T8.29 |
+| 13 | `app/src/lib/historyCacheServer.test.ts` | Nuevo | +4 tests (caché compartida) | RNF-03 · QA | T8.29 |
+| 14 | `app/src/components/pages/pages_sprint6_coverage.test.tsx` | Modificado | +1 test (filtro «Acciones») | RF-03 · QA | T8.29 |
+| 15 | `app/.env` | Modificado | `ALPHA_VANTAGE_API_KEY` añadida (no versionada) | Despliegue | T8.30 |
+
+### 9.2. Matriz MD → PDF ampliada (`S8_EXT3`)
+
+| # | Documento MD / fuente | Ruta | PDF contraparte | Cambio `S8_EXT3` | Estado tras regeneración |
+|---|-----------------------|------|-----------------|------------------|--------------------------|
+| 1 | `TABLA_ALINEACION_MD_PDF.md` (v2) | `diseno_tecdat/documentos/` | `TABLA_ALINEACION_MD_PDF.pdf` | §9: 15 archivos, matriz ampliada, mapa T8.23–T8.30 y verificación | ⏳ Pendiente regeneración |
+| 2 | `Sprint8_Acta_Execucion.md` (v1.3) | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | §7: tareas `T8.23–T8.30`, verificación y pendientes | ⏳ Pendiente regeneración |
+| 3 | `GO_LIVE_CHECKLIST_actualizado.md` (v1.5) | `diseno_tecdat/documentos/` | `GO_LIVE_CHECKLIST.pdf` | §11: verificaciones 43–48 | ⏳ Pendiente regeneración |
+| 4 | `architecture/task_plan.md` / `generar_pdfs_desde_md_actualizado.py` | `architecture/` · `diseno_tecdat/` | `Plan_Trabajo_TecData_Gestion_Integral.pdf` | T8.23–T8.30, breakers 5 min, caché 6 h, filtro «Acciones» | ⏳ Pendiente regeneración |
+| 5 | `architecture/progress.md` / `Ciclo de Sprints` | `architecture/` · raíz | `Ciclo_de_Sprints_TecData.pdf` | Bloque `S8_EXT3` (`T8.23–T8.30`, QA 155 passed) | ⏳ Pendiente regeneración |
+| 6 | `generar_bd_supabase.py` + `tools/010_market_history_cache.sql` | `diseno_tecdat/` · `tools/` | `Diseño_Base_de_Datos_Supabase_TecData.pdf` | §10: `market_history_cache`, RLS SELECT público, escritura service_role, TTL 6 h, activación pendiente | ⏳ Pendiente regeneración |
+| 7 | `generar_logica_negocios.py` | `diseno_tecdat/` | `Logica_de_Negocios_y_Reglas_TecData.pdf` | §9: cascada con Finnhub primero, breakers 5 min, caché compartida 6 h, filtro «Acciones» y `conCustoms()` | ⏳ Pendiente regeneración |
+| 8 | `Compendio de memoria / bitácora` | `architecture/` · raíz | `Compendio_Memoria_TecData_Etapa.pdf` | Registro de `S8_EXT3` (27/12/2026), limitación candles Finnhub y pendientes de activación | ⏳ Pendiente regeneración |
+| 9 | `DOCUMENTOS_CONSOLIDADO.md` (v1.5) | `diseno_tecdat/` | — (índice) | §16: tabla `T8.23–T8.30` y documentos actualizados/pendientes | ✅ Actualizado |
+
+### 9.3. Cambios por Sprint — mapa `T8.23–T8.30`
+
+| Sprint | Tareas | ORF/RNF | Eje de cambio | Documento MD | PDF |
+|--------|--------|---------|---------------|--------------|-----|
+| S7 | T8.23 | RF-02 · RNF-03 | Proxy Finnhub candles + caché 5 min/CDN + breaker 403/429 → 503 | `Sprint8_Acta_Execucion.md` §7 · `GO_LIVE_CHECKLIST_actualizado.md` §11 (43) | `Sprint8_Acta_Execucion.pdf` · `GO_LIVE_CHECKLIST.pdf` |
+| S7 | T8.24 | RNF-03 | Finnhub primera fuente + `FINNHUB_PROXIES` + breakers 5 min + `histFailAt` 60 s | `Sprint8_Acta_Execucion.md` §7 · `TABLA_ALINEACION_MD_PDF.md` §9 | `Sprint8_Acta_Execucion.pdf` · `Logica_de_Negocios_y_Reglas_TecData.pdf` |
+| S7 | T8.25 | RNF-03 · RNF-05 | `market_history_cache` (SQL 010 + `historyCacheServer.ts`, TTL 6 h, service_role) | `DOCUMENTOS_CONSOLIDADO.md` §16 · `TABLA_ALINEACION_MD_PDF.md` §9 | `Diseño_Base_de_Datos_Supabase_TecData.pdf` |
+| S7 | T8.26 | RNF-03 | 4 proxies comparten caché; ESM `.js` para Node26 | `TABLA_ALINEACION_MD_PDF.md` §9.1 | `Logica_de_Negocios_y_Reglas_TecData.pdf` |
+| S6 | T8.27 | RF-03 | Filtro «Acciones» dinámico en `Mercado.tsx` (ANT, SHOP) | `Sprint8_Acta_Execucion.md` §7 · `GO_LIVE_CHECKLIST_actualizado.md` §11 (46) | `Sprint8_Acta_Execucion.pdf` · `GO_LIVE_CHECKLIST.pdf` |
+| S5 | T8.28 | RF-01 · RF-10 | `conCustoms()` preserva activos manuales/Supabase | `GO_LIVE_CHECKLIST_actualizado.md` §11 (46) | `Logica_de_Negocios_y_Reglas_TecData.pdf` |
+| S7 | T8.29 | QA | +8 tests → 16 archivos, 155 passed \| 5 skipped | `Sprint8_Acta_Execucion.md` §7 · `TABLA_ALINEACION_MD_PDF.md` §9.4 | `Ciclo_de_Sprints_TecData.pdf` · `Compendio_Memoria_TecData_Etapa.pdf` |
+| S7 | T8.30 | Despliegue | Preview 6 variables + `ALPHA_VANTAGE_API_KEY`; Production 2 deployments | `GO_LIVE_CHECKLIST_actualizado.md` §11 (47–48) | `GO_LIVE_CHECKLIST.pdf` · `Plan_Trabajo_TecData_Gestion_Integral.pdf` |
+
+### 9.4. Verificación ejecutada (`S8_EXT3`, 27/12/2026)
+
+| Verificación | Resultado |
+|--------------|-----------|
+| Producción (alias `https://tec-data-gestion-portafolio-r1ym.vercel.app`) | **14/14 `(Live)`**; «Todos» 16 y «Acciones» 9 con ANT `live 157,14 · Twelve Data (Live)` (incl. SHOP) |
+| Contención de errores de API en primera carga | De **~20+** a **8** (breakers acotan 502/503 a 2 del primer lote) |
+| `/api/alpha-history/USO?range=1M` | **HTTP 200** |
+| `/api/nasdaq-history/SPY?range=1M` (Preview) | **HTTP 200** |
+| `/api/twelve-history/USO` | **429** (cuota agotada; último eslabón de la cascada) |
+| `/api/finnhub-history` | **503** por clave Finnhub sin acceso a candles (`403 You don't have access to this resource`); solo cortocircuita la cascada |
+| Preview | 6 variables (5 Config + `ALPHA_VANTAGE_API_KEY` Secret); `ALPHA_VANTAGE_API_KEY` en `app/.env` |
+| Despliegues Production | `dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk` · `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX` |
+| `vercel build` · `tsc --noEmit` · `vitest` | **build limpio** · **0 errores** en tocados · **16 archivos, 155 passed \| 5 skipped** (+8 tests) |
+
+**Pendientes de activación:** ejecutar `tools/010_market_history_cache.sql` y configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel (sin ello la caché compartida degrada silenciosamente); clave Finnhub con acceso a `/stock/candle` para habilitar velas por esa fuente; contrato/factura Twelve Data (RNF-11).
+
+---
+
+**Fin del documento · Tec Data · v2 · `S8_EXT3` · 27 de diciembre de 2026**

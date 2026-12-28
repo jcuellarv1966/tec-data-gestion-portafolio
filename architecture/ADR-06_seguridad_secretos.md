@@ -48,6 +48,17 @@ Se adoptan los siguientes controles de seguridad:
 - ADR-03: las políticas RLS implementan la autorización a nivel de fila.
 - ADR-04: los roles de autenticación se integran con RLS.
 
+## 7. Nota de extensión `S8_EXT3` — Secretos de servidor y exposición de claves `VITE_` (27/12/2026 · `T8.25`, `T8.30`)
+
+| Variable | Entorno / ámbito | Uso y control |
+|---|---|---|
+| `SUPABASE_SERVICE_ROLE_KEY` | **Solo servidor** (Vercel Functions / `historyCacheServer.ts`) | Escritura en `market_history_cache` mediante upsert `merge-duplicates`; RLS permite `SELECT` público (`anon`/`authenticated`). **Nunca** con prefijo `VITE_`, nunca en el bundle ni en el repositorio; si falta, la caché degrada silenciosamente (ADR-05 §7) |
+| `ALPHA_VANTAGE_API_KEY` | **Secret en Preview** vs. **Config en Production** | Añadida a `app/.env` y replicada a Preview como Secret en `T8.30`; no imprimir su valor, rotar según `progress.md` §5 |
+
+**Variables replicadas a Preview desde `app/.env` (`T8.30`, 6):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_FINNHUB_API_KEY`, `VITE_TWELVE_DATA_API_KEY`, `VITE_ALPHA_VANTAGE_API_KEY` y `ALPHA_VANTAGE_API_KEY` (Secret).
+
+**Riesgo y mitigación parcial:** las claves `VITE_FINNHUB_API_KEY` y `VITE_TWELVE_DATA_API_KEY` llevan prefijo `VITE_` y por tanto **se embeben en el bundle de cliente**, accesibles para cualquier visitante (invariante I-03 §3 no cumplido para estas dos claves). La caché compartida de históricos (TTL 6 h) y los circuit breakers mitigan el consumo indebido de cuota, pero **no eliminan la exposición**: queda pendiente migrar estas consultas a proxies server-side y rotar las claves expuestas (`progress.md` §5), además de conservar el bloqueo RNF-11 (contrato/factura Twelve Data).
+
 ---
-**Aprobado por:** Product Owner y Arquitecto · **Fecha:** 2026-12-19  
+**Aprobado por:** Product Owner y Arquitecto · **Fecha:** 2026-12-19 (nota `S8_EXT3`: 2026-12-27)  
 **Checkpoint:** Gate E (Sprint 0) — Cerrado

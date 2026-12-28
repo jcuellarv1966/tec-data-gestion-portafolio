@@ -210,6 +210,22 @@ VITE_TWELVE_DATA_API_KEY=tu_api_key_de_twelve_data
 | I-11 | Sin licencia comercial vigente no hay datos en vivo para clientes |
 | I-12 | Catálogo de 14 activos es semilla, no autoridad de producción |
 
+## Proveedores de mercado y endpoints de históricos (S8_EXT3 · 27/12/2026)
+
+| Ruta | Fuente | Caché / resiliencia |
+|------|--------|---------------------|
+| `/api/quote/:symbol` | Finnhub → Twelve Data (servidor) | `s-maxage=30`, sin claves en cliente |
+| `/api/finnhub-history/:symbol?range=1D\|1S\|1M\|1A\|5A` | Finnhub `/stock/candle` (nuevo) | Memoria 5 min + CDN `s-maxage=300`, breaker 403/429 → `503` |
+| `/api/nasdaq-history/:symbol?range=...&assetclass=...` | Nasdaq Market Data | Caché compartida + breaker cliente 5 min ante 502/503 |
+| `/api/alpha-history/:symbol?range=...` | Alpha Vantage OHLC | Caché compartida 6 h + breaker 429/503 |
+| `/api/twelve-history/:symbol?interval=...&outputsize=...` | Twelve Data `time_series` | Caché compartida 6 h + breaker 429/503 |
+| `/api/yahoo/:symbol` | Yahoo Finance chart | Cachea solo respuestas OK |
+| `/api/prices` | Agregador (Gold/Binance/TradingView/Finnhub) | `s-maxage=30` |
+
+- **Orden de fuentes históricas** (`useHistoricalData.ts`): Finnhub → Nasdaq → Yahoo → Alpha Vantage → Twelve Data (BTC/XAU usan Binance primero). Circuit breakers de 5 min por proveedor y enfriamiento `histFailAt` de 60 s.
+- **Caché compartida** (`app/src/lib/historyCacheServer.ts` + `tools/010_market_history_cache.sql`): tabla Supabase `market_history_cache` con TTL 6 h; lectura pública bajo RLS y escritura **solo** con `SUPABASE_SERVICE_ROLE_KEY` (nunca con prefijo `VITE_`). Si la tabla o la clave faltan, degrada silenciosamente.
+- **Catálogo y filtros**: Supabase `assets` aporta activos adicionales (`ANT` Anthropic, `SHOP` Shopify) además de los 14 semilla; «Acciones» usa un filtro dinámico y `conCustoms()` conserva esos activos en cache hits.
+
 ## Pruebas
 
 ```bash
@@ -232,5 +248,6 @@ El despliegue a producción requiere autorización explícita (Nivel Rojo) y deb
 ---
 
 **Fecha de creación**: 19 de diciembre de 2026  
-**Versión**: v1.0.0  
+**Última actualización**: 27 de diciembre de 2026 (S8_EXT3: Finnhub candles, breakers, caché compartida y filtro dinámico de acciones)  
+**Versión**: v1.1.0  
 **Autor**: Piloto del Sistema - Tec Data

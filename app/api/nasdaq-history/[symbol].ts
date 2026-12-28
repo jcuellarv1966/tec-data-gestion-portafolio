@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { guardarHistoricoCompartido, leerHistoricoCompartido } from '../../src/lib/historyCacheServer.js';
 
 /**
  * Proxy serverless a Nasdaq Market Data API para series históricas OHLC reales
@@ -95,6 +96,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     ? (classRaw as AssetClass)
     : 'stocks';
 
+  const identificador = `${symbol}|${range}|${assetclass}`;
+  const compartido = await leerHistoricoCompartido<unknown>('nasdaq', identificador);
+  if (compartido) {
+    res
+      .status(200)
+      .setHeader('Content-Type', 'application/json')
+      .setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600')
+      .json(compartido);
+    return;
+  }
+
   try {
     if (range === '1D') {
       const url = `https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/chart?assetclass=${assetclass}&charttype=rs`;
@@ -121,12 +133,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         res.status(404).json({ error: 'Sin serie intradía disponible.' });
         return;
       }
-      const points = bucketPoints(crudos, 96);
+      const payload = { symbol, range, provider: 'Nasdaq', points: bucketPoints(crudos, 96) };
+      await guardarHistoricoCompartido('nasdaq', identificador, payload);
       res
         .status(200)
         .setHeader('Content-Type', 'application/json')
         .setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=300')
-        .json({ symbol, range, provider: 'Nasdaq', points });
+        .json(payload);
       return;
     }
 
@@ -169,12 +182,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       res.status(404).json({ error: 'Sin serie histórica disponible.' });
       return;
     }
-    const points = bucketPoints(crudos, maxPuntos);
+    const payload = { symbol, range, provider: 'Nasdaq', points: bucketPoints(crudos, maxPuntos) };
+    await guardarHistoricoCompartido('nasdaq', identificador, payload);
     res
       .status(200)
       .setHeader('Content-Type', 'application/json')
       .setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600')
-      .json({ symbol, range, provider: 'Nasdaq', points });
+      .json(payload);
   } catch {
     res.status(502).json({ error: 'No se pudo contactar a Nasdaq Market Data.' });
   }

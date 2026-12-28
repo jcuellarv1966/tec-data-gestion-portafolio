@@ -613,7 +613,7 @@ story.append(Paragraph("Tec Data · Gestión Integral de Activos Financieros", S
 story.append(Spacer(1, 0.9*cm))
 story.append(note_box("Propósito",
     "Documento operativo con objetivos, tareas, KPIs, pruebas unitarias y requisitos de aceptación y "
-    "cumplimiento para los sprints S0–S7 y las extensiones S7_EXT y S8_EXT del proyecto. Cada elemento se vincula a los requisitos RF del "
+    "cumplimiento para los sprints S0–S7 y las extensiones S7_EXT, S8_EXT, S8_EXT2 y S8_EXT3 del proyecto. Cada elemento se vincula a los requisitos RF del "
     "Plan de Trabajo y a la memoria E.T.A.P.A. del compendio."))
 story.append(Spacer(1, 0.5*cm))
 story.append(tbl(["Adjunto de origen", "Aporte"],
@@ -685,8 +685,10 @@ story.append(PageBreak())
 # 2 visión global
 story.append(h1("2. Visión global del ciclo"))
 story.append(para("El ciclo base cubre 16 semanas y 120 puntos planificados, más las extensiones post-cierre "
-                  "S7_EXT (auditoría 25/12) y S8_EXT (Carteras con datos reales, trigger 008 e historial de Ganancias "
-                  "Realizadas en /carteras, 26/12), con cinco hitos de control (H1–H4 y GO-LIVE)."))
+                  "S7_EXT (auditoría 25/12), S8_EXT (Carteras con datos reales, trigger 008 e historial de Ganancias "
+                  "Realizadas en /carteras, 26/12), S8_EXT2 (mercado real, históricos cloud y caché versionada, 27/12) "
+                  "y S8_EXT3 (resiliencia histórica, caché compartida y filtro dinámico, 27/12; detalle en §3.9), "
+                  "con cinco hitos de control (H1–H4 y GO-LIVE)."))
 story.append(tbl(["Sprint", "Semanas", "Objetivo", "Puntos", "Hito"],
                  [[s["id"], s["weeks"], s["goal"], s["pts"], s["gate"]] for s in SPRINTS],
                  [1.5*cm, 1.8*cm, 8.4*cm, 1.5*cm, CW-13.2*cm], aligns={3}))
@@ -727,6 +729,79 @@ for idx, s in enumerate(SPRINTS):
     story.append(note_box("Cierre del sprint",
         f"El sprint {s['id']} se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas "
         f"listadas están en verde y los criterios {s['ac'][0][0]} y {s['ac'][1][0]} tienen evidencia."))
+
+# 3.9 acta de extensión S8_EXT3 (27/12/2026)
+story.append(PageBreak())
+story.append(h2("S8_EXT3 (27/12/2026) · Resiliencia histórica, caché compartida y filtro dinámico"))
+story.append(Paragraph("<b>Origen:</b> task_plan.md §26 · progress.md · continuación de S8_EXT2 (T8.11–T8.22)", S["Small"]))
+story.append(h3("3.9.1 Objetivo y despliegues"))
+story.append(para("Acotar los errores de API en la primera carga, proteger las cuotas de los proveedores históricos "
+                  "por visitante y conservar los activos manuales/Supabase en el filtro «Acciones» y en la caché "
+                  "de cotizaciones. **Sprints de origen:** S5, S6 y S7 · **ADR:** ADR-05 §7, ADR-06 §7. "
+                  "**Estado:** completado y desplegado en Preview (`dpl_7coVpFEF2eqRKEMzSATwzsYcb6q7`) y "
+                  "Production (`dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk`, `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX`), "
+                  "alias `https://tec-data-gestion-portafolio-r1ym.vercel.app`."))
+story.append(h3("3.9.2 Tareas ejecutadas (T8.23–T8.30)"))
+story.append(tbl(["ID", "Sprint origen", "RF/RNF", "Cambio", "Archivos", "Estado"],
+    [["T8.23", "S7", "RF-02, RNF-03",
+      "Nuevo proxy de velas Finnhub /stock/candle por rango, caché memoria 5 min + CDN s-maxage=300 y breaker 403/429→503; la clave actual no habilita /stock/candle (403), por lo que hoy cortocircuita con 503 sin entregar velas",
+      "app/api/finnhub-history/[symbol].ts (nuevo), app/vite.config.ts (middleware /api/finnhub-history)",
+      "Completado (limitado por plan Finnhub)"],
+     ["T8.24", "S7", "RNF-03",
+      "Finnhub como primera fuente con FINNHUB_PROXIES; breakers finnhubBlockedUntil / nasdaqBlockedUntil de 5 min; histFailAt 15 s → 60 s; limpiarCacheHistoricos() reinicia ambos",
+      "app/src/hooks/useHistoricalData.ts",
+      "Completado"],
+     ["T8.25", "S7", "RNF-03, RNF-05",
+      "Tabla Supabase market_history_cache (TTL 6 h, SELECT público RLS, escritura solo con SUPABASE_SERVICE_ROLE_KEY, degradación silenciosa)",
+      "tools/010_market_history_cache.sql (nuevo), app/src/lib/historyCacheServer.ts (nuevo)",
+      "Completado en código · activación pendiente"],
+     ["T8.26", "S7", "RNF-03",
+      "Caché compartida integrada en los 4 proxies históricos (alpha, twelve, nasdaq, finnhub), con import ESM .js para Node26 de Vercel Functions",
+      "app/api/alpha-history/[symbol].ts, app/api/twelve-history/[symbol].ts, app/api/nasdaq-history/[symbol].ts, app/api/finnhub-history/[symbol].ts",
+      "Completado"],
+     ["T8.27", "S6", "RF-03",
+      "Filtro «Acciones» dinámico por símbolo en lugar de lista fija; incluye ANT (Anthropic) y SHOP (Shopify) procedentes de Supabase assets",
+      "app/src/components/pages/Mercado.tsx",
+      "Completado"],
+     ["T8.28", "S5", "RF-01, RF-10",
+      "conCustoms(base) preserva los activos manuales/Supabase en estado inicial, cache hits y snapshots, evitando que ANT/SHOP desaparezcan con la caché de 14 activos semilla",
+      "app/src/hooks/useLiveMarketData.ts",
+      "Completado"],
+     ["T8.29", "S7", "RNF-03, RNF-04",
+      "+8 tests (Finnhub primero, breakers Finnhub/Nasdaq, caché compartida, ANT en categoría Acciones); total 155 passed | 5 skipped en 16 archivos",
+      "app/src/hooks/useHistoricalData.test.ts, app/src/lib/historyCacheServer.test.ts (nuevo), app/src/components/pages/pages_sprint6_coverage.test.tsx",
+      "Completado"],
+     ["T8.30", "S7", "RNF-03, RNF-05",
+      "6 variables replicadas a Preview (5 Config + ALPHA_VANTAGE_API_KEY como Secret), ALPHA_VANTAGE_API_KEY añadida a app/.env y redespliegue Preview + Production",
+      "app/.env, Vercel (Preview/Production)",
+      "Completado"]],
+    [1.3*cm, 1.6*cm, 2.0*cm, 5.4*cm, 4.0*cm, CW-14.3*cm], font=7.0))
+story.append(h3("3.9.3 Tabla de verificación"))
+story.append(tbl(["Verificación", "Resultado", "Evidencia"],
+    [["/mercado en Production", "14/14 (Live)", "Navegador real sobre https://tec-data-gestion-portafolio-r1ym.vercel.app"],
+     ["Catálogo Supabase y filtro «Acciones»", "«Todos» 16 · «Acciones» 9; ANT live 157,14 · Twelve Data (Live)", "Mercado.tsx + useLiveMarketData.ts (conCustoms) en dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX"],
+     ["Errores de API en primera carga", "Reducidos de ~20+ a 8 (Nasdaq 502 y Finnhub 503 acotados a 2 del primer lote)", "useHistoricalData.ts, useHistoricalData.test.ts"],
+     ["/api/alpha-history/USO?range=1M", "HTTP 200 real", "Smoke test en Production"],
+     ["/api/nasdaq-history/SPY?range=1M", "HTTP 200 real", "Smoke test en Preview"],
+     ["/api/twelve-history/USO", "HTTP 429 (cuota diaria agotada)", "Smoke test; refuerza la activación de caché compartida"],
+     ["/api/finnhub-history/[symbol]", "HTTP 503 unavailable (403 del plan Finnhub)", "Circuit breaker servidor: cortocircuito sin velas"],
+     ["Build, tipado y pruebas", "vercel build limpio · tsc --noEmit 0 errores · Vitest 155 passed | 5 skipped", "CLI local (16 archivos, +8 tests)"]],
+    [5.0*cm, 3.5*cm, CW-8.5*cm], font=7.0))
+story.append(h3("3.9.4 Pendientes y limitaciones"))
+for t in ["**Activar la caché compartida:** ejecutar `tools/010_market_history_cache.sql` en Supabase y configurar "
+          "`SUPABASE_SERVICE_ROLE_KEY` en Vercel; hasta entonces `historyCacheServer.ts` degrada silenciosamente "
+          "y los proxies no comparten respuestas.",
+          "**Plan Finnhub:** la clave actual no habilita `/stock/candle` (`403`); `/api/finnhub-history` solo actúa "
+          "como cortocircuito (`503`) y no entrega velas hasta mejorar el plan.",
+          "**Cuotas de proveedores:** Alpha Vantage (25 req/día) y Twelve Data (800 créditos/día) siguen expuestos "
+          "a pasos sin caché compartida (`429` ya observado en `/api/twelve-history/USO`).",
+          "**Bloqueos de go-live previos:** RNF-11 (contrato Twelve Data), firma del checklist, rotación de claves "
+          "`VITE_*` y auditoría de seguridad se mantienen sin cambios (§22.3, ADR-06 §7)."]:
+    story.append(bullet(t))
+story.append(note_box("Cierre del acta S8_EXT3",
+    "Las tareas T8.23–T8.30 cumplen la DoD con evidencia en Producción y Preview; la activación de "
+    "market_history_cache queda condicionada a la ejecución del SQL 010 y a la configuración de "
+    "SUPABASE_SERVICE_ROLE_KEY en Vercel. Referencia canónica: architecture/task_plan.md §26 y architecture/progress.md."))
 
 # 4 matriz de trazabilidad
 story.append(PageBreak())

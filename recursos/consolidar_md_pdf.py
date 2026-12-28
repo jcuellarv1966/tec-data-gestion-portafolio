@@ -551,6 +551,10 @@ story.append(para("<b>Actualización al 23/12/2026:</b> Fase T cerrada con hands
                   "de H4 se publica en <b>Sprint4_Ejecucion_y_Cierre_H4.pdf</b>. "
                   "Las secciones históricas de `findings.md` §12 y `Sprint0_Acta_Execucion.md` conservan el "
                   "estado del 19/12/2026 y no se reescriben."))
+story.append(para("**Actualización al 27/12/2026 (S8_EXT3, T8.23–T8.30):** resiliencia histórica con proxy "
+                  "Finnhub y circuit breakers, caché compartida `market_history_cache` (activación pendiente) y "
+                  "filtro «Acciones» dinámico con ANT y SHOP; 14/14 cotizaciones `(Live)` en Producción y "
+                  "155 passed | 5 skipped. Fuentes vigentes: **architecture/task_plan.md §26** y **architecture/progress.md**."))
 story.append(figure("fig_mapa.png", "Figura 8 · Relación entre los documentos que forman la memoria del proyecto."))
 story.append(figure("fig_archivos.png", "Figura 9 · Volumen de palabras de cada archivo Markdown (dato calculado de los originales)."))
 story.append(figure("fig_linea_tiempo.png", "Figura 10 · Entradas de bitácora por fase, derivadas de progress.md."))

@@ -1,8 +1,8 @@
 # DOCUMENTOS CONSOLIDADO — Carpeta `diseno_tecdat/` (Tec Data)
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
-**Fecha de consolidación:** 25 de diciembre de 2026  
-**Estado:** Última versión sincronizada con repositorio GitHub (+ Sprint 8 / trigger 008 + historial de Ganancias Realizadas en `/carteras`, 26/12/2026)  
+**Fecha de consolidación:** 27 de diciembre de 2026  
+**Estado:** Última versión sincronizada con repositorio GitHub (+ Sprint 8 / trigger 008 + historial de Ganancias Realizadas en `/carteras`, 26/12/2026 + `S8_EXT3` / T8.23–T8.30, 27/12/2026)  
 **Alcance:** Todos los documentos Markdown (MD) y sus contrapartes PDF en `diseno_tecdat/`
 
 ---
@@ -13,13 +13,13 @@
 |---|--------------|------|-----------------|--------|------------|
 | 1 | `Sprint0_Acta_Execucion.md` | `diseno_tecdat/` | `Sprint0_Ejecucion_y_Cierre_Gate_E.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
 | 2 | `GO_LIVE_CHECKLIST.md` | `diseno_tecdat/documentos/` | — | ❌ Sin PDF | Generar PDF desde MD |
-| 3 | `GO_LIVE_CHECKLIST_actualizado.md` | `diseno_tecdat/documentos/` | `GO_LIVE_CHECKLIST.pdf` | ✅ Alineado | §8: verificaciones 27–31 (trigger 008, legacy, centavos); §9: 32–34 (P&L realizado) |
+| 3 | `GO_LIVE_CHECKLIST_actualizado.md` | `diseno_tecdat/documentos/` | `GO_LIVE_CHECKLIST.pdf` | ✅ Alineado (v1.5) | §8: 27–31 (trigger 008); §9: 32–34 (P&L realizado); §10: 35–42 (`S8_EXT2`); §11: 43–48 (`S8_EXT3`) |
 | 4 | `Sprint6_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint6_Ejecucion_y_Cierre.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
 | 5 | `Sprint7_Acta_Execucion.md` | `diseno_tecdat/documentos/` | — | ❌ Sin PDF | Generar PDF desde MD |
 | 6 | `Sprint7_Acta_Execucion_actualizado.md` | `diseno_tecdat/documentos/` | `Sprint7_Acta_Execucion.pdf` | ✅ Alineado | §13: enlace con mejoras Sprint 8 |
 | 7 | `ACTA_LICENCIA_TWELVE_DATA.md` | `diseno_tecdat/documentos/licencias/` | `Acta_Solicitud_Credenciales_y_Licencia_TecData.pdf` | ⚠️ Parcial | Requiere actualización en PDF |
-| 8 | `Sprint8_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | ✅ Alineado | `S8_EXT` (`T8.1–T8.10`) + `S8_EXT2` (`T8.11–T8.22`, 27/12/2026) |
-| 9 | `TABLA_ALINEACION_MD_PDF.md` | `diseno_tecdat/documentos/` | `TABLA_ALINEACION_MD_PDF.pdf` | ✅ Alineado | Matriz tabulada MD↔PDF (27/12/2026) |
+| 8 | `Sprint8_Acta_Execucion.md` | `diseno_tecdat/documentos/` | `Sprint8_Acta_Execucion.pdf` | ✅ Alineado (v1.3) | `S8_EXT` (`T8.1–T8.10`) + `S8_EXT2` (`T8.11–T8.22`) + `S8_EXT3` (`T8.23–T8.30`, 27/12/2026) |
+| 9 | `TABLA_ALINEACION_MD_PDF.md` | `diseno_tecdat/documentos/` | `TABLA_ALINEACION_MD_PDF.pdf` | ✅ Alineado (v2) | Matriz tabulada MD↔PDF + §9 `S8_EXT3` (27/12/2026) |
 
 **PDFs de auditoría (generados por scripts, no por MD):**
 - `Auditoria_Datos_Reales_Mercado_TecData.pdf` — desde `auditoria/datos/resultado_mercado_real.json`
@@ -661,4 +661,41 @@ Se integraron los cambios de código de `a4920ff`, `1f32d44` y los fixes locales
 | `Ciclo_de_Sprints_TecData.pdf` (raíz y `documentos/`) | Bloque `S8_EXT2` (`T8.11–T8.22`, KPIs, tests y criterios AC) |
 | `Diseño_Base_de_Datos_Supabase_TecData.pdf` · `Logica_de_Negocios_y_Reglas_TecData.pdf` | Ingesta `quotes` (`market-update.ts`), filtro `Venta` desde `holdings`, cascada `Alpha Vantage` y caché versionada |
 
-**Fin del documento consolidado · Tec Data · v1.4 · 27 de diciembre de 2026**
+---
+
+## 16. Extensión `S8_EXT3` (27/12/2026) — `T8.23–T8.30`: Resiliencia de históricos, caché compartida y filtro dinámico de acciones
+
+Continuación directa de `S8_EXT2` (`T8.11–T8.22`). Se documentan los cambios de código del 27/12/2026, la evidencia de verificación y los pendientes de activación.
+
+### 16.1. Tareas `T8.23–T8.30`
+
+| ID | Sprint · RF/RNF | Cambio y archivos de código | Resultado |
+|----|-----------------|----------------------------|-----------|
+| T8.23 | S7 · RF-02/RNF-03 | `app/api/finnhub-history/[symbol].ts` *(nuevo)* + middleware `/api/finnhub-history` en `app/vite.config.ts`: proxy velas Finnhub `/stock/candle` (1D=15min, 1S=60min, 1M=D, 1A=D, 5A=W), caché memoria 5 min + CDN `s-maxage=300, stale-while-revalidate=600`, breaker 403/429 → 503 | Limitación: la clave Finnhub actual no tiene acceso a candles (`403 You don't have access to this resource`); hoy devuelve 503 y solo cortocircuita la cascada |
+| T8.24 | S7 · RNF-03 | `app/src/hooks/useHistoricalData.ts`: Finnhub primera fuente + `FINNHUB_PROXIES` (SPY/QQQ/SLV/CPER/USO), `finnhubBlockedUntil`/`nasdaqBlockedUntil` 5 min ante 502/503, `histFailAt` 15s→60s, `limpiarCacheHistoricos()` reinicia breakers | Cascada: BTC/XAU→Binance; índices/materias→Finnhub→Nasdaq→Yahoo→Alpha→Twelve; acciones→Finnhub→Nasdaq→Yahoo→Alpha→Twelve |
+| T8.25 | S7 · RNF-03/RNF-05 | `tools/010_market_history_cache.sql` *(nuevo)* + `app/src/lib/historyCacheServer.ts` *(nuevo)*: Supabase `market_history_cache` (clave `provider`/símbolo/rango, `jsonb`, RLS SELECT público, escritura SOLO `SUPABASE_SERVICE_ROLE_KEY` upsert `merge-duplicates`, TTL 6 h, degradación silenciosa) | **Pendiente activar:** ejecutar el SQL y configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel |
+| T8.26 | S7 · RNF-03 | 4 proxies (`alpha-history`, `twelve-history`, `nasdaq-history`, `finnhub-history`) leen/guardan caché compartida; import ESM con `.js` para Node26 | Coherencia de históricos entre proveedores |
+| T8.27 | S6 · RF-03 | `Mercado.tsx`: filtro «Acciones» dinámico (`!simbolo.includes('/') && !['SPX','IXIC'].includes(simbolo)`), incluye ANT (Anthropic) y SHOP (Shopify) de Supabase `assets` | «Todos» 16 · «Acciones» 9 con ANT `live 157,14 · Twelve Data (Live)` |
+| T8.28 | S5 · RF-01/RF-10 | `useLiveMarketData.ts`: helper `conCustoms()` preserva activos manuales/Supabase en cache hits y snapshots | Sin pérdida de activos añadidos por el usuario |
+| T8.29 | S7 · QA | +8 tests (3 en `useHistoricalData.test.ts`, 4 nuevos en `historyCacheServer.test.ts`, 1 en `pages_sprint6_coverage.test.tsx`) | 16 archivos · **155 passed \| 5 skipped** |
+| T8.30 | S7 · Despliegue | Preview con 6 variables (5 Config + `ALPHA_VANTAGE_API_KEY` Secret); `ALPHA_VANTAGE_API_KEY` añadida a `app/.env`; Production `dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk` y `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX`; alias `https://tec-data-gestion-portafolio-r1ym.vercel.app` | Producción **14/14 `(Live)`**; errores de API primera carga de ~20+ a 8 |
+
+### 16.2. Documentos MD/PDF actualizados y pendientes
+
+| Documento MD | PDF contraparte | Cambio integrado en `S8_EXT3` | Estado PDF |
+|--------------|-----------------|-------------------------------|------------|
+| `DOCUMENTOS_CONSOLIDADO.md` (v1.5) | — (índice) | §16 + índice actualizado | — |
+| `TABLA_ALINEACION_MD_PDF.md` (v2) | `TABLA_ALINEACION_MD_PDF.pdf` | §9: archivos, matriz ampliada, mapa T8.23–T8.30 y verificación | ⏳ Regeneración pendiente |
+| `Sprint8_Acta_Execucion.md` (v1.3) | `Sprint8_Acta_Execucion.pdf` | §7: tabla `T8.23–T8.30`, verificación y pendientes | ⏳ Regeneración pendiente |
+| `GO_LIVE_CHECKLIST_actualizado.md` (v1.5) | `GO_LIVE_CHECKLIST.pdf` | §11: verificaciones 43–48 | ⏳ Regeneración pendiente |
+| `generar_bd_supabase.py` | `Diseño_Base_de_Datos_Supabase_TecData.pdf` | §10: tabla `market_history_cache` (migración 010, RLS, TTL 6 h, activación pendiente) | ⏳ Regeneración pendiente |
+| `generar_logica_negocios.py` | `Logica_de_Negocios_y_Reglas_TecData.pdf` | §9: cascada histórica S8_EXT3, breakers 5 min, caché 6 h, filtro «Acciones» y `conCustoms()` | ⏳ Regeneración pendiente |
+| `generar_pdfs_desde_md_actualizado.py` | `Sprint8_Acta_Execucion.pdf`, `GO_LIVE_CHECKLIST.pdf`, `TABLA_ALINEACION_MD_PDF.pdf` | Bloque `S8_EXT3` tabulado + verificaciones 43–48 + matriz ampliada | ⏳ Ejecución por coordinador |
+
+**Pendientes activos tras `S8_EXT3`:**
+- Ejecutar `tools/010_market_history_cache.sql` y configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel para activar la caché compartida de históricos (hoy degradación silenciosa).
+- Clave Finnhub sin acceso a `/stock/candle` (`403`): `/api/finnhub-history` responde `503` y cortocircuita la cascada; requiere plan con acceso a candles para obtener velas reales por esa vía.
+- Cuota Twelve Data agotada en el proxy (`/api/twelve-history/USO` → `429`); sigue como último eslabón de la cascada.
+- Contrato/factura de Twelve Data (RNF-11) sigue bloqueando el go-live definitivo.
+
+**Fin del documento consolidado · Tec Data · v1.5 · 27 de diciembre de 2026**

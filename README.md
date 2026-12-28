@@ -33,6 +33,20 @@ npm run dev
 - Build: `npm run build`
 - Output: `dist`
 
+## Documentación y estado (S8_EXT3 · 27/12/2026)
+
+| Documento | Alberga | Última alineación |
+|-----------|---------|-------------------|
+| `architecture/task_plan.md` §26 | Plan de trabajo · tareas `T8.23–T8.30` | 27/12/2026 |
+| `architecture/progress.md` | Bitácora de ejecución | 27/12/2026 |
+| `diseno_tecdat/documentos/TABLA_ALINEACION_MD_PDF.md` | Matriz tabulada MD → PDF | 27/12/2026 |
+| `diseno_tecdat/documentos/Sprint8_Acta_Execucion.md` §7 | Acta `S8_EXT3` | 27/12/2026 |
+| `diseno_tecdat/documentos/GO_LIVE_CHECKLIST_actualizado.md` | Checklist v1.5 | 27/12/2026 |
+| `diseno_tecdat/DOCUMENTOS_CONSOLIDADO.md` §16 | Índice consolidado | 27/12/2026 |
+| `Ciclo_de_Sprints_TecData.pdf` / `diseno_tecdat/documentos/Plan_Trabajo_TecData_Gestion_Integral.pdf` | Ciclo y Plan de Trabajo regenerados | 27/12/2026 |
+
+**Cambios integrados:** proxy `/api/finnhub-history` + circuit breakers (Finnhub/Nasdaq), caché compartida Supabase `market_history_cache` (`tools/010_market_history_cache.sql`), filtro dinámico de «Acciones» (ANT/SHOP) y `conCustoms()` en `useLiveMarketData`. Verificación: `vitest` 155 passed · 5 skipped, `vercel build` limpio, Producción 14/14 `(Live)` y 9 acciones.
+
 ## Licencia
 
 Privado — Tec Data.

@@ -64,8 +64,10 @@ La sección de mercado permite explorar activos en detalle:
 ### 4.1 Filtros
 
 Puedes filtrar los activos por:
-- **Categoría:** Todos, Materias primas, Cripto, Índices, Acciones
+- **Categoría:** Todos, Materias primas, Cripto, Índices, Acciones  
+  La categoría **Acciones** incluye tanto las acciones semilla como las dadas de alta en la base de datos (por ejemplo `ANT` Anthropic y `SHOP` Shopify).
 - **Búsqueda:** Busca por símbolo o nombre de activo
+- **Limpiar caché / Refrescar APIs:** «Limpiar caché» descarta el snapshot local y reinicia los respaldos; «Refrescar APIs» vuelve a consultar los proveedores (con un breve throttle de 10 s).
 
 ### 4.2 Detalle de Activo
 

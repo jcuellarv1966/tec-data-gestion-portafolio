@@ -209,4 +209,21 @@ Evidencia: `auditoria/ejecucion_20261225/reportes/10_verificacion_post_correccio
 
 ---
 
-*Actualizado: 27 de diciembre de 2026 · Sprint 7 completado + extensiones `S7_EXT` (`T7.14–T7.17`), `S8_EXT` (`T8.1–T8.10`) y `S8_EXT2` (`T8.11–T8.22`).*
+## 13. Extensión `S8_EXT3` — Resiliencia histórica, caché compartida y despliegue (27/12/2026 · `T8.23–T8.26`, `T8.29–T8.30`)
+
+Continuación de `S8_EXT2` mapeada a **S7 (RF-02, RNF-03, RNF-05)**; las tareas `T8.27`–`T8.28` (RF-03/RF-01/RF-10) corresponden a S6 y se documentan en `architecture/21_sprint6_ejecucion.md` §12.
+
+| ID | Archivo | Cambio | Resultado verificado |
+|----|---------|--------|----------------------|
+| T8.23 | `app/api/finnhub-history/[symbol].ts` *(nuevo)* + `app/vite.config.ts` | Proxy `/stock/candle` por rango (`1D`=15min, `1S`=60min, `1M`/`1A`=D, `5A`=W), caché memoria 5 min + CDN `s-maxage=300, stale-while-revalidate=600`, breaker `403`/`429` → `503` | Hoy `503`: plan Finnhub sin acceso a `/stock/candle` (`403`), actúa solo como cortocircuito |
+| T8.24 | `app/src/hooks/useHistoricalData.ts` | Finnhub primera fuente para acciones/ETFs y `FINNHUB_PROXIES` (SPY/QQQ/SLV/CPER/USO), `finnhubBlockedUntil`/`nasdaqBlockedUntil` 5 min ante `502`/`503`, `histFailAt` 15 s→60 s, `limpiarCacheHistoricos()` reinicia ambos | Errores de API en primera carga reducidos de ~20+ a 8 (2 del primer lote paralelo acotados por breakers) |
+| T8.25 | `tools/010_market_history_cache.sql` *(nuevo)* + `app/src/lib/historyCacheServer.ts` *(nuevo)* | Tabla `market_history_cache` (`provider\|símbolo\|rango`, `jsonb`, TTL 6 h, RLS SELECT público, escritura solo con `SUPABASE_SERVICE_ROLE_KEY`, degradación silenciosa) | ✅ Código listo · ⏳ pendiente ejecutar el SQL y configurar la clave en Vercel |
+| T8.26 | `app/api/alpha-history/[symbol].ts`, `twelve-history/[symbol].ts`, `nasdaq-history/[symbol].ts`, `finnhub-history/[symbol].ts` | Lectura de caché compartida antes del proveedor y guardado tras respuesta válida; import ESM `.js` para Node26 de Vercel Functions | `/api/alpha-history/USO?range=1M` 200 real; `/api/nasdaq-history/SPY?range=1M` 200 real en Preview; `/api/twelve-history/USO` 429 (cuota agotada) |
+| T8.29 | `useHistoricalData.test.ts`, `historyCacheServer.test.ts` *(nuevo)*, `pages_sprint6_coverage.test.tsx` | +3 pruebas (Finnhub primero, breaker Finnhub, breaker Nasdaq), +4 pruebas de caché compartida, +1 prueba ANT en «Acciones» | `npx vitest run`: **16 archivos, 155 passed \| 5 skipped**; `tsc --noEmit` 0 errores |
+| T8.30 | `app/.env`, Vercel Preview/Production | 6 variables replicadas a Preview (`ALPHA_VANTAGE_API_KEY` como Secret), `ALPHA_VANTAGE_API_KEY` añadida a `app/.env` y redespliegues | Preview `dpl_7coVpFEF2eqRKEMzSATwzsYcb6q7` (y posteriores); Production `dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk`, `dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX`; `/mercado` 14/14 `(Live)`; build Preview limpio |
+
+Ver `architecture/task_plan.md` §26, `architecture/ADR-05_ingesta_datos_mercado.md` §7 y `architecture/ADR-06_seguridad_secretos.md` §7.
+
+---
+
+*Actualizado: 27 de diciembre de 2026 · Sprint 7 completado + extensiones `S7_EXT` (`T7.14–T7.17`), `S8_EXT` (`T8.1–T8.10`), `S8_EXT2` (`T8.11–T8.22`) y `S8_EXT3` (`T8.23–T8.30`).*
