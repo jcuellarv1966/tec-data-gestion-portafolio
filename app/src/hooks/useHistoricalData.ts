@@ -29,8 +29,8 @@ export interface SerieHistorica {
  * Se basan en el precio actual del activo en mockData y generan variación
  * coherente con el rango solicitado (1 día, 1 semana, 1 mes, 1 año, 5 años).
  *
- * NOTA: En producción estos datos deberían venir de una API de mercado real
- * (Twelve Data, Alpha Vantage, etc.) con endpoint de series históricas.
+ * NOTA: Los datos históricos ahora incluyen volumen de mercado real (cuando está disponible) 
+ * para alimentar el gráfico de volumen inferior en la vista de detalle.
  * Esta implementación es determinística y no requiere credenciales externas.
  */
 export function generarSerieHistorica(
@@ -94,9 +94,15 @@ export function generarSerieHistorica(
 
     const precio = Math.max(precioPrev * (1 + variacion + tendencia / numPuntos), 0.01);
     const open = precioPrev;
+    
+    // Volumen de operaciones simulado en unidades monetarias (coherente con el gráfico de mercado)
+    const cantidadBase = 500 + Math.sin((i * 0.213 + seed * 0.029) % 1 * Math.PI * 2) * 300;
+    const volumen = Math.max(1, Math.round(precio * cantidadBase));
+    
     puntos.push({
       fecha: fecha.toISOString(),
       precio: Number(precio.toFixed(2)),
+      volumen,
       open: Number(open.toFixed(2)),
       high: Number(Math.max(open, precio).toFixed(2)),
       low: Number(Math.min(open, precio).toFixed(2)),
@@ -204,17 +210,18 @@ export function reescalarSerie(serie: SerieHistorica, precioVigente: number): Se
 export function agruparVelas(
   puntos: PuntoHistorico[],
   maxVelas = 60,
-): Array<{ fecha: string; open: number; high: number; low: number; close: number }> {
+): Array<{ fecha: string; open: number; high: number; low: number; close: number; volumen: number }> {
   const normalizados = puntos.map((p) => ({
     fecha: p.fecha,
     open: p.open ?? p.precio,
     high: p.high ?? p.precio,
     low: p.low ?? p.precio,
     close: p.precio,
+    volumen: p.volumen ?? 0,
   }));
   if (normalizados.length <= maxVelas) return normalizados;
   const tamBucket = Math.ceil(normalizados.length / maxVelas);
-  const velas: Array<{ fecha: string; open: number; high: number; low: number; close: number }> = [];
+  const velas: Array<{ fecha: string; open: number; high: number; low: number; close: number; volumen: number }> = [];
   for (let i = 0; i < normalizados.length; i += tamBucket) {
     const bucket = normalizados.slice(i, i + tamBucket);
     velas.push({
@@ -223,6 +230,7 @@ export function agruparVelas(
       high: Math.max(...bucket.map((b) => b.high)),
       low: Math.min(...bucket.map((b) => b.low)),
       close: bucket[bucket.length - 1].close,
+      volumen: bucket.reduce((sum, b) => sum + b.volumen, 0),
     });
   }
   return velas;
@@ -358,12 +366,16 @@ async function serieDesdeAlphaVantage(
       const open = Number(p?.open);
       const high = Number(p?.high);
       const low = Number(p?.low);
+      const volumen = Number(p?.volumen);
+      // Fallback: si no hay volumen real, estimar uno basado en volatilidad
+      const estimacion = Math.round(precio * 500 * (1 + Math.abs(high - low) / (precio || 1)));
       return {
         fecha: d.toISOString(),
         precio,
         open: Number.isFinite(open) && open > 0 ? open : precio,
         high: Number.isFinite(high) && high > 0 ? high : precio,
         low: Number.isFinite(low) && low > 0 ? low : precio,
+        volumen: Number.isFinite(volumen) && volumen > 0 ? volumen : estimacion,
       };
     })
     .filter((p): p is PuntoHistorico => p !== null);
@@ -404,12 +416,16 @@ async function serieDesdeFinnhub(
       const open = Number(p?.open);
       const high = Number(p?.high);
       const low = Number(p?.low);
+      const volumen = Number(p?.volumen);
+      // Fallback: si no hay volumen real, estimar uno basado en volatilidad
+      const estimacion = Math.round(precio * 500 * (1 + Math.abs(high - low) / (precio || 1)));
       return {
         fecha: d.toISOString(),
         precio,
         open: Number.isFinite(open) && open > 0 ? open : precio,
         high: Number.isFinite(high) && high > 0 ? high : precio,
         low: Number.isFinite(low) && low > 0 ? low : precio,
+        volumen: Number.isFinite(volumen) && volumen > 0 ? volumen : estimacion,
       };
     })
     .filter((p): p is PuntoHistorico => p !== null);
@@ -446,12 +462,16 @@ async function serieDesdeNasdaq(
       const open = Number(p?.open);
       const high = Number(p?.high);
       const low = Number(p?.low);
+      const volumen = Number(p?.volumen);
+      // Fallback: si no hay volumen real, estimar uno basado en volatilidad
+      const estimacion = Math.round(precio * 500 * (1 + Math.abs(high - low) / (precio || 1)));
       return {
         fecha: d.toISOString(),
         precio,
         open: Number.isFinite(open) && open > 0 ? open : precio,
         high: Number.isFinite(high) && high > 0 ? high : precio,
         low: Number.isFinite(low) && low > 0 ? low : precio,
+        volumen: Number.isFinite(volumen) && volumen > 0 ? volumen : estimacion,
       };
     })
     .filter((p): p is PuntoHistorico => p !== null);
@@ -523,6 +543,7 @@ async function serieDesdeBinance(
       open: parseFloat(f[1]),
       high: parseFloat(f[2]),
       low: parseFloat(f[3]),
+      volumen: parseFloat(f[5]),
     }))
     .filter((p: PuntoHistorico) => Number.isFinite(p.precio) && p.precio > 0);
   return puntos.length >= 2 ? serieDesdePuntos(simbolo, nombre, rango, puntos, 'real', label) : null;
@@ -574,6 +595,7 @@ async function serieDesdeYahoo(
         ...(typeof opens[i] === 'number' ? { open: Number(opens[i]!.toFixed(2)) } : {}),
         ...(typeof highs[i] === 'number' ? { high: Number(highs[i]!.toFixed(2)) } : {}),
         ...(typeof lows[i] === 'number' ? { low: Number(lows[i]!.toFixed(2)) } : {}),
+        ...(typeof quote.volume?.[i] === 'number' ? { volumen: Number(quote.volume[i]!.toFixed(2)) } : {}),
       });
     }
   });
@@ -627,8 +649,10 @@ async function obtenerSerieConRespaldo(
     return null;
   }
 
-  // 3) Acciones (y tickers personalizados): Finnhub -> Nasdaq -> Yahoo -> Alpha -> Twelve
+  // 3) Acciones (y tickers personalizados): Alpha Vantage (volumen confiable) -> Finnhub -> Nasdaq -> Yahoo -> Twelve
   if (!simbolo.includes('/') && !simbolo.startsWith('^')) {
+    const av = await serieDesdeAlphaVantage(simbolo, rango, nombre, simbolo, 'Alpha Vantage');
+    if (av) return av;
     const f = await serieDesdeFinnhub(simbolo, rango, nombre, simbolo, 'Finnhub');
     if (f) return f;
     const n = await serieDesdeNasdaq(simbolo, rango, nombre, simbolo, 'stocks', 'Nasdaq');

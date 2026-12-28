@@ -14,6 +14,7 @@ import {
 import { ArrowLeft, TrendingUp, TrendingDown, Bell, Shield, RefreshCw } from 'lucide-react';
 import { EjeX } from '../layout/EjeX';
 import { EjeY } from '../layout/EjeY';
+import { BarrasVolumen } from '../layout/BarrasVolumen';
 
 export default function DetalleActivo() {
   const { symbol } = useParams<{ symbol: string }>();
@@ -133,14 +134,17 @@ export default function DetalleActivo() {
     return serieHistorica.puntos.map((p, i) => {
       const x = pasoX * i;
       const y = alto - 40 - ((p.precio - min) / rango) * (alto - 60) - 3;
+      const open = p.open ?? p.precio;
       return {
         x,
         y: Math.max(20, Math.min(alto - 30, y)),
         precio: p.precio,
         fecha: p.fecha,
-        open: p.open ?? p.precio,
+        open,
         high: p.high ?? p.precio,
         low: p.low ?? p.precio,
+        volumen: p.volumen ?? 0,
+        alcista: p.precio >= open,
       };
     });
   }, [serieHistorica]);
@@ -151,6 +155,12 @@ export default function DetalleActivo() {
     const { min, max } = obtenerExtremos(serieHistorica);
     return { min, max };
   }, [serieHistorica]);
+
+  // Volumen máximo de la serie para escalar las barras de volumen (US$)
+  const volumenMax = useMemo(() => {
+    if (!puntosGrafico.length) return 0;
+    return Math.max(...puntosGrafico.map((p) => p.volumen));
+  }, [puntosGrafico]);
 
   // Velas OHLC reales agrupadas (máx. 60) con escala propia high/low:
   // el cuerpo va de open a close y el color depende de close vs open.
@@ -173,21 +183,24 @@ export default function DetalleActivo() {
       yClose: escalaY(v.close),
       yHigh: escalaY(v.high),
       yLow: escalaY(v.low),
+      fecha: v.fecha,
       alcista: v.close >= v.open,
       open: v.open,
       high: v.high,
       low: v.low,
       close: v.close,
+      volumen: v.volumen,
     }));
   }, [serieHistorica]);
 
-  // Texto del tooltip OHLC para cada punto/vela del gráfico
+  // Texto del tooltip OHLC para cada punto/vela del gráfico, incluido fecha y volumen en US$
   const formatoTooltip = (
     open: number,
     high: number,
     low: number,
     close: number,
     fecha?: string,
+    volumen?: number,
   ): string => {
     const f = (n: number) =>
       Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -200,7 +213,10 @@ export default function DetalleActivo() {
           return `${dia}-${mes}-${anio}`;
         })()
       : '';
-    return `PA: ${f(open)} | PMin: ${f(low)} | PMax: ${f(high)} | PC: ${f(close)}`;
+    const volLine =
+      volumen !== undefined && volumen > 0 ? `\nVolumen: US$ ${f(volumen)}` : '';
+    const fechaLine = fechaFormateada ? `${fechaFormateada}\n` : '';
+    return `${fechaLine}PA: ${f(open)} | PMin: ${f(low)} | PMax: ${f(high)} | PC: ${f(close)}${volLine}`;
   };
 
   const pathLinea = () => {
@@ -384,7 +400,7 @@ export default function DetalleActivo() {
                 USD {activoBase.precio}
               </div>
 
-              <div className="flex h-full pt-6 pb-2 gap-2">
+              <div className="flex h-full pt-2 pb-2 gap-2">
                 <div className="flex-1 flex flex-col items-end justify-between">
                 {cargandoSerie && !serieHistorica ? (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 text-xs">
@@ -397,7 +413,8 @@ export default function DetalleActivo() {
                     <span>Verifique conectividad o seleccione otra ventana temporal.</span>
                   </div>
                 ) : (
-                <svg
+                  <>
+                    <svg
                   className="w-full h-full overflow-visible cursor-crosshair"
                   viewBox="0 0 500 150"
                   preserveAspectRatio="none"
@@ -416,7 +433,7 @@ export default function DetalleActivo() {
                       <path d={pathLinea()} fill="none" stroke="#3b82f6" strokeWidth="3" strokeLinecap="round" />
                       {puntosGrafico.map((p, i) => (
                         <g key={`punto-${i}`} onMouseEnter={(e) => {
-                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio, p.fecha));
+                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio, p.fecha, p.volumen));
                           setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
                           setCrosshairPos({ x: p.x, y: p.y });
                           setTooltipVisible(true);
@@ -436,7 +453,7 @@ export default function DetalleActivo() {
                       <path d={pathLinea()} fill="none" stroke="#60a5fa" strokeWidth="1.5" strokeDasharray="4 4" />
                       {puntosGrafico.map((p, i) => (
                         <g key={i} onMouseEnter={(e) => {
-                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio, p.fecha));
+                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio, p.fecha, p.volumen));
                           setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
                           setCrosshairPos({ x: p.x, y: p.y });
                           setTooltipVisible(true);
@@ -456,7 +473,7 @@ export default function DetalleActivo() {
                         const pasoX = 500 / (velasGrafico.length - 1 || 1);
                         const anchoVela = Math.min(12, Math.max(1, pasoX * 0.65));
                         const color = v.alcista ? '#10b981' : '#ef4444';
-                        const tooltip = formatoTooltip(v.open, v.high, v.low, v.close, v.fecha);
+                        const tooltip = formatoTooltip(v.open, v.high, v.low, v.close, v.fecha, v.volumen);
                         return (
                           <g
                             key={i}
@@ -540,6 +557,24 @@ export default function DetalleActivo() {
                     </>
                   )}
                 </svg>
+                    {/* Panel de volumen: barras estadísticas alineadas al eje X (mismo ancho 500) */}
+                    <div className="h-[46px] w-full mt-1">
+                      {serieHistorica && volumenMax > 0 && (
+                        <BarrasVolumen
+                          puntos={puntosGrafico}
+                          volumenMax={volumenMax}
+                          ancho={500}
+                          alto={40}
+                        />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 pt-1">
+                      <span className="text-[10px] text-slate-400 font-mono">Volumen total (US$):</span>
+                      <span className="text-[10px] text-tec-muted font-mono">
+                        {puntosGrafico.reduce((a, b) => a + b.volumen, 0).toLocaleString('es-ES')}
+                      </span>
+                    </div>
+                  </>
                 )}
               </div>
               <EjeY min={extremosY.min} max={extremosY.max} />

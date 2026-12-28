@@ -1,8 +1,8 @@
 # Sprint 8 · Acta de Ejecución — Carteras con datos reales, precio medio ponderado (trigger 008) y UX jerárquica
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros
-**Fecha:** 25 de diciembre de 2026 · ampliación 26 y 27 de diciembre de 2026 (`S8_EXT3`)
-**Tipo:** Extensión post-cierre (`S8_EXT` → `S8_EXT2` → `S8_EXT3`), posterior a la extensión post-Sprint 7 (T7.14–T7.17)
+**Fecha:** 25 de diciembre de 2026 · ampliación 26 y 27 de diciembre de 2026 (`S8_EXT3`) · 28 de diciembre de 2026 (`S8_EXT4`)
+**Tipo:** Extensión post-cierre (`S8_EXT` → `S8_EXT2` → `S8_EXT3` → `S8_EXT4`), posterior a la extensión post-Sprint 7 (T7.14–T7.17)
 **Estado:** ✅ Ejecutado en código local, Supabase (migración 008, limpieza de legacy y verificación de `realized_pnl`) y Vercel (Production 14/14 `(Live)`, Preview con 6 variables). Pendiente activar caché compartida `market_history_cache` (SQL 010 + `SUPABASE_SERVICE_ROLE_KEY`) y contrato/factura Twelve Data (RNF-11).
 
 ---
@@ -12,6 +12,8 @@
 Se corrigió la inconsistencia central de la vista **Carteras**: la tabla *Posiciones en Cartera* mostraba siempre las mismas posiciones de referencia (`MOCK_POSICIONES`) sin importar la cartera seleccionada. Ahora ambas vistas de cartera consumen datos reales de Supabase filtrados por `portfolio_id`, los montos se muestran correctamente en dólares (los valores en BD están en centavos) y el **precio medio es un promedio ponderado** mantenido atómicamente por el trigger de BD `trg_holdings_precio_medio` (migración **008**), sin cálculos duplicados en la app.
 
 Adicionalmente se generó el set de datos por cliente (3 variantes de cartera por cliente con sus posiciones), se corrigieron datos semilla inconsistentes (precio medio de XAU/USD y cantidades de la Cartera Conservadora) y se eliminaron las carteras legacy del seed original que no correspondían a ningún cliente específico.
+
+Se implementó el volumen estimado en los datos históricos sintéticos (`useHistoricalData.ts`) para alimentar el gráfico de mercado.
 
 ## 2. Cambios integrados por sprint de origen
 
@@ -27,6 +29,7 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 | **S7 · Hardening / Docs** | T8.8 | Actualización del test RF-09 en `pages_sprint5.test.tsx` al flujo jerárquico y al formato correcto en USD; mock de Supabase extendido con `update/delete/upsert`. Actualización de esta documentación (actas Sprint 6/7, GO-LIVE, consolidado, Plan de Trabajo y Ciclo de Sprints). |
 | **S5 · P&L Realizado (RF-08/RF-09) · BD 008/009** | T8.9 | **Diagnóstico y verificación del historial de ganancias realizadas** (26/12/2026): `DetalleCartera.tsx` consulta `realized_pnl` filtrado por `portfolio_id` y ordenado por `fecha DESC`, protegido por la política RLS `lectura realized_pnl por gestor o dueño` (migración 008) y alimentado por el trigger `trg_calcular_pnl_realizado` (migración 009). Con sesión de administrador se verificaron los 4 registros de la captura en Supabase (`portfolio_id = 2a028b9e-2340-44c0-a577-9121b3b8a6c7`, «Cartera Inicial», total +USD 18.460,00): `error: null, data: Array(4)` en `/carteras/:id`. La tabla no aparecía en `/carteras` porque esa pantalla no mostraba el historial ni enlazaba al detalle. |
 | **S5 · Carteras (RF-08/RF-09)** | T8.10 | **Integración del historial directamente en `/carteras`** (26/12/2026): `Carteras.tsx` carga `realized_pnl` en la consulta inicial junto a `portfolios`, `holdings`, `accounts`, `clients`, `quotes`, `transactions` y `assets`; filtra por `portfolio_id` de la `carteraActiva`, resuelve símbolos con `assetsMap` y renderiza «Historial de Ganancias Realizadas (N)» debajo de «Posiciones en Cartera» con columnas Fecha, Activo, Cantidad, Precio Compra Prom., Precio Venta, Ganancia Realizada y Retorno, estado vacío y pie «Total · Ganancia Realizada Acumulada». Verificado en navegador real (Playwright, sesión admin): 4 filas y total +USD 18.460,00 en la Cartera Inicial. |
+| **S8_EXT4 · T8.31** | T8.31 | **Actualización de `useHistoricalData.ts`**: Implementación de volumen estimado para el gráfico de mercado (datos sintéticos). | ✅ Implementado |
 
 ## 3. Archivos modificados / creados
 
@@ -34,6 +37,7 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 |---------|--------|
 | `app/src/components/pages/Carteras.tsx` | Selector jerárquico con búsqueda y filas únicas, posiciones reales filtradas, totales, corrección de centavos, panel claro compacto, panel de exportación CSV en una fila |
 | `app/src/components/pages/DetalleCartera.tsx` | Consulta real a Supabase (`portfolios` + `holdings` por `portfolio_id`), join con `assets`, estados de carga/vacío |
+| `app/src/hooks/useHistoricalData.ts` | **Actualizado (T8.31)**: Generación de `volumen` basado en precio y cantidad operativa simulada. |
 | `app/src/components/pages/NuevoMovimiento.tsx` | Solo inserta en `transactions`; el recálculo de `holdings` lo hace el trigger 008 |
 | `app/src/index.css` | Tokens `--color-tec-50/100/200/300/600/700/800` |
 | `architecture/sql/008_trigger_holdings_precio_medio.sql` | **Nueva.** Funciones `holdings_aplicar_movimiento()` y `mantener_holdings_por_transaccion()` (`SECURITY DEFINER`, `REVOKE EXECUTE` vía RPC) + trigger `trg_holdings_precio_medio` |
@@ -95,8 +99,6 @@ Adicionalmente se generó el set de datos por cliente (3 variantes de cartera po
 
 ---
 
----
-
 ## 7. Extensión `S8_EXT3` (27/12/2026) — Resiliencia de históricos, caché compartida y filtro dinámico de acciones
 
 Continuación de `S8_EXT2` (`T8.11–T8.22`). Objetivo: reducir los errores de API en primera carga, compartir históricos entre proveedores y reflejar con exactitud el catálogo de acciones de Supabase.
@@ -138,4 +140,4 @@ Continuación de `S8_EXT2` (`T8.11–T8.22`). Objetivo: reducir los errores de A
 
 ---
 
-**Fin del documento · Sprint 8 · Acta de Ejecución · Tec Data · v1.3 · 27 de diciembre de 2026**
+**Fin del documento · Sprint 8 · Acta de Ejecución · Tec Data · v1.4 · 28 de diciembre de 2026**
