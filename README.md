@@ -45,7 +45,7 @@ npm run dev
 | `diseno_tecdat/DOCUMENTOS_CONSOLIDADO.md` §16 | Índice consolidado | 27/12/2026 |
 | `Ciclo_de_Sprints_TecData.pdf` / `diseno_tecdat/documentos/Plan_Trabajo_TecData_Gestion_Integral.pdf` | Ciclo y Plan de Trabajo regenerados | 27/12/2026 |
 
-**Cambios integrados:** proxy `/api/finnhub-history` + circuit breakers (Finnhub/Nasdaq), caché compartida Supabase `market_history_cache` (`tools/010_market_history_cache.sql`), filtro dinámico de «Acciones» (ANT/SHOP) y `conCustoms()` en `useLiveMarketData`. Verificación: `vitest` 155 passed · 5 skipped, `vercel build` limpio, Producción 14/14 `(Live)` y 9 acciones.
+**Cambios integrados:** Actualización de UI/UX (tooltip OHLC limpio, fecha en línea vertical, scroll al inicio en navegación), proxy `/api/finnhub-history` + circuit breakers (Finnhub/Nasdaq), caché compartida Supabase `market_history_cache` (`tools/010_market_history_cache.sql`), filtro dinámico de «Acciones» (ANT/SHOP) y `conCustoms()` en `useLiveMarketData`. Verificación: `vitest` 155 passed · 5 skipped, `vercel build` limpio, Producción 14/14 `(Live)` y 9 acciones.
 
 ## Licencia
 

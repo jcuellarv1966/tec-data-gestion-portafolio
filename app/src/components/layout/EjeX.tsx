@@ -10,8 +10,8 @@ interface EjeXProps {
  * - 1D: horas (00:00, 06:00, 12:00, 18:00)
  * - 1S: días de la semana (Lun, Mar, Mié, ...)
  * - 1M: día-mes del mes (01-01, 08-01, 15-01, 22-01, 29-01)
- * - 1A: meses (Ene, Mar, May, Jul, Sep, Nov)
- * - 5A: años (2022, 2024, 2026)
+ * - 1A: mes-año corto (01-24, 03-24, 05-24, 07-24, 09-24, 11-24)
+ * - 5A: mes-año corto (01-22, 01-24, 01-26)
  */
 export function EjeX({ rangoTemporal, puntos }: EjeXProps) {
   const etiquetas = useMemo(() => {
@@ -39,10 +39,16 @@ export function EjeX({ rangoTemporal, puntos }: EjeXProps) {
           const mes = String(fecha.getMonth() + 1).padStart(2, '0');
           return `${dia}-${mes}`;
         }
-        case '1A':
-          return fecha.toLocaleDateString('es-ES', { month: 'short' });
-        case '5A':
-          return fecha.toLocaleDateString('es-ES', { year: 'numeric' });
+        case '1A': {
+          const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+          const anio = String(fecha.getFullYear()).slice(-2);
+          return `${mes}-${anio}`;
+        }
+        case '5A': {
+          const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+          const anio = String(fecha.getFullYear()).slice(-2);
+          return `${mes}-${anio}`;
+        }
         default:
           return fecha.toLocaleDateString('es-ES');
       }

@@ -114,11 +114,10 @@
 
 | Aspecto | Antes | Después | Impacto |
 |---------|-------|---------|---------|
-| Estado de serie | `serieReal: SerieHistorica \| null` | `resultadoSerie: { clave, serie } \| null` | Detección de cambio de símbolo/rango |
-| Indicador de carga | No existía | `cargandoSerie` + spinner + badge "Cargando histórico…" | Usuario sabe que se está cargando |
-| Fuente de datos en gráfico | No mostrada | Badge verde "Real · Proveedor (N pts)" o ámbar "Referencia local" | Transparencia de origen de datos |
-| `pointer-events` | `pointer-events="all"` | `pointerEvents="all"` | Corrección de sintaxis React |
-| Cálculo de velas | `v.yLow - 4`, `v.yHigh - v.yLow` | `Math.min(v.yHigh, v.yLow) - 4`, `Math.max(1, Math.abs(...) + 8)` | Evita renderizado roto en velas invertidas |
+| Tooltip | Incluía fecha en texto | Solo datos OHLC | Limpieza visual |
+| Fecha | No se mostraba en gráfico | Al pie de línea vertical (`dd-mm-yy`) | Trazabilidad temporal mejorada |
+| Navegación | Mantenía scroll | `window.scrollTo(0,0)` al seleccionar activo | UX coherente |
+| aria-label | "Gráfico de [activo] en modo..." | "Gráfico de [activo]" | Simplificación accesibilidad |
 
 ### 4.5 `app/src/components/pages/Mercado.tsx`
 

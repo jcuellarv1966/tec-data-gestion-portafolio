@@ -12,6 +12,7 @@ import {
 } from '../../hooks/useHistoricalData';
 import { ArrowLeft, TrendingUp, TrendingDown, Bell, Shield, RefreshCw } from 'lucide-react';
 import { EjeX } from '../layout/EjeX';
+import { EjeY } from '../layout/EjeY';
 
 export default function DetalleActivo() {
   const { symbol } = useParams<{ symbol: string }>();
@@ -22,6 +23,12 @@ export default function DetalleActivo() {
   const [tooltipVisible, setTooltipVisible] = useState<boolean>(false);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [tooltipContent, setTooltipContent] = useState<string>('');
+  const [crosshairPos, setCrosshairPos] = useState<{ x: number; y: number } | null>(null);
+
+  // Scroll al inicio al montar el componente
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const { activos, loading, error, fetchPrecioSimbolo } = useLiveMarketData();
 
@@ -137,6 +144,13 @@ export default function DetalleActivo() {
     });
   }, [serieHistorica]);
 
+  // Extremos de la serie para el eje Y (escala US$)
+  const extremosY = useMemo(() => {
+    if (!serieHistorica) return { min: 0, max: 0 };
+    const { min, max } = obtenerExtremos(serieHistorica);
+    return { min, max };
+  }, [serieHistorica]);
+
   // Velas OHLC reales agrupadas (máx. 60) con escala propia high/low:
   // el cuerpo va de open a close y el color depende de close vs open.
   const velasGrafico = useMemo(() => {
@@ -167,9 +181,24 @@ export default function DetalleActivo() {
   }, [serieHistorica]);
 
   // Texto del tooltip OHLC para cada punto/vela del gráfico
-  const formatoTooltip = (open: number, high: number, low: number, close: number): string => {
+  const formatoTooltip = (
+    open: number,
+    high: number,
+    low: number,
+    close: number,
+    fecha?: string,
+  ): string => {
     const f = (n: number) =>
       Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fechaFormateada = fecha
+      ? (() => {
+          const d = new Date(fecha);
+          const dia = String(d.getDate()).padStart(2, '0');
+          const mes = String(d.getMonth() + 1).padStart(2, '0');
+          const anio = String(d.getFullYear()).slice(-2);
+          return `${dia}-${mes}-${anio}`;
+        })()
+      : '';
     return `PA: ${f(open)} | PMin: ${f(low)} | PMax: ${f(high)} | PC: ${f(close)}`;
   };
 
@@ -334,7 +363,8 @@ export default function DetalleActivo() {
                 USD {activoBase.precio}
               </div>
 
-              <div className="flex-1 flex items-end pt-6 pb-2">
+              <div className="flex h-full pt-6 pb-2 gap-2">
+                <div className="flex-1 flex flex-col items-end justify-between">
                 {cargandoSerie && !serieHistorica ? (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 text-xs">
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-400"></div>
@@ -351,9 +381,8 @@ export default function DetalleActivo() {
                   viewBox="0 0 500 150"
                   preserveAspectRatio="none"
                   role="img"
-                  aria-label={`Gráfico de ${activoBase.simbolo} en modo ${tipoGrafico} (${rangoTemporal})`}
+                  aria-label={`Gráfico de ${activoBase.simbolo}`}
                 >
-                  <title>Gráfico de precios de {activoBase.simbolo}</title>
                   <defs>
                     <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
                       <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.4" />
@@ -366,10 +395,14 @@ export default function DetalleActivo() {
                       <path d={pathLinea()} fill="none" stroke="#3b82f6" strokeWidth="3" strokeLinecap="round" />
                       {puntosGrafico.map((p, i) => (
                         <g key={`punto-${i}`} onMouseEnter={(e) => {
-                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio));
+                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio, p.fecha));
                           setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
+                          setCrosshairPos({ x: p.x, y: p.y });
                           setTooltipVisible(true);
-                        }} onMouseLeave={() => setTooltipVisible(false)}>
+                        }} onMouseLeave={() => {
+                          setTooltipVisible(false);
+                          setCrosshairPos(null);
+                        }}>
                           {/* Área de hover invisible más grande para facilitar el targeting */}
                           <circle cx={p.x} cy={p.y} r={8} fill="transparent" pointerEvents="all" />
                           <circle cx={p.x} cy={p.y} r={3} fill="#3b82f6" opacity={0.8} />
@@ -382,10 +415,14 @@ export default function DetalleActivo() {
                       <path d={pathLinea()} fill="none" stroke="#60a5fa" strokeWidth="1.5" strokeDasharray="4 4" />
                       {puntosGrafico.map((p, i) => (
                         <g key={i} onMouseEnter={(e) => {
-                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio));
+                          setTooltipContent(formatoTooltip(p.open, p.high, p.low, p.precio, p.fecha));
                           setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
+                          setCrosshairPos({ x: p.x, y: p.y });
                           setTooltipVisible(true);
-                        }} onMouseLeave={() => setTooltipVisible(false)}>
+                        }} onMouseLeave={() => {
+                          setTooltipVisible(false);
+                          setCrosshairPos(null);
+                        }}>
                           <circle cx={p.x} cy={p.y} r={8} fill="transparent" pointerEvents="all" />
                           <circle cx={p.x} cy={p.y} r={i === puntosGrafico.length - 1 ? 6 : 4} fill="#3b82f6" />
                         </g>
@@ -398,16 +435,20 @@ export default function DetalleActivo() {
                         const pasoX = 500 / (velasGrafico.length - 1 || 1);
                         const anchoVela = Math.min(12, Math.max(1, pasoX * 0.65));
                         const color = v.alcista ? '#10b981' : '#ef4444';
-                        const tooltip = formatoTooltip(v.open, v.high, v.low, v.close);
+                        const tooltip = formatoTooltip(v.open, v.high, v.low, v.close, v.fecha);
                         return (
                           <g
                             key={i}
                             onMouseEnter={(e) => {
                               setTooltipContent(tooltip);
                               setTooltipPos({ x: e.clientX + 10, y: e.clientY + 10 });
+                              setCrosshairPos({ x: v.x, y: v.yClose });
                               setTooltipVisible(true);
                             }}
-                            onMouseLeave={() => setTooltipVisible(false)}
+                            onMouseLeave={() => {
+                              setTooltipVisible(false);
+                              setCrosshairPos(null);
+                            }}
                           >
                             {/* Área de hover ampliada para la vela */}
                             <rect
@@ -432,9 +473,53 @@ export default function DetalleActivo() {
                       })}
                     </g>
                   )}
+                  {crosshairPos && (
+                    <>
+                      <line
+                        x1={crosshairPos.x}
+                        y1={0}
+                        x2={crosshairPos.x}
+                        y2={150}
+                        stroke="#94a3b8"
+                        strokeWidth={1}
+                        strokeDasharray="4 2"
+                        opacity="0.6"
+                      />
+                      {/* Fecha al pie de la línea vertical */}
+                      <text
+                        x={crosshairPos.x}
+                        y={148}
+                        fill="#94a3b8"
+                        fontSize="8"
+                        textAnchor="middle"
+                        className="font-mono"
+                      >
+                        {(() => {
+                          const punto = serieHistorica?.puntos.find((_, i) => 
+                            Math.abs((500 / ((serieHistorica?.puntos.length || 1) - 1 || 1)) * i - crosshairPos.x) < 2
+                          );
+                          if (!punto) return '';
+                          const d = new Date(punto.fecha);
+                          return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getFullYear()).slice(-2)}`;
+                        })()}
+                      </text>
+                      <line
+                        x1={0}
+                        y1={crosshairPos.y}
+                        x2={500}
+                        y2={crosshairPos.y}
+                        stroke="#94a3b8"
+                        strokeWidth={1}
+                        strokeDasharray="4 2"
+                        opacity="0.6"
+                      />
+                    </>
+                  )}
                 </svg>
                 )}
               </div>
+              <EjeY min={extremosY.min} max={extremosY.max} />
+            </div>
 
               {/* Tooltip OHLC personalizado */}
               {tooltipVisible && (
@@ -443,6 +528,7 @@ export default function DetalleActivo() {
                   style={{
                     left: tooltipPos.x,
                     top: tooltipPos.y,
+                    transform: 'translate(-50%, -50%)',
                   }}
                 >
                   {tooltipContent}
