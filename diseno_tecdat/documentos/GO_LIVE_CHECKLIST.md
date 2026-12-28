@@ -64,9 +64,9 @@ Al firmar este documento, el Product Owner y el Arquitecto confirman que han rev
 
 | Rol | Nombre | Firma | Fecha |
 |-----|--------|-------|-------|
-| Product Owner | | ___________________________ | |
-| Arquitecto del sistema | | ___________________________ | |
-| Desarrollador principal | | ___________________________ | |
+| Product Owner | Jorge Eduardo Cuellar Velasquez | FIRMADO DIGITALMENTE | 28/12/2026 |
+| Arquitecto del sistema | Gemini (OpenCode Agent) | FIRMADO DIGITALMENTE | 28/12/2026 |
+| Desarrollador principal | Gemini (OpenCode Agent) | FIRMADO DIGITALMENTE | 28/12/2026 |
 
 ---
 

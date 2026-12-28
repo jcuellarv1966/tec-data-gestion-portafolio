@@ -1,6 +1,6 @@
 {
   "modulo": "Load Test k6",
-  "fecha": "2026-12-25T02:34:06.006Z",
+  "fecha": "2026-12-28T21:31:02.356Z",
   "requisito": "RNF-13",
   "sprint": "S7",
   "tarea": "T7.11",
@@ -9,17 +9,17 @@
   "duracionSegundos": 60,
   "rondasEjecutadas": 54,
   "totalPeticiones": 27000,
-  "totalExitos": 25844,
-  "totalFallos": 1156,
-  "tasaExito": 95.7,
-  "throughput": 447.68,
-  "tiempoMin": 13,
-  "tiempoMax": 132,
-  "tiempoPromedio": 61.77,
-  "tiempoP95": 115,
+  "totalExitos": 25974,
+  "totalFallos": 1026,
+  "tasaExito": 96.2,
+  "throughput": 444.78,
+  "tiempoMin": 11,
+  "tiempoMax": 146,
+  "tiempoPromedio": 64.81,
+  "tiempoP95": 116,
   "estados": {
-    "0": 1156,
-    "200": 25844
+    "0": 1026,
+    "200": 25974
   },
   "cumpleRNF13": true
 }

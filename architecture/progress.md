@@ -210,3 +210,4 @@
 | Fecha | Fase | Acción | Resultado | Evidencia |
 | YYYY-MM-DD | E/T/A/P/A | descripción | ✅/❌/⏸ | ruta o salida |
 ```
+| 107 | 2026-12-28 | S9 | Inicio de Sprint 9 (Estabilización y Go-Live) | 🟢 Planificado | `architecture/25_sprint9_planificacion.md` |

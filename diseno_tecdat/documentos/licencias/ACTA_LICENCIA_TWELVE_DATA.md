@@ -44,7 +44,12 @@ El 22 de diciembre de 2026 se verificó la conectividad con la API de Twelve Dat
 
 ---
 
-## 5. Firma
+## 5. Evidencia de suscripción
+Se ha adjuntado la captura de pantalla de la suscripción (`TwelveData_Factura_Comprobante.png`) que confirma el plan **Basic 8** activo, sin pagos pendientes, con dirección legal en Perú.
+
+---
+
+## 6. Firma
 
 | Rol | Nombre | Firma | Fecha |
 |-----|--------|-------|-------|
