@@ -8,6 +8,7 @@ import {
   fetchSerieReal,
   reescalarSerie,
   agruparVelas,
+  limpiarCacheHistoricos,
   type SerieHistorica,
 } from '../../hooks/useHistoricalData';
 import { ArrowLeft, TrendingUp, TrendingDown, Bell, Shield, RefreshCw } from 'lucide-react';
@@ -211,6 +212,13 @@ export default function DetalleActivo() {
     return d;
   };
 
+  console.log("Estado de DetalleActivo:", { 
+    rango: rangoTemporal, 
+    tipo: tipoGrafico, 
+    tieneSerie: !!serieHistorica,
+    cargando: cargandoSerie 
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-2">
@@ -283,19 +291,32 @@ export default function DetalleActivo() {
                   </span>
                 </div>
                 <p className="text-3xl font-extrabold text-tec-text mt-1">USD {activoBase.precio}</p>
-                <p className="text-sm text-tec-muted mt-1 flex items-center gap-2">
-                  <span>Variación 24h:</span>
-                  <span className={`font-bold flex items-center gap-1 ${activoBase.up ? 'text-tec-success' : 'text-tec-danger'}`}>
-                    {activoBase.up ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
-                    {activoBase.cambio}
+                <p className="text-sm text-tec-muted mt-1 flex items-center gap-2 flex-wrap">
+                  <span className="flex items-center gap-1">
+                    Variación 24h:
+                    <span className={`font-bold flex items-center gap-1 ${activoBase.up ? 'text-tec-success' : 'text-tec-danger'}`}>
+                      {activoBase.up ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
+                      {activoBase.cambio}
+                    </span>
                   </span>
-                  <span>&nbsp;|&nbsp; Máx: {rangoDia.max} &nbsp;|&nbsp; Mín: {rangoDia.min}</span>
+                  <span className="hidden sm:inline text-tec-muted">|</span>
+                  <span>Máx: {rangoDia.max}</span>
+                  <span>|</span>
+                  <span>Mín: {rangoDia.min}</span>
                 </p>
               </div>
 
               {/* Controles de tipo de gráfico y rangos temporales (RF-02) */}
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  {/* Botón para forzar limpieza de caché histórica */}
+                  <button
+                    onClick={() => limpiarCacheHistoricos()}
+                    className="bg-tec-warning text-white text-[8px] px-2 py-1 rounded hover:bg-tec-warning/80"
+                  >
+                    Limpiar Caché
+                  </button>
+
                   <button
                     onClick={() => setTipoGrafico('lineas')}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all ${tipoGrafico === 'lineas' ? 'bg-white text-tec-primary shadow-sm' : 'text-slate-600 hover:text-tec-text'}`}
@@ -485,7 +506,7 @@ export default function DetalleActivo() {
                         strokeDasharray="4 2"
                         opacity="0.6"
                       />
-                      {/* Fecha al pie de la línea vertical */}
+                      {/* Fecha/Hora al pie de la línea vertical */}
                       <text
                         x={crosshairPos.x}
                         y={148}
@@ -500,6 +521,9 @@ export default function DetalleActivo() {
                           );
                           if (!punto) return '';
                           const d = new Date(punto.fecha);
+                          if (rangoTemporal === '1D') {
+                            return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                          }
                           return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getFullYear()).slice(-2)}`;
                         })()}
                       </text>

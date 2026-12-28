@@ -535,7 +535,17 @@ async function serieDesdeYahoo(
   nombre: string,
 ): Promise<SerieHistorica | null> {
   if (Date.now() < yahooBlockedUntil) return null;
-  const { range, interval } = YAHOO_RANGES[rango];
+  
+  // Mapeo explícito de rangos cortos a los valores que Yahoo Finance espera
+  const mapRango = (r: string) => {
+    if (r === '3M') return '3mo';
+    if (r === '6M') return '6mo';
+    return YAHOO_RANGES[r as keyof typeof YAHOO_RANGES]?.range || '1mo';
+  };
+  
+  const range = mapRango(rango);
+  const interval = '1d';
+  
   const res = await fetch(
     `/api/yahoo/${encodeURIComponent(yahooSymbol)}?range=${range}&interval=${interval}`,
     { signal: AbortSignal.timeout(HIST_FETCH_TIMEOUT_MS) },
