@@ -1,7 +1,6 @@
 -- ============================================================================
--- Migración Maestra de Alineación — Tec Data BBDD Supabase
+-- Migración Maestra de Alineación (Corregida) — Tec Data BBDD Supabase
 -- Propósito: Alinear la base de datos con todas las features implementadas
--- (Esquema núcleo, roles admin/client/guest, P&L realizado, holdings y caché)
 -- Ejecutar en el SQL Editor de Supabase Dashboard
 -- ============================================================================
 
@@ -12,7 +11,6 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 -- 2. Asegurar que el CHECK constraint de roles permita 'guest' y los roles estándar
 DO $$
 BEGIN
-    -- Actualizar constraint de profiles.rol si existe
     ALTER TABLE IF EXISTS public.profiles 
         DROP CONSTRAINT IF EXISTS profiles_rol_check;
     
@@ -24,24 +22,27 @@ EXCEPTION
         NULL;
 END $$;
 
--- 3. Tabla de caché compartida para históricos de mercado (S8_EXT3 / T8.25)
+-- 3. Tabla de caché compartida para históricos de mercado (Migración 010 / S8_EXT3)
 CREATE TABLE IF NOT EXISTS public.market_history_cache (
-    id              UUID        DEFAULT uuid_generate_v4() PRIMARY KEY,
-    provider        TEXT        NOT NULL,
-    symbol          TEXT        NOT NULL,
-    range           TEXT        NOT NULL,
-    payload         JSONB       NOT NULL,
-    creado_en       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    actualizado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    UNIQUE (provider, symbol, range)
+  cache_key   TEXT PRIMARY KEY,
+  provider    TEXT NOT NULL,
+  simbolo     TEXT NOT NULL,
+  rango       TEXT NOT NULL,
+  payload     JSONB NOT NULL,
+  actualizado TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS market_history_cache_actualizado_idx
+  ON public.market_history_cache (actualizado DESC);
 
 ALTER TABLE public.market_history_cache ENABLE ROW LEVEL SECURITY;
 
--- Política RLS: lectura pública (anon/authenticated), escritura solo service_role
-DROP POLICY IF EXISTS "Lectura pública de market_history_cache" ON public.market_history_cache;
-CREATE POLICY "Lectura pública de market_history_cache" ON public.market_history_cache
-    FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Lectura pública de caché histórica" ON public.market_history_cache;
+CREATE POLICY "Lectura pública de caché histórica"
+  ON public.market_history_cache
+  FOR SELECT
+  TO anon, authenticated
+  USING (true);
 
 -- 4. Asegurar tabla realized_pnl para ganancias realizadas (S5/S8)
 CREATE TABLE IF NOT EXISTS public.realized_pnl (
@@ -63,10 +64,9 @@ ALTER TABLE public.realized_pnl ENABLE ROW LEVEL SECURITY;
 CREATE INDEX IF NOT EXISTS idx_transactions_portfolio ON public.transactions(portfolio_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_asset ON public.transactions(asset_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_fecha ON public.transactions(fecha DESC);
-CREATE INDEX IF NOT EXISTS idx_market_history_lookup ON public.market_history_cache(provider, symbol, range);
 
 -- 6. Mensaje de confirmación
 DO $$
 BEGIN
-    RAISE NOTICE '¡Alineación de la base de datos completada exitosamente!';
+    RAISE NOTICE '¡Alineación y corrección de la base de datos completada exitosamente!';
 END $$;
