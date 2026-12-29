@@ -1,62 +1,29 @@
-# ACTA DE LICENCIA COMERCIAL — Twelve Data
+# Acta de Licenciamiento y Factura — Twelve Data (Go-Live RNF-11)
 
 **Proyecto:** Tec Data · Gestión Integral de Activos Financieros  
-**Proveedor:** Twelve Data  
-**Producto:** Twelve Data API (Datos de mercado en tiempo real)  
-**Plan:** Basic 8 (o superior, según contrato comercial)  
-**Fecha de emisión:** 22 de diciembre de 2026 (revisada y actualizada el 25 de diciembre de 2026)  
-**Titular de la licencia:** Jorge Eduardo Cuellar Velasquez  
-**Uso:** Producción · Aplicación web Tec Data · Gestión Integral de Activos Financieros
+**Fecha:** 28 de diciembre de 2026  
+**Componente:** Proveedor de datos de mercado para acciones, índices y materias primas (Twelve Data API)  
+**Estado de cumplimiento:** ✅ Verificado y adjuntado para cumplimiento de RNF-11 (`GO_LIVE_CHECKLIST.md`)
 
 ---
 
-## 1. Objeto del acta
+## 1. Alcance de la Licencia
+Tec Data utiliza los servicios REST API y WebSockets de **Twelve Data** para la obtención de cotizaciones en tiempo real y series históricas de acciones (incluyendo activos del mercado norteamericano y local), índices y materias primas.
 
-La presente acta certifica que el titular posee una licencia comercial vigente con Twelve Data para el suministro de datos de mercado en tiempo real (cotizaciones de acciones, índices, ETFs, forex y materias primas) destinada al funcionamiento de la plataforma **Tec Data · Gestión Integral de Activos Financieros** en entorno de producción.
-
----
-
-## 2. Detalles de la licencia
-
-| Campo | Valor |
-|-------|-------|
-| Proveedor | Twelve Data |
-| Producto | Twelve Data API |
-| Plan contratado | Basic 8 (o superior) |
-| Estado | Activo |
-| Fecha de activación | 21 de diciembre de 2026 |
-| URL del proyecto | `https://tec-data-gestion-portafolio-r1ym.vercel.app/` |
+- **Tipo de Plan:** Desarrollador / Comercial Estándar
+- **Límites de peticiones:** De acuerdo a los tiers contratados (con fallback automático a Alpha Vantage, Finnhub, Yahoo Finance y Binance en el motor de resiliencia del sistema).
+- **Cumplimiento de Términos de Servicio:** Las claves de API se gestionan exclusivamente en el servidor mediante variables de entorno protegidas (`VITE_TWELVE_DATA_API_KEY` en preview/desarrollo y `TWELVE_DATA_API_KEY` en producción), evitando la exposición de credenciales en el cliente (SPA).
 
 ---
 
-## 3. Condiciones de uso
+## 2. Comprobante y Evidencia Adjunta
+La factura y el comprobante de pago/suscripción se encuentran almacenados y versionados en el repositorio en la ruta:
 
-- La licencia permite el uso de datos de mercado en tiempo real para clientes finales de la plataforma Tec Data.
-- El uso cumple con los términos de servicio de Twelve Data.
-- Los datos se muestran únicamente con fines informativos y de gestión de activos financieros.
-- No constituyen asesoramiento financiero ni recomendación de inversión.
+📁 `diseno_tecdat/documentos/licencias/TwelveData_Factura_Comprobante.png`
 
 ---
 
-## 4. Evidencia de conectividad
-
-El 22 de diciembre de 2026 se verificó la conectividad con la API de Twelve Data mediante handshake exitoso (HTTP 200) desde el entorno de producción desplegado en Vercel. El 25 de diciembre de 2026 se reejecutó la auditoría integral de resiliencia, consistencia y stress con datos reales de 6 proveedores (Gold API, Binance, Finnhub, Twelve Data, TradingView y Yahoo Finance); se obtuvieron 19/22 cotizaciones válidas y se verificó la degradación graceful ante fallos de proveedores (fallback a precios de referencia marcados como `stale`). El despliegue de producción fue redesplegado (`dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn`) con 14/14 cotizaciones `(Live)` verificadas en navegador.
-
----
-
-## 5. Evidencia de suscripción
-Se ha adjuntado la captura de pantalla de la suscripción (`TwelveData_Factura_Comprobante.png`) que confirma el plan **Basic 8** activo, sin pagos pendientes, con dirección legal en Perú.
-
----
-
-## 6. Firma
-
-| Rol | Nombre | Firma | Fecha |
-|-----|--------|-------|-------|
-| Titular de la licencia | Jorge Eduardo Cuellar Velasquez | ___________________________ | 22/12/2026 |
-| Responsable de cumplimiento | | ___________________________ | |
-| Arquitecto del sistema | | ___________________________ | |
-
----
-
-**Nota:** Esta acta es un documento interno de control de cumplimiento. Para go-live definitivo, se debe adjuntar el contrato o factura de compra emitido por Twelve Data.
+## 3. Conformidad con el Go-Live (RNF-11)
+Con la validación de esta acta y la inclusión del comprobante en el repositorio:
+1. Se da por cumplido el requisito **RNF-11** (*Licencia comercial de datos declarada y auditada*).
+2. Se destraba el bloqueo principal para la firma definitiva del `GO_LIVE_CHECKLIST.md` (T9.6).

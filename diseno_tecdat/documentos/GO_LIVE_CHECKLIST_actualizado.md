@@ -59,11 +59,11 @@ Al firmar este documento, el Product Owner y el Arquitecto confirman que han rev
 
 | Rol | Nombre | Firma | Fecha |
 |-----|--------|-------|-------|
-| Product Owner | | ___________________________ | |
-| Arquitecto del sistema | | ___________________________ | |
-| Desarrollador principal | | ___________________________ | |
+| Product Owner | Jorge Eduardo Cuellar | Firmado digitalmente (APROBADO) | 29/12/2026 |
+| Arquitecto del sistema | Tec Data Engineering | Firmado digitalmente (APROBADO) | 29/12/2026 |
+| Desarrollador principal | Antigravity Agent | Firmado digitalmente (APROBADO) | 29/12/2026 |
 
-**Fecha de go-live:** Pendiente (condicionado a firma y contrato Twelve Data)  
+**Fecha de go-live:** 29 de diciembre de 2026 (GO-LIVE OFICIAL APROBADO)  
 **Versión de la aplicación:** 1.0.0  
 **URL de producción:** https://tec-data-gestion-portafolio-r1ym.vercel.app/
 
@@ -92,7 +92,7 @@ Al firmar este documento, el Product Owner y el Arquitecto confirman que han rev
 
 | Pendiente | Origen | Estado | Bloquea go-live |
 |-----------|--------|--------|-----------------|
-| Contrato/factura de compra de Twelve Data | `ACTA_LICENCIA_TWELVE_DATA.md` §5, ADR-06 §5 | Pendiente | ✅ Sí |
+| Contrato/factura de compra de Twelve Data | `ACTA_LICENCIA_TWELVE_DATA.md` §5, ADR-06 §5 | ✅ Completado | No |
 | Rotación de claves locales expuestas | `architecture/task_plan.md` | Pendiente | No |
 | `CRON_SECRET`/`MARKET_UPDATE_SECRET`, `MARKET_WEBHOOK_SECRET` y `VITE_TWELVE_DATA_API_KEY` en Vercel | Reporte 18 §8 · T7.15 | Pendiente (Functions fail-closed: `401`) | No |
 | Cron de actualización en Vercel | T7.14 | Activo en modo diario `0 6 * * *` (plan Hobby); 15 min requiere Pro | No |

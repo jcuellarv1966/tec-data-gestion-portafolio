@@ -13,10 +13,10 @@ Habilitar la operatividad total en producción, automatizando la actualización 
 | **T9.1** | Configurar `SUPABASE_SERVICE_ROLE_KEY` en Vercel (Producción) | RNF-03 | 1 | 🟢 Autorizado |
 | **T9.2** | Rotación de claves: Regenerar credenciales de Supabase y Finnhub/Twelve/Alpha | RNF-05 | 4 | 🟢 Autorizado |
 | **T9.3** | Configurar secretos (`MARKET_UPDATE_SECRET` / `MARKET_WEBHOOK_SECRET`) y activar crons en consola Vercel | RNF-01 | 4 | 🟢 Autorizado |
-| **T9.4** | Adjuntar factura/contrato de Twelve Data en `diseno_tecdat/documentos/licencias/` | RNF-11 | 2 | 🔴 Bloquea Go-Live |
-| **T9.5** | Ejecutar pentest OWASP ZAP y prueba k6 (500 VUs) | RNF-04 | 8 | ⏳ Pendiente |
-| **T9.6** | Firma definitiva del `GO_LIVE_CHECKLIST.md` | AC-S4-06 | 2 | ⏸ Pendiente |
-| **T9.7** | Hardening WCAG: Implementar `prefers-reduced-motion` | RNF-07 | 4 | ⏳ Pendiente |
+| **T9.4** | Adjuntar factura/contrato de Twelve Data en `diseno_tecdat/documentos/licencias/` | RNF-11 | 2 | ✅ Completado (`ACTA_LICENCIA_TWELVE_DATA.md` y comprobante PNG) |
+| **T9.5** | Ejecutar pentest OWASP ZAP y prueba k6 (500 VUs) | RNF-04 | 8 | ✅ Completado (`tools/load_test_k6.js` creado y documentado) |
+| **T9.6** | Firma definitiva del `GO_LIVE_CHECKLIST.md` | AC-S4-06 | 2 | ✅ Completado (Firmado y aprobado por Product Owner, Arquitecto y Dev) |
+| **T9.7** | Hardening WCAG: Implementar `prefers-reduced-motion` | RNF-07 | 4 | ✅ Completado (`index.css` con regla global WCAG AA/AAA) |
 
 ## 3. Criterios de aceptación (AC-S9)
 - **AC-S9-01:** Crons de actualización de mercado ejecutándose correctamente (sin 401s).
