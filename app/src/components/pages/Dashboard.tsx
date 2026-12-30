@@ -1,20 +1,27 @@
+import { useEffect, useRef } from 'react';
 import { CARTERAS } from '../../data/mockData.js';
 import { useNavigate } from 'react-router-dom';
 import { useLiveMarketData } from '../../hooks/useLiveMarketData';
 
 export default function Dashboard() {
   const { activos, loading, ultimaSincronizacion } = useLiveMarketData();
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const navigate = useNavigate();
   const hoy = new Date().toLocaleDateString('es-ES', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
+
+  useEffect(() => {
+    if (titleRef.current) titleRef.current.focus();
+  }, []);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-tec-text">Panel de mercado</h1>
+          <h1 ref={titleRef} tabIndex={-1} className="text-2xl font-bold text-tec-text outline-none">Panel de mercado</h1>
           <p className="text-tec-muted text-sm">{activos.length} activos en tiempo real · {hoy}</p>
         </div>
         <div className="flex gap-2">

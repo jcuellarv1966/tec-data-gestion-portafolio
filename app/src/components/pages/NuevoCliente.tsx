@@ -6,6 +6,7 @@ export default function NuevoCliente() {
   const navigate = useNavigate();
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
+  const [password, setPassword] = useState('');
   const [documento, setDocumento] = useState('');
   const [perfilRiesgo, setPerfilRiesgo] = useState('moderado');
   const [telefono, setTelefono] = useState('');
@@ -18,8 +19,8 @@ export default function NuevoCliente() {
     e.preventDefault();
     setErrorMsg(null);
 
-    if (!nombre.trim() || !correo.trim() || !documento.trim()) {
-      setErrorMsg('Complete los campos obligatorios: nombres, correo y documento de identidad.');
+    if (!nombre.trim() || !correo.trim() || !password.trim() || !documento.trim()) {
+      setErrorMsg('Complete los campos obligatorios: nombres, correo, contraseña y documento de identidad.');
       return;
     }
     if (!consentimiento) {
@@ -29,26 +30,36 @@ export default function NuevoCliente() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.from('clients').insert([
-        {
-          nombre: nombre.trim(),
-          correo: correo.trim(),
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const response = await fetch(`${supabaseUrl}/functions/v1/crear-cliente-completo`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify({
+          email: correo.trim(),
+          password: password.trim(),
+          nombre_completo: nombre.trim(),
           documento: documento.trim(),
           telefono: telefono.trim() || null,
+          pais: pais.trim(),
           perfil_riesgo: perfilRiesgo,
           estado_kyc: 'pendiente',
           estado_cuenta: 'activo',
-          fecha_contacto: new Date().toISOString().slice(0, 10),
-        },
-      ]);
+        }),
+      });
 
-      if (error) {
-        setErrorMsg(error.message || 'No se pudo registrar el cliente.');
+      const resultado = await response.json();
+      if (!resultado.success) {
+        setErrorMsg(resultado.error || resultado.errores?.join(', ') || 'No se pudo crear el cliente.');
+        setLoading(false);
         return;
       }
+
       navigate('/clientes');
     } catch (err: any) {
-      setErrorMsg(err.message || 'Error al conectar con Supabase.');
+      setErrorMsg(err.message || 'Error al conectar con el servicio.');
     } finally {
       setLoading(false);
     }
@@ -94,6 +105,10 @@ export default function NuevoCliente() {
             <div className="space-y-2">
               <label htmlFor="correo" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Correo electrónico</label>
               <input id="correo" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="m.rojas@tecdata.com" required className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="password" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Contraseña de acceso</label>
+              <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="············" required className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none" />
             </div>
             <div className="space-y-2">
               <label htmlFor="documento" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Documento de identidad</label>

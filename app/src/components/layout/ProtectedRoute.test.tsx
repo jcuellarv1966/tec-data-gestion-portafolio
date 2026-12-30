@@ -7,6 +7,7 @@ import ProtectedRoute from './ProtectedRoute';
 const M = vi.hoisted(() => ({
   getSession: vi.fn(),
   onAuthStateChange: vi.fn(),
+  maybeSingle: vi.fn(),
 }));
 
 vi.mock('../../lib/supabase', () => ({
@@ -15,6 +16,17 @@ vi.mock('../../lib/supabase', () => ({
       getSession: (...a: any[]) => M.getSession(...a),
       onAuthStateChange: (...a: any[]) => M.onAuthStateChange(...a),
     },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          order: () => ({
+            limit: () => ({
+              maybeSingle: (...a: any[]) => M.maybeSingle(...a),
+            }),
+          }),
+        }),
+      }),
+    }),
   },
 }));
 
@@ -46,7 +58,9 @@ function renderGuard(rutaInicial: string) {
 beforeEach(() => {
   M.getSession.mockReset();
   M.onAuthStateChange.mockReset();
+  M.maybeSingle.mockReset();
   M.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
+  M.maybeSingle.mockResolvedValue({ data: { roles: { nombre: 'client', es_por_defecto: false } }, error: null });
 });
 
 describe('ProtectedRoute — rutas protegidas por sesión', () => {

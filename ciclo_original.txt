@@ -1,0 +1,3912 @@
+Ciclo de Sprints
+Tec Data · Gestión Integral de Activos Financieros
+
+Propósito
+Documento operativo con objetivos, tareas, KPIs, pruebas unitarias y requisitos de aceptación y cumplimiento para los sprints S0–S7 y las
+extensiones S7_EXT, S8_EXT, S8_EXT2 y S8_EXT3 del proyecto. Cada elemento se vincula a los requisitos RF del Plan de Trabajo y a la
+memoria E.T.A.P.A. del compendio.
+
+Adjunto de origen
+
+Aporte
+
+Plan_Trabajo_TecData_Gestion_Integral.pdf
+
+Sprints, RF, hitos, KPIs, estrategia de pruebas y seguridad
+
+Compendio_Memoria_TecData_Etapa.pdf
+
+Constitución, checklists, handshake y semáforo de autonomía
+
+TEC DATA · CICLO DE SPRINTS · E.T.A.P.A.
+
+19 DE DICIEMBRE DE 2026
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+Índice de contenidos
+Índice de contenidos . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+0. Guía de lectura y trazabilidad . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+0.1 Convención de identificadores . . . . . . . . . . . . . . . . . . . . . . . 3
+0.2 Cadena de trazabilidad . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1. Fundamentos del ciclo . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.1 Marco Scrum adoptado . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.2 Artefactos y compromisos . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.3 Definition of Done adoptada (DoD) . . . . . . . . . . . . . . . . . . . . . 4
+2. Visión global del ciclo . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+3. Detalle de los sprints . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+S0 · Semanas 1–2 · — puntos · Gate E . . . . . . . . . . . . . . . . . . . . . 7
+S1 · Semanas 3–4 · 15 puntos · H1 · Arquitectura . . . . . . . . . . . . . . . 8
+S2 · Semanas 5–6 · 14 puntos · — . . . . . . . . . . . . . . . . . . . . . . . 9
+S3 · Semanas 7–8 · 17 puntos · H2 · Seguridad . . . . . . . . . . . . . . . . 10
+S4 · Semanas 9–10 · 16 puntos · H3 · Datos . . . . . . . . . . . . . . . . . 11
+S5 · Semanas 11–12 · 15 puntos · — . . . . . . . . . . . . . . . . . . . . . 12
+S6 · Semanas 13–14 · 18 puntos · H4 · Producto . . . . . . . . . . . . . . . 13
+S7 · Semanas 15–16 · 17 puntos · GO-LIVE . . . . . . . . . . . . . . . . . 14
+S7_EXT · Semanas 16+ · 17 puntos · PRODUCCIÓN . . . . . . . . . . . . 16
+S8_EXT · Semanas 17–18 · 24 puntos · POST-CIERRE . . . . . . . . . . . 17
+S8_EXT3 (27/12/2026) · Resiliencia histórica, caché compartida y filtro
+dinámico . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+4. Matriz de trazabilidad RF → Sprint → Prueba → Aceptación . . . . . . . . . . . . . . 21
+5. Estrategia de pruebas y métricas de entrega . . . . . . . . . . . . . . . . . . . . . . . 22
+5.1 Métricas DORA adaptadas
+
+. . . . . . . . . . . . . . . . . . . . . . . . 22
+
+6. Seguridad, cumplimiento y autorizaciones . . . . . . . . . . . . . . . . . . . . . . . . 23
+7. Cierre del ciclo y GO-LIVE . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+7.1 Lista de verificación final . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+8. Fuentes consultadas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+9. Anexo · Plantilla de acta de sprint . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+
+2
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+0. Guía de lectura y trazabilidad
+El documento sigue un orden deliberado: primero los fundamentos y la convención de identificadores, después la vista
+global del ciclo, luego el detalle de cada sprint y finalmente las matrices, la calidad, el cumplimiento y las fuentes. Así,
+cualquier afirmación puede rastrearse hasta su origen.
+
+0.1 Convención de identificadores
+Prefijo
+
+Significado
+
+Ejemplo
+
+T#
+
+Tarea del sprint
+
+T3.5 Prueba de aislamiento entre roles
+
+UT-S#-##
+
+Prueba unitaria / automatizada
+
+UT-S5-02 Cálculo de P&L
+
+AC-S#-##
+
+Criterio de aceptación
+
+AC-S7-03 UAT aprobada
+
+C-S#-##
+
+Requisito de cumplimiento
+
+C-S4-01 Licencia comercial
+
+RF-##
+
+Requisito funcional del Plan de Trabajo
+
+RF-09 Valoración diaria
+
+H1…H4
+
+Hito de control
+
+H2 Seguridad validada
+
+0.2 Cadena de trazabilidad
+Cada requisito RF se asigna a un sprint; cada sprint define tareas que lo materializan, pruebas que lo verifican, KPIs que
+miden el resultado y criterios de aceptación y cumplimiento que autorizan su cierre. La sección 4 presenta la matriz
+completa.
+
+Figura 7 · Cadena de trazabilidad: objetivo, tareas, KPIs, pruebas y aceptación.
+Regla de oro
+Ningún elemento del Incremento se presenta en la revisión del sprint si no cumple la Definition of Done adoptada en la sección 1.3. Si falta
+evidencia, vuelve al Product Backlog.
+
+3
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+1. Fundamentos del ciclo
+1.1 Marco Scrum adoptado
+Se adopta Scrum según la guía oficial 2020: el Product Owner ordena el Product Backlog, el equipo convierte una
+selección en un Incremento de valor durante el Sprint y se inspecciona y adapta el resultado. Los pilares son
+transparencia, inspección y adaptación; los valores son compromiso, enfoque, apertura, respeto y coraje.
+Evento
+
+Timebox (sprint de 2 semanas)
+
+Propósito en Tec Data
+
+Sprint
+
+2 semanas, fijo
+
+Contenedor de todo el trabajo
+
+Sprint Planning
+
+2h
+
+Definir Sprint Goal, backlog y plan
+
+Daily Scrum
+
+15 min
+
+Inspeccionar avance hacia el objetivo
+
+Sprint Review
+
+1h
+
+Demo con PO y stakeholders
+
+Sprint Retrospective
+
+45 min
+
+Ajustar proceso y DoD
+
+1.2 Artefactos y compromisos
+• Product Backlog ← Product Goal: la app integral de gestión de activos.
+• Sprint Backlog ← Sprint Goal: el objetivo concreto de cada sprint (sección 2).
+• Increment ← Definition of Done: la condición de calidad compartida (sección 1.3).
+
+1.3 Definition of Done adoptada (DoD)
+• Código revisado y mergeado con pipeline en verde.
+• Pruebas unitarias y de integración del sprint en verde.
+• Migraciones versionadas y aplicables en development y staging.
+• Sin secretos en repositorio ni en salidas; RLS verificado en tablas tocadas.
+• Criterios AC y requisitos C del sprint con evidencia registrada.
+• Documentación y avance actualizados en la bitácora.
+
+4
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+2. Visión global del ciclo
+El ciclo base cubre 16 semanas y 120 puntos planificados, más las extensiones post-cierre S7_EXT (auditoría 25/12),
+S8_EXT (Carteras con datos reales, trigger 008 e historial de Ganancias Realizadas en /carteras, 26/12), S8_EXT2
+(mercado real, históricos cloud y caché versionada, 27/12) y S8_EXT3 (resiliencia histórica, caché compartida y filtro
+dinámico, 27/12; detalle en §3.9), con cinco hitos de control (H1–H4 y GO-LIVE).
+Sprint
+
+Semanas
+
+Objetivo
+
+Puntos
+
+Hito
+
+S0
+
+1–2
+
+Cimentar el proyecto: alcance, constitución, entornos y plan
+aprobados antes de escribir lógica de negocio.
+
+—
+
+Gate E
+
+S1
+
+3–4
+
+Entregar el scaffold completo de la app y el panel de mercado con los
+14 activos.
+
+15
+
+H1 · Arquitectura
+
+S2
+
+5–6
+
+Modelo de datos y pipeline de ingesta con RLS, secretos seguros y
+vistas responsive.
+
+14
+
+—
+
+S3
+
+7–8
+
+Identidad, roles, alta de clientes con KYC y auditoría desde el primer
+día.
+
+17
+
+H2 · Seguridad
+
+S4
+
+9–10
+
+Cotizaciones confiables en vivo, con fallback explícito y licencia
+comercial vigente.
+
+16
+
+H3 · Datos
+
+S5
+
+11–12
+
+Carteras, posiciones y valoración diaria operativas para el gestor.
+
+15
+
+—
+
+S6
+
+13–14
+
+Reportes, alertas y CRM para materializar el valor de negocio.
+
+18
+
+H4 · Producto
+
+S7
+
+15–16
+
+Hardening, cumplimiento y despliegue seguro a producción con
+monitoreo y rollback probado.
+
+17
+
+GO-LIVE
+
+S7_EXT
+
+16+
+
+Hardening de producción post-auditoría: rewrite /api/*, auth
+fail-closed, precios stale, redespliegue y verificación con datos reales
+de 6 proveedores.
+
+17
+
+PRODUCCIÓN
+
+S8_EXT
+
+17–18
+
+Carteras con datos reales por cliente: selector jerárquico
+Cliente→Cartera, valoración en USD desde centavos, totales de
+tabla, precio medio ponderado por trigger de BD e historial de
+Ganancias Realizadas (realized_pnl) visible en /carteras y
+/carteras/:id.
+
+24
+
+POST-CIERRE
+
+Figura 8 · Cronograma de los sprints S0–S8 (incl. extensiones S7_EXT/S8_EXT) con hitos H1–H4 y GO-LIVE.
+
+5
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+Figura 9 · Burndown y velocidad planificados.
+
+Figura 10 · Indicadores globales: línea base y objetivo.
+
+Figura 11 · Distribución de los 24 requisitos funcionales por sprint.
+
+6
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+3. Detalle de los sprints
+Cada sprint se presenta con la misma estructura para facilitar su localización: objetivo, tareas, KPIs, pruebas unitarias y
+requisitos de aceptación y cumplimiento.
+
+S0 · Semanas 1–2 · — puntos · Gate E
+Origen: Plan §9.2 · Compendio §3–§5
+
+3.1 Objetivo del sprint
+Cimentar el proyecto: alcance, constitución, entornos y plan aprobados antes de escribir lógica de negocio.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T0.1
+
+Acta de alcance y registro de decisiones (ADR-01…06)
+
+PO / Arquitecto
+
+8
+
+T0.2
+
+Ratificación de esquemas JSON en gemini.md v1.1.0
+
+Líder / PO
+
+6
+
+T0.3
+
+Provisionar Supabase development, staging y producción + CI
+
+DevOps
+
+10
+
+T0.4
+
+Inventario de fuentes y verificación de licencias
+
+Cumplimiento
+
+6
+
+T0.5
+
+Repositorio, versiones fijas y lockfile
+
+Frontend
+
+6
+
+T0.6
+
+Planificación del Sprint 1 y backlog refinado
+
+Scrum Master
+
+4
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+ADR aprobados
+
+0%
+
+100%
+
+Acta firmada
+
+Esquemas ratificados
+
+0%
+
+100%
+
+gemini.md v1.1.0
+
+Entornos listos
+
+0/3
+
+3/3
+
+Checklist de infra
+
+Gate E
+
+Abierto
+
+Cerrado
+
+task_plan.md
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S0-01
+
+Validación de esquemas JSON y determinismo del
+seed
+
+json.tool + Vitest
+
+—
+
+100% esquemas válidos
+
+UT-S0-02
+
+Verificación de versiones fijadas en package.json
+
+npm ls
+
+—
+
+0 desviaciones
+
+UT-S0-03
+
+Handshake de conectividad sin exponer secretos
+
+tools/test_api.py
+
+—
+
+Exit 0 o bloqueo
+documentado
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S0-01
+
+Acta de alcance y ADR firmados
+
+Acta en repositorio
+
+PO
+
+AC-S0-02
+
+Constitución ratificada (cambio rojo autorizado)
+
+gemini.md v1.1.0
+
+Líder
+
+AC-S0-03
+
+Checkpoint E cerrado con ajuste de S1
+
+task_plan.md §5
+
+Scrum Master
+
+AC-S0-04
+
+Plantilla .env.example sin valores
+
+Archivo .env.example
+
+DevOps
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S0-01
+
+Licencia comercial de datos declarada; acta pendiente
+
+findings.md §12
+
+C-S0-02
+
+Ningún secreto versionado
+
+Escaneo de repositorio
+
+Cierre del sprint
+El sprint S0 se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios AC-S0-01 y
+AC-S0-02 tienen evidencia.
+
+7
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S1 · Semanas 3–4 · 15 puntos · H1 · Arquitectura
+Origen: Plan §9.2 · §7.1 (RF-01/02/03)
+
+3.1 Objetivo del sprint
+Entregar el scaffold completo de la app y el panel de mercado con los 14 activos.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T1.1
+
+Scaffold React 19 + Vite 8 + Tailwind 4 + Lucide
+
+Frontend
+
+8
+
+T1.2
+
+Estructura src/components, hooks, data, lib y pipeline CI
+
+Frontend / DevOps
+
+6
+
+T1.3
+
+Tarjetas de cotización con sparkline (RF-01)
+
+Frontend
+
+10
+
+T1.4
+
+Gráfico velas/líneas/puntos y rangos (RF-02)
+
+Frontend
+
+12
+
+T1.5
+
+Filtros por categoría en escritorio y móvil (RF-03)
+
+Frontend
+
+6
+
+T1.6
+
+Serie determinista de 14 activos como semilla
+
+Backend
+
+6
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+Activos visibles
+
+0/14
+
+14/14
+
+Tarjetas en panel
+
+Build de producción
+
+0%
+
+100% verde
+
+npm run build
+
+LCP
+
+5,5 s
+
+< 2,5 s
+
+Lighthouse
+
+Cobertura unitaria
+
+30%
+
+≥ 70%
+
+Vitest coverage
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S1-01
+
+Formato de precio y variación
+
+Vitest
+
+RF-01
+
+≥ 90% lógica
+
+UT-S1-02
+
+Serie determinista: mismo seed, mismo array
+
+Vitest
+
+RF-01
+
+100% casos
+
+UT-S1-03
+
+Transformación OHLC a velas y rangos
+
+Vitest
+
+RF-02
+
+≥ 90% lógica
+
+UT-S1-04
+
+Filtros por categoría
+
+Testing Library
+
+RF-03
+
+Flujos principales
+
+UT-S1-05
+
+Render de tarjeta con sparkline
+
+Testing Library
+
+RF-01
+
+Flujos principales
+
+UT-S1-06
+
+Navegación responsive smoke
+
+Playwright
+
+—
+
+1 escenario
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S1-01
+
+npm run build sin errores
+
+Log de CI
+
+QA
+
+AC-S1-02
+
+14 tarjetas con precio, variación y sparkline
+
+Demo en staging
+
+PO
+
+AC-S1-03
+
+Selector de tipo de gráfico y rangos funcional
+
+Demo en staging
+
+PO
+
+AC-S1-04
+
+H1: ADR firmados y prototipo mostrado
+
+Acta de hito
+
+Arquitecto
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S1-01
+
+Iconos Lucide con etiqueta accesible
+
+axe / revisión
+
+Cierre del sprint
+El sprint S1 se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios AC-S1-01 y
+AC-S1-02 tienen evidencia.
+
+8
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S2 · Semanas 5–6 · 14 puntos · —
+Origen: Plan §9.2 · §7.1 (RF-21) · §10.2
+
+3.1 Objetivo del sprint
+Modelo de datos y pipeline de ingesta con RLS, secretos seguros y vistas responsive.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T2.1
+
+Crear 14 tablas núcleo con RLS habilitado
+
+Backend
+
+12
+
+T2.2
+
+Claves foráneas, índices y migraciones versionadas
+
+Backend
+
+6
+
+T2.3
+
+Seed determinista y carga inicial
+
+Backend
+
+6
+
+T2.4
+
+Edge Function de cotizaciones con adaptadores
+
+Backend
+
+10
+
+T2.5
+
+UPSERT en quotes, caché y pg_cron
+
+Backend
+
+6
+
+T2.6
+
+Secretos en project secrets y .env.example
+
+DevOps
+
+4
+
+T2.7
+
+Vista responsive con navegación colapsable (RF-21)
+
+Frontend
+
+6
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+Tablas con RLS
+
+0/14
+
+14/14
+
+pg_policies
+
+Migraciones reproducibles
+
+0%
+
+100%
+
+supabase test db
+
+Secretos en repositorio
+
+0
+
+0
+
+Escaneo
+
+Sincronización
+
+—
+
+≤ 15 min
+
+pg_cron
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S2-01
+
+Políticas RLS y grants por rol
+
+pgTAP / supabase test
+db
+
+—
+
+Todas las políticas
+
+UT-S2-02
+
+Normalización de payload de proveedor
+
+Vitest
+
+—
+
+≥ 90% lógica
+
+UT-S2-03
+
+UPSERT idempotente por (asset_id, timestamp)
+
+Vitest + Supabase
+local
+
+—
+
+100% casos
+
+UT-S2-04
+
+Carga de claves sin exponer valores
+
+Vitest
+
+—
+
+0 secretos en logs
+
+UT-S2-05
+
+Esquema quotes contra JSON Schema
+
+Vitest
+
+—
+
+100% campos
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S2-01
+
+supabase test db verde
+
+Salida de CLI
+
+QA
+
+AC-S2-02
+
+14 tablas con RLS y grants mínimos
+
+Query pg_policies
+
+Backend
+
+AC-S2-03
+
+Edge Function responde con serie semilla
+
+Log de función
+
+Backend
+
+AC-S2-04
+
+Navegación responsive validada (RF-21)
+
+Demo móvil
+
+PO
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S2-01
+
+service_role solo en Edge Functions
+
+Revisión de imports
+
+C-S2-02
+
+Cifrado TLS y secretos fuera del cliente
+
+Configuración
+
+Cierre del sprint
+El sprint S2 se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios AC-S2-01 y
+AC-S2-02 tienen evidencia.
+
+9
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S3 · Semanas 7–8 · 17 puntos · H2 · Seguridad
+Origen: Plan §9.2 · §7.1 (RF-04/05/06/23)
+
+3.1 Objetivo del sprint
+Identidad, roles, alta de clientes con KYC y auditoría desde el primer día.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T3.1
+
+Auth con correo/contraseña y recuperación (RF-04)
+
+Backend
+
+8
+
+T3.2
+
+Roles admin, gestor, analista y cliente (RF-05)
+
+Backend
+
+6
+
+T3.3
+
+MFA TOTP para gestor y admin
+
+Backend
+
+6
+
+T3.4
+
+Alta de clientes, documentos KYC y perfil de riesgo (RF-06)
+
+Backend
+
+10
+
+T3.5
+
+Prueba de aislamiento entre roles
+
+QA
+
+8
+
+T3.6
+
+audit_log con actor, acción, tabla, registro y fecha
+
+Backend
+
+6
+
+T3.7
+
+Cambio de contraseña y logout global (RF-23)
+
+Backend
+
+4
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+RLS verificado
+
+0%
+
+100%
+
+pgTAP
+
+Acciones auditadas
+
+25%
+
+100%
+
+audit_log
+
+MFA en roles privilegiados
+
+0%
+
+100%
+
+Config Auth
+
+Aislamiento de roles
+
+No probado
+
+Superado
+
+Prueba pgTAP
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S3-01
+
+Emisión y validación de JWT
+
+Vitest
+
+RF-04
+
+100% casos
+
+UT-S3-02
+
+Políticas RLS por rol
+
+pgTAP
+
+RF-05
+
+Todas las políticas
+
+UT-S3-03
+
+Aislamiento entre dos clientes
+
+pgTAP
+
+RF-05
+
+0 filas cruzadas
+
+UT-S3-04
+
+Registro en audit_log
+
+Vitest + Supabase
+local
+
+—
+
+100% acciones
+
+UT-S3-05
+
+Validación de documento KYC con Zod
+
+Vitest
+
+RF-06
+
+≥ 90% lógica
+
+UT-S3-06
+
+Flujo login / logout E2E
+
+Playwright
+
+RF-04/RF-23
+
+1 escenario
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S3-01
+
+Login, recuperación y logout operativos
+
+Demo en staging
+
+PO
+
+AC-S3-02
+
+Cuatro roles con permisos diferenciados
+
+Matriz de roles
+
+QA
+
+AC-S3-03
+
+H2: RLS verificado y prueba de roles superada
+
+Acta de hito
+
+Cumplimiento
+
+AC-S3-04
+
+Ficha KYC completa y consentimiento registrado
+
+Registro en DB
+
+Cumplimiento
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S3-01
+
+MFA obligatorio en gestor y administrador
+
+Config Auth
+
+C-S3-02
+
+Consentimiento de tratamiento de datos
+
+Ficha cliente
+
+Cierre del sprint
+El sprint S3 se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios AC-S3-01 y
+AC-S3-02 tienen evidencia.
+
+10
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S4 · Semanas 9–10 · 16 puntos · H3 · Datos
+Origen: Plan §9.2 · §7.1 (RF-10/11) · §10.3
+
+3.1 Objetivo del sprint
+Cotizaciones confiables en vivo, con fallback explícito y licencia comercial vigente.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T4.1
+
+Integrar Binance WebSocket y Gold API
+
+Backend
+
+8
+
+T4.2
+
+Integrar Twelve Data y Alpha Vantage con claves
+
+Backend
+
+8
+
+T4.3
+
+Normalizador común de cotizaciones
+
+Backend
+
+8
+
+T4.4
+
+Caché, reintentos y fallback determinista (RF-10)
+
+Backend
+
+8
+
+T4.5
+
+Panel de estado y última sincronización (RF-11)
+
+Frontend
+
+6
+
+T4.6
+
+Contratar plan comercial y levantar acta
+
+Cumplimiento
+
+4
+
+T4.7
+
+Rate limiting en Edge Functions
+
+Backend
+
+4
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+Activos con datos en vivo
+
+20%
+
+≥ 90%
+
+Estado de integraciones
+
+Latencia de actualización
+
+—
+
+<5s
+
+Trazas
+
+Disponibilidad
+
+70%
+
+≥ 99,5%
+
+Monitor
+
+Licencia comercial
+
+0
+
+1 vigente
+
+Acta
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S4-01
+
+Parseo de tick Binance
+
+Vitest
+
+—
+
+100% eventos
+
+UT-S4-02
+
+Normalización XAU/USD desde Gold API
+
+Vitest
+
+RF-10
+
+≥ 90% lógica
+
+UT-S4-03
+
+Fallo con allow_fallback=false nunca inventa dato
+
+Vitest
+
+RF-10
+
+100% casos
+
+UT-S4-04
+
+Rate limiting y reintentos
+
+Vitest
+
+—
+
+0 excesos
+
+UT-S4-05
+
+Handshake de credenciales y APIs
+
+tools/test_api.py
+
+—
+
+Exit 0
+
+UT-S4-06
+
+E2E cambio de gráfico con datos vivos
+
+Playwright
+
+RF-02
+
+1 escenario
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S4-01
+
+14 activos con precio, timestamp y procedencia
+
+Demo en staging
+
+PO
+
+AC-S4-02
+
+Fallback marcado con is_simulated=true
+
+Respuesta JSON
+
+QA
+
+AC-S4-03
+
+Estado de fuentes visible en la interfaz
+
+Demo
+
+PO
+
+AC-S4-04
+
+H3: licencia en vigor y acta firmada
+
+Acta legal
+
+Cumplimiento
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S4-01
+
+Plan business/commercial de Twelve Data
+
+Acta en findings.md
+
+C-S4-02
+
+Uso comercial de Alpha Vantage autorizado
+
+Contrato
+
+C-S4-03
+
+Aviso de posible retraso de datos
+
+Pie de interfaz
+
+Cierre del sprint
+El sprint S4 se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios AC-S4-01 y
+AC-S4-02 tienen evidencia.
+
+11
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S5 · Semanas 11–12 · 15 puntos · —
+Origen: Plan §9.2 · §7.1 (RF-07/08/09)
+
+3.1 Objetivo del sprint
+Carteras, posiciones y valoración diaria operativas para el gestor.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T5.1
+
+Alta de carteras con objetivo, benchmark y horizonte (RF-07)
+
+Backend
+
+8
+
+T5.2
+
+Posiciones y movimientos: compra, venta, dividendo, comisión (RF-08)
+
+Backend
+
+10
+
+T5.3
+
+Valoración diaria y rentabilidad con Decimal (RF-09)
+
+Backend
+
+10
+
+T5.4
+
+Conciliación diaria contra cotizaciones
+
+Backend
+
+6
+
+T5.5
+
+Vista de cartera y tabla de movimientos
+
+Frontend
+
+8
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+Precisión de valoración
+
+0%
+
+100%
+
+Tests de suma
+
+Conciliación diaria
+
+0%
+
+100%
+
+Flag reconciled
+
+Importes con Decimal
+
+0%
+
+100%
+
+Revisión estática
+
+Tiempo de cálculo
+
+—
+
+<2s
+
+Cronómetro
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S5-01
+
+Suma de posiciones con Decimal
+
+Vitest
+
+RF-09
+
+100% casos
+
+UT-S5-02
+
+Cálculo de P&L absoluto y porcentual
+
+Vitest
+
+RF-09
+
+≥ 90% lógica
+
+UT-S5-03
+
+Altas, bajas, dividendos y comisiones
+
+Vitest
+
+RF-08
+
+100% tipos
+
+UT-S5-04
+
+Redondeo y moneda ISO-4217
+
+Vitest
+
+RF-09
+
+0 errores
+
+UT-S5-05
+
+Conciliación contra cotizaciones
+
+Vitest
+
+RF-09
+
+100% carteras
+
+UT-S5-06
+
+E2E crear cartera y ver valoración
+
+Playwright
+
+RF-07
+
+1 escenario
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S5-01
+
+Cartera creada con objetivo y benchmark
+
+Registro en DB
+
+PO
+
+AC-S5-02
+
+Movimientos registrados y visibles
+
+Demo
+
+PO
+
+AC-S5-03
+
+Valoración coincide con cálculo independiente
+
+Hoja de cálculo
+
+QA
+
+AC-S5-04
+
+Sin float en importes monetarios
+
+Revisión de código
+
+Arquitecto
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S5-01
+
+reconciled=false bloquea reporte al cliente
+
+Regla de negocio
+
+C-S5-02
+
+Decimales como cadena en contratos JSON
+
+gemini.md §2.4
+
+Cierre del sprint
+El sprint S5 se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios AC-S5-01 y
+AC-S5-02 tienen evidencia.
+
+12
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S6 · Semanas 13–14 · 18 puntos · H4 · Producto
+Origen: Plan §9.2 · §7.1 (RF-12…17)
+
+3.1 Objetivo del sprint
+Reportes, alertas y CRM para materializar el valor de negocio.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T6.1
+
+Generación de reportes PDF y CSV (RF-14)
+
+Backend
+
+10
+
+T6.2
+
+Exportación de movimientos con filtros (RF-15)
+
+Backend
+
+6
+
+T6.3
+
+Reglas de alertas por precio, variación o volatilidad (RF-12)
+
+Backend
+
+8
+
+T6.4
+
+Notificaciones por correo y bandeja interna (RF-13)
+
+Backend
+
+8
+
+T6.5
+
+CRM básico de leads e interacciones (RF-16)
+
+Frontend
+
+6
+
+T6.6
+
+Programación de publicaciones con Meta Graph API (RF-17)
+
+Backend
+
+6
+
+T6.7
+
+Panel de reportes y alertas
+
+Frontend
+
+6
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+Tiempo de generación de reporte
+
+10 min
+
+< 30 s
+
+Cronómetro en app
+
+Escenarios E2E críticos
+
+0/10
+
+10/10
+
+Playwright
+
+Alertas disparadas correctamente
+
+0%
+
+100%
+
+alert_events
+
+Satisfacción en UAT
+
+60%
+
+≥ 90%
+
+Encuesta
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S6-01
+
+Formato PDF/CSV y cabeceras
+
+Vitest
+
+RF-14
+
+100% formatos
+
+UT-S6-02
+
+Filtros por fecha y tipo
+
+Vitest
+
+RF-15
+
+≥ 90% lógica
+
+UT-S6-03
+
+Evaluación de condición de alerta
+
+Vitest
+
+RF-12
+
+100% reglas
+
+UT-S6-04
+
+Deduplicación de eventos de alerta
+
+Vitest
+
+RF-12
+
+0 duplicados
+
+UT-S6-05
+
+Payload Meta sin token en registros
+
+Vitest
+
+RF-17
+
+0 secretos
+
+UT-S6-06
+
+E2E reporte → alerta → notificación
+
+Playwright
+
+RF-13/RF-14
+
+1 escenario
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S6-01
+
+PDF y CSV descargables desde la app
+
+Demo en staging
+
+PO
+
+AC-S6-02
+
+Alertas por precio, variación y volatilidad
+
+Prueba de umbrales
+
+QA
+
+AC-S6-03
+
+Lead registrado y publicación programada
+
+Demo controlada
+
+Marketing
+
+AC-S6-04
+
+H4: RF de alta y media aceptados en staging
+
+Acta de hito
+
+PO + QA
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S6-01
+
+Envíos reales a terceros requieren autorización roja
+
+Acta de permiso
+
+C-S6-02
+
+Consentimiento de contacto registrado
+
+CRM
+
+Cierre del sprint
+El sprint S6 se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios AC-S6-01 y
+AC-S6-02 tienen evidencia.
+
+13
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S7 · Semanas 15–16 · 17 puntos · GO-LIVE
+Origen: Plan §9.2 · §7.1 (RF-18/19/20/22/24) · §10.1
+
+3.1 Objetivo del sprint
+Hardening, cumplimiento y despliegue seguro a producción con monitoreo y rollback probado.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T7.1
+
+Bitácora de auditoría filtrable (RF-18)
+
+Backend
+
+6
+
+T7.2
+
+Panel administrativo de integraciones y secretos (RF-19)
+
+Frontend
+
+6
+
+T7.3
+
+Búsqueda global de clientes, activos y movimientos (RF-20)
+
+Frontend
+
+6
+
+T7.4
+
+Preferencias y umbrales por usuario (RF-24)
+
+Backend
+
+4
+
+T7.5
+
+Aviso de riesgo y licencias en la interfaz (RF-22)
+
+Frontend
+
+4
+
+T7.6
+
+Pentest OWASP ZAP y corrección de hallazgos altos
+
+Seguridad
+
+8
+
+T7.7
+
+Prueba de carga k6: 500 usuarios y 14 activos
+
+QA
+
+6
+
+T7.8
+
+UAT con tres gestores y un administrador
+
+QA / PO
+
+8
+
+T7.9
+
+Respaldo, rollback y despliegue a producción
+
+DevOps
+
+8
+
+T7.10
+
+Documentación de usuario, runbook y capacitación
+
+Soporte
+
+6
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+Cobertura de pruebas
+
+30%
+
+≥ 85%
+
+Reporte de coverage
+
+Hallazgos altos de seguridad
+
+—
+
+0
+
+OWASP ZAP
+
+UAT aprobada
+
+0%
+
+100%
+
+Acta firmada
+
+Disponibilidad
+
+70%
+
+99,5%
+
+Monitor
+
+Incidentes críticos
+
+No medido
+
+0
+
+Registro
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S7-01
+
+Filtros de auditoría por usuario y fecha
+
+Vitest
+
+RF-18
+
+100% filtros
+
+UT-S7-02
+
+Redacción de secretos en todas las salidas
+
+Vitest
+
+RF-19
+
+0 fugas
+
+UT-S7-03
+
+Búsqueda global por tipo de entidad
+
+Testing Library
+
+RF-20
+
+Flujos principales
+
+UT-S7-04
+
+Persistencia de preferencias y umbrales
+
+Vitest
+
+RF-24
+
+100% casos
+
+UT-S7-05
+
+Accesibilidad WCAG 2.2 AA
+
+axe + Playwright
+
+—
+
+0 errores críticos
+
+UT-S7-06
+
+Smoke test post-despliegue
+
+Playwright
+
+—
+
+10 escenarios
+
+UT-S7-07
+
+Simulacro de restauración de respaldo
+
+Script de CLI
+
+—
+
+1 restauración OK
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S7-01
+
+Pentest sin hallazgos de severidad alta
+
+Reporte ZAP
+
+Seguridad
+
+AC-S7-02
+
+Carga 500 usuarios con LCP < 2,5 s
+
+Reporte k6
+
+QA
+
+AC-S7-03
+
+UAT aprobada por tres gestores y un admin
+
+Actas firmadas
+
+PO
+
+AC-S7-04
+
+Rollback ensayado en staging
+
+Log de simulacro
+
+DevOps
+
+AC-S7-05
+
+Monitoreo, alertas y respaldos activos
+
+Panel de operación
+
+DevOps
+
+AC-S7-06
+
+Documentación, runbook y acta de cierre entregados
+
+Repositorio
+
+Soporte
+
+14
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S7-01
+
+Despliegue a producción autorizado en nivel rojo
+
+Acta de autorización
+
+C-S7-02
+
+Acta de licencia comercial vigente
+
+findings.md
+
+C-S7-03
+
+Aviso de riesgo y limitaciones visible
+
+Captura de UI
+
+C-S7-04
+
+Plan de respuesta a incidentes y playbook
+
+Documento
+
+Cierre del sprint
+El sprint S7 se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios AC-S7-01 y
+AC-S7-02 tienen evidencia.
+
+15
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S7_EXT · Semanas 16+ · 17 puntos · PRODUCCIÓN
+Origen: Auditoría 25/12/2026 · task_plan.md §22
+
+3.1 Objetivo del sprint
+Hardening de producción post-auditoría: rewrite /api/*, auth fail-closed, precios stale, redespliegue y verificación con
+datos reales de 6 proveedores.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T7.14
+
+Excluir /api/* del rewrite SPA; corregir JSDoc market-update.ts; añadir
+@vercel/node + @types/node
+
+Arquitecto / DevOps
+
+4
+
+T7.15
+
+Autenticación fail-closed en /api/market-update y /api/market-webhook +
+validación de price
+
+Backend / Seguridad
+
+3
+
+T7.16
+
+Precios de referencia marcados stale; HG/USD a 2 decimales; TradingView
+para SPX/IXIC/WTI/USD
+
+Frontend / Datos
+
+5
+
+T7.17
+
+Auditoría resiliencia/consistencia/stress con 6 proveedores + redespliegue
+y verificación post-corrección
+
+QA / DevOps
+
+5
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+Endpoints /api/*
+
+index.html
+
+JSON (405/401/429)
+
+Verificación post-corrección
+
+Cotizaciones (Live)
+
+2/14
+
+14/14
+
+Navegador Chrome 25/12/2026
+
+Resiliencia Playwright
+
+6/6 (build antiguo)
+
+6/6 (build corregido)
+
+0 pageErrors
+
+RNF-13 500 VUs
+
+—
+
+100% OK, p95 462ms
+
+Reporte 05_stress_carga.md
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S7-EXT-01
+
+Endpoints /api/* responden JSON, no index.html
+
+curl + verificación
+
+RNF-01
+
+100%
+
+UT-S7-EXT-02
+
+Auth fail-closed: 401 sin secreto
+
+curl POST sin token
+
+RNF-03
+
+0 accesos no autorizados
+
+UT-S7-EXT-03
+
+Precios stale con badge/banner visible
+
+Playwright Chromium
+
+RF-01
+
+14 badges + banner
+
+UT-S7-EXT-04
+
+Vitest tras cambios de mercado
+
+Vitest
+
+—
+
+147/152, 0 fallidas
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S7-EXT-0
+1
+
+Endpoints /api/* ejecutan Functions (no SPA)
+
+Reporte 10_verificacion_post_co
+rreccion.md
+
+DevOps
+
+AC-S7-EXT-0
+2
+
+Auth fail-closed en endpoints de mercado
+
+mismo reporte
+
+Seguridad
+
+AC-S7-EXT-0
+3
+
+Precios no verificados marcados stale
+
+mismo reporte
+
+Frontend
+
+AC-S7-EXT-0
+4
+
+RNF-13: 500 VUs, 100% éxito
+
+mismo reporte
+
+QA
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S7-EXT01
+
+Despliegue dpl_28AbaXpBVKsgGKUVFbqpqgL2QDSn
+
+auditoria/ejecucion_20261225/
+
+C-S7-EXT02
+
+Producción sincronizada con código fuente
+
+task_plan.md §22
+
+Cierre del sprint
+El sprint S7_EXT se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios
+AC-S7-EXT-01 y AC-S7-EXT-02 tienen evidencia.
+
+16
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S8_EXT · Semanas 17–18 · 24 puntos · POST-CIERRE
+Origen: Sprint8_Acta_Execucion.md · Carteras RF-07/08/09 (S5) · Exportación RF-15 (S6) · BD migraciones 008/009
+
+3.1 Objetivo del sprint
+Carteras con datos reales por cliente: selector jerárquico Cliente→Cartera, valoración en USD desde centavos, totales
+de tabla, precio medio ponderado por trigger de BD e historial de Ganancias Realizadas (realized_pnl) visible en
+/carteras y /carteras/:id.
+
+3.2 Tareas
+ID
+
+Tarea
+
+Responsable
+
+Est. (h)
+
+T8.1
+
+Carteras.tsx: posiciones reales filtradas por portfolio_id (antes mock fijo)
+(RF-09)
+
+Frontend
+
+3
+
+T8.2
+
+DetalleCartera.tsx: consulta real a portfolios/holdings en Supabase (RF-09)
+
+Frontend / Backend
+
+3
+
+T8.3
+
+Selector jerárquico Cliente→Cartera con búsqueda, tarjetas compactas y
+tokens tec-*
+
+Frontend
+
+3
+
+T8.4
+
+Totales Valor Total/P&L y corrección centavos→USD en tarjeta, meta y
+global (RF-09)
+
+Frontend
+
+2
+
+T8.5
+
+Panel Exportar movimientos (CSV) separado de la tabla, en una fila
+(RF-15)
+
+Frontend
+
+2
+
+T8.6
+
+Migración 008: trigger trg_holdings_precio_medio (promedio ponderado
+atómico) (RF-08)
+
+Backend / BD
+
+3
+
+T8.7
+
+Seed de 3 carteras por cliente, correcciones de datos y limpieza de legacy
+
+Backend / Datos
+
+2
+
+T8.8
+
+Tests, verificación en PostgreSQL local y actualización documental (este
+ciclo)
+
+QA / Docs
+
+1
+
+T8.9
+
+Verificación de realized_pnl bajo RLS y diagnóstico de visibilidad en
+/carteras/:id (RF-08/09)
+
+Frontend / Backend
+
+2
+
+T8.10
+
+Historial de Ganancias Realizadas integrado en /carteras con filtro por
+portfolio_id y total acumulado (RF-08/09)
+
+Frontend
+
+3
+
+3.3 KPIs del sprint
+KPI
+
+Línea base
+
+Meta del sprint
+
+Medición
+
+Posiciones mostradas por cartera
+
+Mock fijo
+
+100% holdings reales
+
+Tabla Carteras/Detalle
+
+Tarjeta vs suma de tabla
+
+×100 (centavos)
+
+±0 USD
+
+Verificación en app
+
+Precio medio actualizado
+
+Manual / en app
+
+Trigger BD atómico (008)
+
+pg_trigger tgenabled='O'
+
+Carteras legacy sin cliente
+
+3
+
+0
+
+Query de verificación
+
+Historial P&L realizado en /carteras
+
+Solo en /carteras/:id
+
+4 filas · +USD 18.460,00
+
+Playwright 26/12 (sesion admin)
+
+3.4 Pruebas unitarias y automatizadas
+ID
+
+Caso de prueba
+
+Herramienta
+
+RF
+
+Métrica
+
+UT-S8-EXT-01
+
+Valoración desde holdings vía selector
+Cliente→Cartera
+
+Vitest (pages_sprint5)
+
+RF-09
+
+12/12 OK
+
+UT-S8-EXT-02
+
+Contrato transactions (centavos, UUIDs, tipos)
+
+Vitest (pages_sprint5)
+
+RF-08
+
+100% casos
+
+UT-S8-EXT-03
+
+Trigger 008: ponderado, venta, UPDATE/DELETE,
+cierre
+
+PostgreSQL 16 local
+efímero
+
+RF-08
+
+9 escenarios OK
+
+UT-S8-EXT-04
+
+Limpieza legacy sin tocar variantes por cliente
+
+PostgreSQL 16 local
+efímero
+
+—
+
+100% aserciones
+
+UT-S8-EXT-05
+
+Build de producción y smoke HTTP local
+
+npm run build + curl
+
+—
+
+OK / HTTP 200
+
+UT-S8-EXT-06
+
+Consulta realized_pnl bajo RLS en /carteras/:id
+
+Playwright + Supabase
+REST
+
+RF-08/09
+
+error: null, data: Array(4)
+
+UT-S8-EXT-07
+
+Historial de Ganancias Realizadas visible en /carteras
+
+Playwright (sesion
+admin)
+
+RF-08/09
+
+4 filas · +USD 18.460,00
+
+17
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+3.5 Requisitos de aceptación
+ID
+
+Criterio
+
+Evidencia
+
+Responsable
+
+AC-S8-EXT-0
+1
+
+Posiciones y valor de tarjeta coinciden por cartera
+
+Demo en /carteras
+
+PO
+
+AC-S8-EXT-0
+2
+
+Precio medio ponderado tras compra/venta registrada
+
+Tabla holdings en Supabase
+
+QA
+
+AC-S8-EXT-0
+3
+
+6 carteras por cliente con posiciones; 0 legacy sin cliente
+
+Query de verificación
+
+Backend
+
+AC-S8-EXT-0
+4
+
+Documentación md/pdf alineada (este ciclo y Plan §9.2)
+
+diseno_tecdat/documentos/
+
+Soporte
+
+AC-S8-EXT-0
+5
+
+Historial de ganancias realizadas filtrado por cartera y total
+coincidente en /carteras y /carteras/:id
+
+Playwright 26/12
+
+PO / QA
+
+3.6 Requisitos de cumplimiento
+ID
+
+Requisito
+
+Evidencia
+
+C-S8-EXT01
+
+Funciones del trigger SECURITY DEFINER sin EXECUTE vía RPC
+
+Migración 008 (REVOKE)
+
+C-S8-EXT02
+
+Importes en BD siempre en centavos; conversión solo en presentación
+
+Revisión de código
+
+C-S8-EXT03
+
+Lectura de realized_pnl protegida por RLS (admin/gestor/analista o dueño)
+
+Migración 008_realized_pnl.sql
+
+Cierre del sprint
+El sprint S8_EXT se da por terminado cuando todas las tareas alcanzan la DoD, las pruebas listadas están en verde y los criterios
+AC-S8-EXT-01 y AC-S8-EXT-02 tienen evidencia.
+
+18
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+S8_EXT3 (27/12/2026) · Resiliencia histórica, caché compartida y filtro dinámico
+Origen: task_plan.md §26 · progress.md · continuación de S8_EXT2 (T8.11–T8.22)
+
+3.9.1 Objetivo y despliegues
+Acotar los errores de API en la primera carga, proteger las cuotas de los proveedores históricos por visitante y conservar
+los activos manuales/Supabase en el filtro «Acciones» y en la caché de cotizaciones. Sprints de origen: S5, S6 y S7 ·
+ADR: ADR-05 §7, ADR-06 §7. Estado: completado y desplegado en Preview (dpl_7coVpFEF2eqRKEMzSATwzsYcb6q7) y
+Production
+(dpl_14G9YpcU8e7ixxXqzvqsd3hRUaEk,
+dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX),
+alias
+https://tec-data-gestion-portafolio-r1ym.vercel.app.
+
+3.9.2 Tareas ejecutadas (T8.23–T8.30)
+ID
+
+Sprint
+origen
+
+RF/RNF
+
+Cambio
+
+Archivos
+
+Estado
+
+T8.23
+
+S7
+
+RF-02, RNF-03
+
+Nuevo proxy de velas Finnhub /stock/candle
+por rango, caché memoria 5 min + CDN
+s-maxage=300 y breaker 403/429→503; la
+clave actual no habilita /stock/candle (403),
+por lo que hoy cortocircuita con 503 sin
+entregar velas
+
+app/api/finnhub-history/[symbol].t
+s (nuevo), app/vite.config.ts
+(middleware /api/finnhub-history)
+
+Completado (limitado
+por plan Finnhub)
+
+T8.24
+
+S7
+
+RNF-03
+
+Finnhub como primera fuente con
+FINNHUB_PROXIES; breakers
+finnhubBlockedUntil / nasdaqBlockedUntil de 5
+min; histFailAt 15 s → 60 s;
+limpiarCacheHistoricos() reinicia ambos
+
+app/src/hooks/useHistoricalData.t
+s
+
+Completado
+
+T8.25
+
+S7
+
+RNF-03,
+RNF-05
+
+Tabla Supabase market_history_cache (TTL 6
+h, SELECT público RLS, escritura solo con
+SUPABASE_SERVICE_ROLE_KEY,
+degradación silenciosa)
+
+tools/010_market_history_cache.
+sql (nuevo),
+app/src/lib/historyCacheServer.ts
+(nuevo)
+
+Completado en
+código · activación
+pendiente
+
+T8.26
+
+S7
+
+RNF-03
+
+Caché compartida integrada en los 4 proxies
+históricos (alpha, twelve, nasdaq, finnhub),
+con import ESM .js para Node26 de Vercel
+Functions
+
+app/api/alpha-history/[symbol].ts,
+app/api/twelve-history/[symbol].ts,
+app/api/nasdaq-history/[symbol].t
+s, app/api/finnhub-history/[symbol
+].ts
+
+Completado
+
+T8.27
+
+S6
+
+RF-03
+
+Filtro «Acciones» dinámico por símbolo en
+lugar de lista fija; incluye ANT (Anthropic) y
+SHOP (Shopify) procedentes de Supabase
+assets
+
+app/src/components/pages/Merc
+ado.tsx
+
+Completado
+
+T8.28
+
+S5
+
+RF-01, RF-10
+
+conCustoms(base) preserva los activos
+manuales/Supabase en estado inicial, cache
+hits y snapshots, evitando que ANT/SHOP
+desaparezcan con la caché de 14 activos
+semilla
+
+app/src/hooks/useLiveMarketDat
+a.ts
+
+Completado
+
+T8.29
+
+S7
+
+RNF-03,
+RNF-04
+
++8 tests (Finnhub primero, breakers
+Finnhub/Nasdaq, caché compartida, ANT en
+categoría Acciones); total 155 passed | 5
+skipped en 16 archivos
+
+app/src/hooks/useHistoricalData.t
+est.ts, app/src/lib/historyCacheSe
+rver.test.ts (nuevo), app/src/comp
+onents/pages/pages_sprint6_cov
+erage.test.tsx
+
+Completado
+
+T8.30
+
+S7
+
+RNF-03,
+RNF-05
+
+6 variables replicadas a Preview (5 Config +
+ALPHA_VANTAGE_API_KEY como Secret),
+ALPHA_VANTAGE_API_KEY añadida a
+app/.env y redespliegue Preview + Production
+
+app/.env, Vercel
+(Preview/Production)
+
+Completado
+
+19
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+3.9.3 Tabla de verificación
+Verificación
+
+Resultado
+
+Evidencia
+
+/mercado en Production
+
+14/14 (Live)
+
+Navegador real sobre https://tec-data-gestion-portafolio-r1ym.vercel.app
+
+Catálogo Supabase y filtro «Acciones»
+
+«Todos» 16 · «Acciones» 9;
+ANT live 157,14 · Twelve
+Data (Live)
+
+Mercado.tsx + useLiveMarketData.ts (conCustoms) en
+dpl_CEBY5gLKofu2dxtLK7KYPxsS3vZX
+
+Errores de API en primera carga
+
+Reducidos de ~20+ a 8
+(Nasdaq 502 y Finnhub 503
+acotados a 2 del primer lote)
+
+useHistoricalData.ts, useHistoricalData.test.ts
+
+/api/alpha-history/USO?range=1M
+
+HTTP 200 real
+
+Smoke test en Production
+
+/api/nasdaq-history/SPY?range=1M
+
+HTTP 200 real
+
+Smoke test en Preview
+
+/api/twelve-history/USO
+
+HTTP 429 (cuota diaria
+agotada)
+
+Smoke test; refuerza la activación de caché compartida
+
+/api/finnhub-history/[symbol]
+
+HTTP 503 unavailable (403
+del plan Finnhub)
+
+Circuit breaker servidor: cortocircuito sin velas
+
+Build, tipado y pruebas
+
+vercel build limpio · tsc
+--noEmit 0 errores · Vitest
+155 passed | 5 skipped
+
+CLI local (16 archivos, +8 tests)
+
+3.9.4 Pendientes y limitaciones
+
+• **Activar la caché compartida:** ejecutar `tools/010_market_history_cache.sql` en Supabase y configurar
+`SUPABASE_SERVICE_ROLE_KEY` en Vercel; hasta entonces `historyCacheServer.ts` degrada silenciosamente y los
+proxies no comparten respuestas.
+
+• **Plan Finnhub:** la clave actual no habilita `/stock/candle` (`403`); `/api/finnhub-history` solo actúa como cortocircuito
+(`503`) y no entrega velas hasta mejorar el plan.
+
+• **Cuotas de proveedores:** Alpha Vantage (25 req/día) y Twelve Data (800 créditos/día) siguen expuestos a pasos sin
+caché compartida (`429` ya observado en `/api/twelve-history/USO`).
+
+• **Bloqueos de go-live previos:** RNF-11 (contrato Twelve Data), firma del checklist, rotación de claves `VITE_*` y
+auditoría de seguridad se mantienen sin cambios (§22.3, ADR-06 §7).
+Cierre del acta S8_EXT3
+Las tareas T8.23–T8.30 cumplen la DoD con evidencia en Producción y Preview; la activación de market_history_cache queda condicionada a
+la ejecución del SQL 010 y a la configuración de SUPABASE_SERVICE_ROLE_KEY en Vercel. Referencia canónica:
+architecture/task_plan.md §26 y architecture/progress.md.
+
+20
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+4. Matriz de trazabilidad RF → Sprint → Prueba → Aceptación
+Los 24 requisitos funcionales del Plan de Trabajo se vinculan al sprint que los entrega, a las pruebas que los verifican y a
+los criterios de aceptación del sprint. Esta tabla es el índice de localización del documento.
+RF
+
+Requisito
+
+Prioridad
+
+Sprint
+
+Pruebas
+
+Aceptación
+
+RF-01
+
+Tarjetas de cotización con sparkline
+
+Alta
+
+S1
+
+UT-S1-01, UT-S1-02,
+UT-S1-05
+
+AC-S1-01, AC-S1-02
+
+RF-02
+
+Gráfico velas/líneas/puntos y rangos
+
+Alta
+
+S1
+
+UT-S1-03, UT-S4-06
+
+AC-S1-01, AC-S1-02
+
+RF-03
+
+Filtros por categoría
+
+Media
+
+S1
+
+UT-S1-04
+
+AC-S1-01, AC-S1-02
+
+RF-04
+
+Inicio de sesión y recuperación
+
+Alta
+
+S3
+
+UT-S3-01, UT-S3-06
+
+AC-S3-01, AC-S3-02
+
+RF-05
+
+Roles admin, gestor, analista, cliente
+
+Alta
+
+S3
+
+UT-S3-02, UT-S3-03
+
+AC-S3-01, AC-S3-02
+
+RF-06
+
+Altas de clientes, KYC y perfil de riesgo
+
+Alta
+
+S3
+
+UT-S3-05
+
+AC-S3-01, AC-S3-02
+
+RF-07
+
+Carteras con objetivo y benchmark
+
+Alta
+
+S5
+
+UT-S5-06
+
+AC-S5-01, AC-S5-02
+
+RF-08
+
+Posiciones y movimientos
+
+Alta
+
+S5
+
+UT-S5-03,
+UT-S8-EXT-02,
+UT-S8-EXT-03
+
+AC-S5-01, AC-S5-02
+
+RF-09
+
+Valoración diaria y rentabilidad
+
+Alta
+
+S5
+
+UT-S5-01, UT-S5-02,
+UT-S5-04
+
+AC-S5-01, AC-S5-02
+
+RF-10
+
+Precios con caché y fallback
+
+Alta
+
+S4
+
+UT-S4-02, UT-S4-03
+
+AC-S4-01, AC-S4-02
+
+RF-11
+
+Estado de conexión de fuentes
+
+Media
+
+S4
+
+UT-S4-01, UT-S4-02
+
+AC-S4-01, AC-S4-02
+
+RF-12
+
+Alertas por precio, variación o volatilidad
+
+Media
+
+S6
+
+UT-S6-03, UT-S6-04
+
+AC-S6-01, AC-S6-02
+
+RF-13
+
+Notificaciones por correo e in-app
+
+Media
+
+S6
+
+UT-S6-06
+
+AC-S6-01, AC-S6-02
+
+RF-14
+
+Reportes PDF y CSV
+
+Alta
+
+S6
+
+UT-S6-01, UT-S6-06
+
+AC-S6-01, AC-S6-02
+
+RF-15
+
+Exportación filtrada de movimientos
+
+Media
+
+S6
+
+UT-S6-02
+
+AC-S6-01, AC-S6-02
+
+RF-16
+
+CRM básico de leads
+
+Media
+
+S6
+
+UT-S6-01, UT-S6-02
+
+AC-S6-01, AC-S6-02
+
+RF-17
+
+Programación con Meta Graph API
+
+Baja
+
+S6
+
+UT-S6-05
+
+AC-S6-01, AC-S6-02
+
+RF-18
+
+Bitácora de auditoría filtrable
+
+Alta
+
+S7
+
+UT-S7-01
+
+AC-S7-01, AC-S7-02
+
+RF-19
+
+Panel de integraciones y secretos
+
+Alta
+
+S7
+
+UT-S7-02
+
+AC-S7-01, AC-S7-02
+
+RF-20
+
+Búsqueda global
+
+Baja
+
+S7
+
+UT-S7-03
+
+AC-S7-01, AC-S7-02
+
+RF-21
+
+Vista responsive y navegación colapsable
+
+Alta
+
+S2
+
+UT-S2-01, UT-S2-02
+
+AC-S2-01, AC-S2-02
+
+RF-22
+
+Aviso de riesgo y licencia de datos
+
+Alta
+
+S7
+
+UT-S7-01, UT-S7-02
+
+AC-S7-01, AC-S7-02
+
+RF-23
+
+Cambio de contraseña y logout global
+
+Media
+
+S3
+
+UT-S3-06
+
+AC-S3-01, AC-S3-02
+
+RF-24
+
+Preferencias y umbrales por usuario
+
+Baja
+
+S7
+
+UT-S7-04
+
+AC-S7-01, AC-S7-02
+
+Trazabilidad de cumplimiento
+Los requisitos C-S#-## no se derivan de un RF sino de obligaciones legales, de seguridad o de licencias. Su evidencia se registra en
+findings.md y en el acta de cierre; ninguno puede omitirse aunque el RF asociado esté completo.
+
+21
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+5. Estrategia de pruebas y métricas de entrega
+
+Figura 12 · Pirámide de pruebas adoptada para el ciclo.
+Nivel
+
+Herramienta
+
+Qué se verifica
+
+Meta
+
+Unitarias
+
+Vitest 5.x
+
+Lógica de valoración, normalización y validaciones
+
+≥ 90% lógica crítica
+
+Integración
+
+Supabase CLI + pgTAP
+
+RLS, triggers, Edge Functions y contratos
+
+Todas las políticas
+
+Componentes
+
+Testing Library
+
+Tarjetas, filtros, formularios y estados
+
+Flujos principales
+
+E2E
+
+Playwright
+
+Login → cartera → reporte → alerta
+
+10 escenarios
+
+Carga
+
+k6
+
+500 usuarios concurrentes y 14 activos
+
+LCP < 2,5 s
+
+Seguridad
+
+OWASP ZAP
+
+Inyección, XSS, RLS bypass, secretos
+
+0 hallazgos altos
+
+Accesibilidad
+
+axe + Playwright
+
+WCAG 2.2 nivel AA
+
+0 errores críticos
+
+UAT
+
+Checklist manual
+
+Aceptación de gestores y administradores
+
+100% RF altos
+
+5.1 Métricas DORA adaptadas
+• Change lead time: desde el commit hasta staging (objetivo ≤ 1 día).
+• Deployment frequency: al menos una entrega por sprint; en producción tras GO-LIVE.
+• Failed deployment recovery time: objetivo ≤ 1 h con rollback probado.
+• Change fail rate: objetivo 0 despliegues que requieran intervención inmediata.
+• Deployment rework rate: objetivo 0 retrabajos por incidente en producción.
+Advertencia DORA
+Las métricas se usan para mejorar el proceso, no como meta financiera ni como herramienta de comparación entre equipos; se registran en la
+retrospectiva de cada sprint.
+
+22
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+6. Seguridad, cumplimiento y autorizaciones
+Ámbito
+
+Control adoptado
+
+Sprint
+
+Evidencia
+
+Autenticación
+
+Supabase Auth + JWT + MFA TOTP
+
+S3
+
+Config Auth y UT-S3-01
+
+Autorización
+
+RLS en todas las tablas; service_role solo en Edge
+Functions
+
+S2–S3
+
+pgTAP
+
+Secretos
+
+Project secrets y .env.example sin valores
+
+S2 / S7
+
+UT-S2-04 / UT-S7-02
+
+Datos de mercado
+
+Licencia comercial vigente antes de mostrar a clientes
+
+S4
+
+Acta en findings.md
+
+Dinero
+
+Decimal/cadenas; prohibido float en importes
+
+S5
+
+UT-S5-01/04
+
+Comunicaciones
+
+Envíos reales a terceros requieren nivel rojo
+
+S6
+
+Acta de permiso
+
+Despliegue
+
+Producción requiere autorización explícita
+
+S7
+
+Acta de autorización
+
+Accesibilidad
+
+WCAG 2.2 AA
+
+S7
+
+UT-S7-05
+
+La guía OWASP Top 10 (versión 2025) se usa como referencia para el pentest del Sprint 7; WCAG 2.2 es la
+recomendación W3C publicada como estándar y adoptada por el equipo como nivel AA para la interfaz.
+
+23
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+7. Cierre del ciclo y GO-LIVE
+Hito
+
+Semana
+
+Criterio de aceptación
+
+Responsable
+
+H1 · Arquitectura
+
+4
+
+ADR firmados y prototipo de panel funcionando
+
+PO + Arquitecto
+
+H2 · Seguridad
+
+8
+
+RLS verificado y prueba de roles superada
+
+Cumplimiento
+
+H3 · Datos
+
+10
+
+Cotizaciones en vivo con fallback y licencia en vigor
+
+Backend +
+Cumplimiento
+
+H4 · Producto
+
+14
+
+RF de alta y media aceptados en staging
+
+PO + QA
+
+GO-LIVE
+
+16
+
+UAT aprobada, monitoreo activo y rollback probado
+
+Dirección
+
+7.1 Lista de verificación final
+• 24 RF implementados y aceptados con su evidencia.
+• Cobertura ≥ 85% en lógica crítica y 10 escenarios E2E en verde.
+• Pentest sin hallazgos altos y prueba de carga de 500 usuarios superada.
+• Licencia comercial de datos vigente con acta firmada.
+• UAT aprobada por tres gestores y un administrador.
+• Respaldo, monitoreo y plan de rollback operativos.
+• Documentación de usuario, runbook y acta de cierre entregados.
+
+24
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+8. Fuentes consultadas
+Fuentes oficiales accedidas el 19 de diciembre de 2026 para validar los marcos de trabajo, herramientas y estándares
+citados en este documento.
+#
+
+Fuente
+
+URL
+
+Uso
+
+1
+
+The 2020 Scrum Guide
+
+https://scrumguides.org/scrum-guide.html
+
+Sprints, eventos, artefactos y
+DoD
+
+2
+
+Vitest Guide
+
+https://vitest.dev/guide/
+
+Pruebas unitarias y cobertura
+
+3
+
+Testing Library
+
+https://testing-library.com/docs/
+
+Pruebas centradas en el usuario
+
+4
+
+Playwright Docs
+
+https://playwright.dev/docs/intro
+
+E2E, paralelización y reportes
+
+5
+
+DORA metrics
+
+https://dora.dev/guides/dora-metrics-four-keys/
+
+Métricas de entrega
+
+6
+
+OWASP Top 10 2025
+
+https://owasp.org/www-project-top-ten/
+
+Pentest del Sprint 7
+
+7
+
+WCAG 2.2 (W3C)
+
+https://www.w3.org/TR/WCAG22/
+
+Accesibilidad AA
+
+8
+
+Supabase RLS
+
+https://supabase.com/docs/guides/database/postgres/row-lev
+el-security
+
+Políticas y pruebas pgTAP
+
+9
+
+Plan_Trabajo_TecData_Gestion_In
+tegral.pdf
+
+Adjunto local
+
+Sprints, RF, KPIs e hitos
+
+10
+
+Compendio_Memoria_TecData_Et
+apa.pdf
+
+Adjunto local
+
+Constitución y memoria
+E.T.A.P.A.
+
+Nota metodológica
+Los datos de sprints, requisitos y KPIs provienen de los PDF adjuntos; las prácticas de prueba y los estándares se contrastaron con
+documentación oficial. El documento es reproducible con esos insumos.
+
+25
+
+CICLO DE SPRINTS · GESTIÓN INTEGRAL TEC DATA
+
+TRAZABILIDAD · v1.0
+
+9. Anexo · Plantilla de acta de sprint
+Campo
+
+Contenido
+
+Sprint / fechas
+
+S# · dd/mm/aaaa – dd/mm/aaaa
+
+Sprint Goal
+
+Objetivo acordado en la planificación
+
+Historias comprometidas
+
+IDs y puntos
+
+Historias completadas
+
+IDs y puntos
+
+Velocidad
+
+Puntos completados
+
+Pruebas
+
+UT ejecutadas, coverage y fallos
+
+Aceptación
+
+AC y C con evidencia
+
+Demo
+
+Funcionalidades mostradas
+
+Retrospectiva
+
+Qué funcionó / qué mejorar / acciones
+
+Firma
+
+Product Owner · Fecha
+
+26
+
+

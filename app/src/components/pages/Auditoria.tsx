@@ -1,4 +1,4 @@
-import { useState, useId, useEffect } from 'react';
+import { useState, useId, useEffect, useRef } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { useSupabaseSync } from '../../hooks/useSupabaseSync.js';
 import { Shield, Key, Activity, RefreshCw, CheckCircle2, Lock, Search, AlertTriangle, Clock } from 'lucide-react';
@@ -48,6 +48,12 @@ export default function Auditoria() {
       setIntegraciones(INTEGRACIONES_MOCK);
     }
   }, [integracionesDB, loadingIntegraciones, errorIntegraciones]);
+
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (titleRef.current) titleRef.current.focus();
+  }, []);
 
   // Integrar datos reales de audit_log con fallback al mock si está vacío
   const logsAMostrar = auditLogs.length > 0 ? auditLogs : [
@@ -103,7 +109,7 @@ export default function Auditoria() {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-2">
         <div>
-          <h1 className="text-2xl font-bold text-tec-text flex items-center gap-2">
+          <h1 ref={titleRef} tabIndex={-1} className="text-2xl font-bold text-tec-text flex items-center gap-2 outline-none">
             <Shield className="text-tec-primary" size={26} /> Administración y Auditoría (Sprint 3)
           </h1>
           <p className="text-tec-muted text-sm">Control de integraciones, rotación de secretos y bitácora transaccional (T3.3)</p>

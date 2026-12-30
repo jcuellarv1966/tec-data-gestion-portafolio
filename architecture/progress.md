@@ -211,3 +211,16 @@
 | YYYY-MM-DD | E/T/A/P/A | descripción | ✅/❌/⏸ | ruta o salida |
 ```
 | 107 | 2026-12-28 | S9 | Inicio de Sprint 9 (Estabilización y Go-Live) | 🟢 Planificado | `architecture/25_sprint9_planificacion.md` |
+| 108 | 2026-12-29 | S9 | Corrección bucle infinito en `useAuth.ts` (`useRef`, dependencias `[]`, `ultimoUserIdConsultado`) | ✅ Completado | `app/src/hooks/useAuth.ts` |
+| 109 | 2026-12-29 | S9 | `Register.tsx`: RPC `registrar_cliente_completo` para `profiles`, `user_roles`, `clients`; navegación directa a `/` | ✅ Completado | `app/src/components/pages/Register.tsx` |
+| 110 | 2026-12-29 | S9 | `Login.tsx`: estado `redirecting`, ocultar aviso "Ya hay una sesión activa", navegación directa a `/` | ✅ Completado | `app/src/components/pages/Login.tsx` |
+| 111 | 2026-12-29 | S9 | `Clientes.tsx`: `eliminarCliente` usa Edge Function `eliminar-cliente-completo` (elimina `user_roles`, `profiles`, `clients`, `auth.users`) | ✅ Completado | `app/src/components/pages/Clientes.tsx` |
+| 112 | 2026-12-29 | S9 | `NuevoCliente.tsx`: campo `password`, Edge Function `crear-cliente-completo` para usuario completo (`auth.users` + `profiles` + `user_roles` + `clients`) | ✅ Completado | `app/src/components/pages/NuevoCliente.tsx` |
+| 113 | 2026-12-29 | S9 | Edge Function `registrar-cliente-completo` desplegada (RPC SQL alternativa) | ✅ Desplegado | `supabase/functions/registrar-cliente-completo/index.ts` |
+| 114 | 2026-12-29 | S9 | Edge Function `eliminar-cliente-completo` desplegada (CORS fix, `service_role` para `auth.users`) | ✅ Desplegado | `supabase/functions/eliminar-cliente-completo/index.ts` |
+| 115 | 2026-12-29 | S9 | Edge Function `crear-cliente-completo` desplegada (`auth.admin.createUser`) | ✅ Desplegado | `supabase/functions/crear-cliente-completo/index.ts` |
+| 116 | 2026-12-29 | S9 | SQL función `registrar_cliente_completo` (`SECURITY DEFINER`) creada en BD | ✅ En BD | `architecture/sql/` (migración 013) |
+| 117 | 2026-12-29 | Docs | `TABLA_ALINEACION_MD_PDF.md` §10: cambios de código S9, matriz MD→PDF | ✅ Completado | `diseno_tecdat/documentos/TABLA_ALINEACION_MD_PDF.md` |
+| 118 | 2026-12-29 | Docs | `PLAN_TRABAJO_SISTEMA_ROLES.md` §9: tabla de cambios de código S9 | ✅ Completado | `planes/roles_sistema/PLAN_TRABAJO_SISTEMA_ROLES.md` |
+| 119 | 2026-12-29 | Docs | `CICLO_DE_SPRINTS_V11_CON_SPRINT9.md` §3: archivos S9, estado de ejecución | ✅ Completado | `planes/roles_sistema/CICLO_DE_SPRINTS_V11_CON_SPRINT9.md` |
+| 120 | 2026-12-29 | Docs | `25_sprint9_ejecucion.md` y `25_sprint9_planificacion.md`: estado EJECUTADO, tareas T9.1–T9.8 | ✅ Completado | `architecture/25_sprint9_ejecucion.md`, `architecture/25_sprint9_planificacion.md` |

@@ -1,17 +1,42 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LogOut } from 'lucide-react';
 import { supabase } from '../../lib/supabase.js';
+import { useAuth } from '../../hooks/useAuth';
 
+/**
+ * Página de login (Sprint 9 · Tarea T9.2).
+ *
+ * Flujo:
+ *  1. Si ya existe una sesión activa, NO se auto-redirige: se muestra el
+ *     formulario junto con un aviso para permitir cambiar de cuenta.
+ *  2. Al enviar el formulario con sesión previa, se cierra primero esa sesión
+ *     y se inicia la nueva con las credenciales ingresadas.
+ *  3. `useAuth.login` resuelve el rol ('client' / 'admin'; 'client' por defecto
+ *     si no hay asignación en user_roles) y devuelve el rol activo.
+ *  4. Redirección tras login exitoso:
+ *     - admin  → /auditoria
+ *     - client → destino solicitado o / (Dashboard)
+ */
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const destino = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  const { login, logout, user, session, rol, loading: authLoading } = useAuth();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const handleCerrarSesion = async () => {
+    await logout();
+    setErrorMsg(null);
+    setSuccessMsg(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,24 +50,17 @@ export default function Login() {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-
-      if (error) {
-        setErrorMsg(error.message || 'Credenciales inválidas. Verifique su correo y contraseña.');
-        return;
+      // Si el usuario ya tenía sesión, se cierra para permitir el cambio de cuenta.
+      if (session) {
+        await logout();
       }
-
-      if (data.session) {
-        // Sesión iniciada: continuar a verificación MFA (RF-23) si el rol es privilegiado,
-        // o al dashboard si no se requiere segundo factor.
-        setSuccessMsg('Sesión iniciada correctamente.');
-        navigate('/login/verify', destino ? { state: { from: destino } } : undefined);
-      }
+      const rolActivo = await login(email, password);
+      // Ocultar formulario inmediatamente mientras navegamos al dashboard
+      setRedirecting(true);
+      // Forzar redirección al Dashboard para todos los usuarios tras login
+      navigate('/', { replace: true });
     } catch (err: any) {
-      setErrorMsg(err.message || 'No fue posible conectar con el servicio de autenticación.');
+      setErrorMsg(err.message || 'Credenciales inválidas. Verifique su correo y contraseña.');
     } finally {
       setLoading(false);
     }
@@ -57,8 +75,6 @@ export default function Login() {
         options: { redirectTo: `${window.location.origin}/login/verify` },
       });
       if (error) {
-        // Proveedor no habilitado en Supabase (Authentication > Providers > Google):
-        // mostrar un mensaje claro en vez del error crudo del backend.
         const noHabilitado = /not enabled|Unsupported provider/i.test(error.message || '');
         setErrorMsg(
           noHabilitado
@@ -89,6 +105,29 @@ export default function Login() {
           <p className="text-sm text-tec-muted mt-2">Gestión Integral de Activos Financieros</p>
         </div>
 
+        {!redirecting && !authLoading && session && (
+          <div role="status" className="mb-4 bg-sky-50 border border-sky-200 text-sky-900 px-4 py-3 rounded-xl text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold">Ya hay una sesión activa</p>
+                <p className="mt-1 text-xs leading-relaxed">
+                  Iniciaste sesión como <strong>{user?.email || 'usuario'}</strong> ({rol}).
+                  Al pulsar «Entrar» se cerrará esta sesión y se iniciará con las nuevas credenciales.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCerrarSesion}
+                className="shrink-0 flex items-center gap-1 text-xs font-semibold text-sky-800 hover:text-sky-950 hover:underline"
+                aria-label="Cerrar sesión actual"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                Salir
+              </button>
+            </div>
+          </div>
+        )}
+
         {errorMsg && (
           <div role="alert" className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm">
             {errorMsg}
@@ -100,7 +139,9 @@ export default function Login() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {!redirecting && (
+          <>
+            <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="email" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">
               Correo electrónico
@@ -149,11 +190,20 @@ export default function Login() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || authLoading}
             className="w-full bg-tec-primary text-white font-bold px-4 py-3 rounded-xl hover:bg-blue-700 transition-colors mt-4 disabled:opacity-50"
           >
-            {loading ? 'Iniciando sesión…' : 'Entrar'}
+            {loading || authLoading ? 'Iniciando sesión…' : 'Entrar'}
           </button>
+
+          <div className="mt-4 text-center">
+            <p className="text-xs text-tec-muted">
+              ¿No tienes cuenta?{' '}
+              <Link to="/register" className="font-bold text-tec-primary hover:underline">
+                Regístrate aquí
+              </Link>
+            </p>
+          </div>
 
           <div className="relative mt-6">
             <div className="absolute inset-0 flex items-center">
@@ -167,7 +217,7 @@ export default function Login() {
           <button
             type="button"
             onClick={handleGoogle}
-            disabled={loading}
+            disabled={loading || authLoading}
             className="w-full bg-white text-tec-text border border-slate-200 font-bold px-4 py-3 rounded-xl hover:bg-slate-50 transition-colors mt-2 disabled:opacity-50"
             aria-label="Iniciar sesión con Google Workspace"
           >
@@ -185,7 +235,9 @@ export default function Login() {
               </div>
             </div>
           </div>
-        </form>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );

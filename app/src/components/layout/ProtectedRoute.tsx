@@ -1,35 +1,33 @@
-import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { supabase } from '../../lib/supabase.js';
-
-type EstadoSesion = 'cargando' | 'autenticado' | 'sin-sesion';
+import { useAuth, RolUsuario } from '../../hooks/useAuth';
 
 /**
- * Ruta protegida: exige sesión activa de Supabase Auth.
- * - Mientras se verifica la sesión muestra un spinner.
- * - Sin sesión redirige a /login conservando la ruta intentada
- *   (state.from) para volver a ella tras autenticar/MFA.
- * - Con sesión renderiza la ruta hija (Outlet).
+ * Ruta protegida (Sprint 9 · Tarea T9.2).
+ *
+ * - Exige sesión activa de Supabase Auth (vía useAuth).
+ * - Mientras se verifica, muestra un spinner.
+ * - Sin sesión (guest): redirige a /login conservando la ruta intentada (state.from).
+ * - Con sesión: renderiza la ruta hija (Outlet).
+ *
+ * Opcionalmente puede exigir un rol mínimo mediante la prop `rolRequerido`.
+ * Si el usuario autenticado no cumple el rol, se le redirige:
+ *   - client → / (Dashboard)
+ *   - guest   → /login
+ *
+ * Nota: este componente NO hace su propia consulta de sesión ni escucha
+ * onAuthStateChange. Depende exclusivamente de useAuth para evitar bucles
+ * de re-render entre ambos.
  */
-export default function ProtectedRoute() {
+type Props = {
+  rolRequerido?: RolUsuario;
+};
+
+export default function ProtectedRoute({ rolRequerido }: Props = {}) {
   const location = useLocation();
-  const [estado, setEstado] = useState<EstadoSesion>('cargando');
+  const { user, rol, loading: authLoading } = useAuth();
 
-  useEffect(() => {
-    let activo = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (activo) setEstado(data.session ? 'autenticado' : 'sin-sesion');
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_evento, sesion) => {
-      if (activo) setEstado(sesion ? 'autenticado' : 'sin-sesion');
-    });
-    return () => {
-      activo = false;
-      listener.subscription.unsubscribe();
-    };
-  }, []);
-
-  if (estado === 'cargando') {
+  // Si aún se está cargando el estado de auth, mostrar spinner
+  if (authLoading || user === undefined) {
     return (
       <div className="flex flex-col items-center justify-center h-64">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-tec-primary mb-2"></div>
@@ -38,8 +36,15 @@ export default function ProtectedRoute() {
     );
   }
 
-  if (estado === 'sin-sesion') {
+  // Sin sesión: redirigir a login
+  if (!user || rol === 'guest') {
     return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  // Si se exige un rol específico y el usuario no lo tiene
+  if (rolRequerido === 'admin' && rol !== 'admin') {
+    // client intentando acceder a ruta de admin: redirigir a Dashboard
+    return <Navigate to="/" replace state={{ from: location }} />;
   }
 
   return <Outlet />;

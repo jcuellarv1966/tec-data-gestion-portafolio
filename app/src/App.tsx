@@ -17,6 +17,7 @@ import DetalleActivo from './components/pages/DetalleActivo';
 
 // Pantallas diferidas (carga bajo demanda con React.lazy)
 const Login = lazy(() => import('./components/pages/Login'));
+const Register = lazy(() => import('./components/pages/Register'));
 const Landing = lazy(() => import('./components/pages/Landing'));
 const NuevoActivo = lazy(() => import('./components/pages/NuevoActivo'));
 const VerificacionDosPasos = lazy(() => import('./components/pages/VerificacionDosPasos'));
@@ -53,7 +54,7 @@ function App() {
 
       {/* Cuerpo: Sidebar + Contenido */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar (solo escritorio) */}
+        {/* Sidebar (solo escritorio) - se oculta para guest */}
         <Sidebar className="hidden md:block" />
 
         {/* Contenido principal */}
@@ -67,65 +68,75 @@ function App() {
                 </div>
               }>
                 <ReactRouterRoutes>
-                  {/* Autenticación (rutas públicas) */}
+                  {/* =========================================================
+                       RUTAS PÚBLICAS (sin sesión, rol guest)
+                       ========================================================= */}
                   <ReactRouterRoute path="/login" element={<Login />} />
+                  <ReactRouterRoute path="/register" element={<Register />} />
                   <ReactRouterRoute path="/login/verify" element={<VerificacionDosPasos />} />
                   <ReactRouterRoute path="/login/recover" element={<RecuperarContrasena />} />
                   <ReactRouterRoute path="/aviso-riesgo" element={<AvisoRiesgo />} />
                   <ReactRouterRoute path="/inicio" element={<Landing />} />
 
-                  {/* Resto de rutas: protegidas (redirigen a /login sin sesión) */}
-                  <ReactRouterRoute element={<ProtectedRoute />}>
-                  {/* Utilidades / diagnóstico */}
+                  {/* Utilidades públicas de diagnóstico */}
                   <ReactRouterRoute path="/salud-supabase" element={<SaludSupabase />} />
-<ReactRouterRoute path="/monitor-uptime" element={<MonitorUptime />} />
+                  <ReactRouterRoute path="/monitor-uptime" element={<MonitorUptime />} />
 
-                  {/* Dashboard principal */}
-                  <ReactRouterRoute path="/" element={<Dashboard />} />
+                  {/* =========================================================
+                       RUTAS PARA CLIENT (requiere sesión: client o admin)
+                       ========================================================= */}
+                  <ReactRouterRoute element={<ProtectedRoute rolRequerido="client" />}>
+                    {/* Dashboard principal */}
+                    <ReactRouterRoute path="/" element={<Dashboard />} />
 
-                  {/* Mercado */}
-                  <ReactRouterRoute path="/mercado" element={<Mercado />} />
-                  <ReactRouterRoute path="/mercado/nuevo" element={<NuevoActivo />} />
-                  <ReactRouterRoute path="/mercado/:symbol" element={<DetalleActivo />} />
+                    {/* Mercado */}
+                    <ReactRouterRoute path="/mercado" element={<Mercado />} />
+                    <ReactRouterRoute path="/mercado/nuevo" element={<NuevoActivo />} />
+                    <ReactRouterRoute path="/mercado/:symbol" element={<DetalleActivo />} />
 
-                  {/* Clientes */}
-                  <ReactRouterRoute path="/clientes" element={<Clientes />} />
-                  <ReactRouterRoute path="/clientes/nuevo" element={<NuevoCliente />} />
+                    {/* Carteras */}
+                    <ReactRouterRoute path="/carteras" element={<Carteras />} />
+                    <ReactRouterRoute path="/carteras/nueva" element={<NuevaCartera />} />
+                    <ReactRouterRoute path="/carteras/:id" element={<DetalleCartera />} />
+                    <ReactRouterRoute path="/carteras/:id/nuevo-movimiento" element={<NuevoMovimiento />} />
 
-                  {/* Carteras */}
-                  <ReactRouterRoute path="/carteras" element={<Carteras />} />
-                  <ReactRouterRoute path="/carteras/nueva" element={<NuevaCartera />} />
-                  <ReactRouterRoute path="/carteras/:id" element={<DetalleCartera />} />
-                  <ReactRouterRoute path="/carteras/:id/nuevo-movimiento" element={<NuevoMovimiento />} />
+                    {/* Alertas */}
+                    <ReactRouterRoute path="/alertas" element={<Alertas />} />
+                    <ReactRouterRoute path="/alertas/nueva" element={<NuevaAlerta />} />
 
-                  {/* Alertas */}
-                  <ReactRouterRoute path="/alertas" element={<Alertas />} />
-                  <ReactRouterRoute path="/alertas/nueva" element={<NuevaAlerta />} />
+                    {/* Reportes */}
+                    <ReactRouterRoute path="/reportes" element={<Reportes />} />
+                    <ReactRouterRoute path="/reportes/:id/preview" element={<VistaPreviaReporte />} />
 
-                  {/* Reportes */}
-                  <ReactRouterRoute path="/reportes" element={<Reportes />} />
-                  <ReactRouterRoute path="/reportes/:id/preview" element={<VistaPreviaReporte />} />
+                    {/* Preferencias */}
+                    <ReactRouterRoute path="/ajustes" element={<Preferencias />} />
+                    <ReactRouterRoute path="/ajustes/tema" element={<ModoOscuro />} />
 
-                  {/* Administración / Auditoría */}
-                  <ReactRouterRoute path="/auditoria" element={<Auditoria />} />
+                    {/* Búsqueda y utilidades */}
+                    <ReactRouterRoute path="/busqueda" element={<BusquedaGlobal />} />
+                    <ReactRouterRoute path="/fuentes" element={<EstadoFuentes />} />
+                    <ReactRouterRoute path="/leads" element={<CRMLeads />} />
+                    <ReactRouterRoute path="/publicaciones" element={<Publicaciones />} />
 
-                  {/* Preferencias */}
-                  <ReactRouterRoute path="/ajustes" element={<Preferencias />} />
-                  <ReactRouterRoute path="/ajustes/tema" element={<ModoOscuro />} />
+                    {/* Vistas móviles */}
+                    <ReactRouterRoute path="/movil" element={<PanelMóvil />} />
+                    <ReactRouterRoute path="/movil/clientes" element={<ClientesMóvil />} />
+                  </ReactRouterRoute>
 
-                  {/* Búsqueda y utilidades */}
-                  <ReactRouterRoute path="/busqueda" element={<BusquedaGlobal />} />
-                  <ReactRouterRoute path="/fuentes" element={<EstadoFuentes />} />
-                  <ReactRouterRoute path="/leads" element={<CRMLeads />} />
-                  <ReactRouterRoute path="/publicaciones" element={<Publicaciones />} />
+                  {/* =========================================================
+                       RUTAS PARA ADMIN (requiere rol admin)
+                       ========================================================= */}
+                  <ReactRouterRoute element={<ProtectedRoute rolRequerido="admin" />}>
+                    {/* Clientes (gestión de usuarios) */}
+                    <ReactRouterRoute path="/clientes" element={<Clientes />} />
+                    <ReactRouterRoute path="/clientes/nuevo" element={<NuevoCliente />} />
 
-                  {/* Vistas móviles */}
-                  <ReactRouterRoute path="/movil" element={<PanelMóvil />} />
-                  <ReactRouterRoute path="/movil/clientes" element={<ClientesMóvil />} />
+                    {/* Administración / Auditoría */}
+                    <ReactRouterRoute path="/auditoria" element={<Auditoria />} />
+                  </ReactRouterRoute>
 
                   {/* 404 — Página no encontrada dedicada */}
                   <ReactRouterRoute path="*" element={<PaginaNoEncontrada />} />
-                  </ReactRouterRoute>
                 </ReactRouterRoutes>
               </Suspense>
             </ErrorBoundary>

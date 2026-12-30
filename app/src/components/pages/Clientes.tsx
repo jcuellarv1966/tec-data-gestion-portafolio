@@ -90,15 +90,34 @@ export default function Clientes() {
 
   const eliminarCliente = async (id: string | null, nombre: string, documento: string) => {
     if (!id) return;
-    if (!window.confirm(`¿Eliminar a ${nombre} (${documento})? Esta acción no se puede deshacer.`)) return;
+    if (!window.confirm(`¿Eliminar a ${nombre} (${documento})? Esta acción borrará su perfil, rol, cuenta de acceso y datos de cliente. Esta acción no se puede deshacer.`)) return;
     setEliminandoId(id);
     setErrorAccion(null);
-    const { error } = await supabase.from('clients').delete().eq('id', id);
-    setEliminandoId(null);
-    if (error) {
-      setErrorAccion(error.message || 'No se pudo eliminar el cliente.');
+
+    try {
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const response = await fetch(`${supabaseUrl}/functions/v1/eliminar-cliente-completo`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify({ client_id: id }),
+      });
+
+      const resultado = await response.json();
+      if (!resultado.success) {
+        setErrorAccion(resultado.error || resultado.errores?.join(', ') || 'No se pudo eliminar el cliente.');
+        setEliminandoId(null);
+        return;
+      }
+    } catch (err: any) {
+      setErrorAccion(err.message || 'No se pudo eliminar el cliente.');
+      setEliminandoId(null);
       return;
     }
+
+    setEliminandoId(null);
     await cargarClientes();
   };
 
@@ -114,7 +133,7 @@ export default function Clientes() {
           estado: capitalizar(c.estado_cuenta || ''),
           contacto: c.fecha_contacto ? new Date(c.fecha_contacto).toLocaleDateString('es-ES') : '—',
         }))
-      : CLIENTES_MOCK.map((c, i) => ({ key: String(i), id: null as string | null, ...c }));
+      : [];
 
     const q = busqueda.toLowerCase().trim();
     return q ? origen.filter((c) => c.nombre.toLowerCase().includes(q) || c.documento.toLowerCase().includes(q)) : origen;

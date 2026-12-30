@@ -253,4 +253,48 @@ Continuación de `S8_EXT2` (`T8.11–T8.22`): resiliencia de históricos, caché
 
 ---
 
-**Fin del documento · Tec Data · v2 · `S8_EXT3` · 27 de diciembre de 2026**
+## 10. Alineación `S9` — Sistema de Roles y Control de Acceso (RBAC) (29/12/2026)
+
+Cambios de código implementados en Sprint 9 para el sistema de autenticación, roles y gestión de clientes.
+
+### 10.1. Archivos de código modificados / creados (`S9`)
+
+| # | Archivo | Tipo | Cambio principal | RF/RNF | Estado |
+|---|---------|------|------------------|--------|--------|
+| 1 | `app/src/hooks/useAuth.ts` | Modificado | Corrección bucle infinito: `useRef` para `user`/`session`, dependencias `[]` en `onAuthStateChange`, `ultimoUserIdConsultado` para evitar consultas repetidas al rol | RF-04 · RNF-02 · RNF-06 | ✅ Implementado |
+| 2 | `app/src/components/pages/Register.tsx` | Modificado | Uso de RPC `registrar_cliente_completo` para crear `profiles`, `user_roles` y `clients` tras `signUp`; navegación directa a `/` (Dashboard) | RF-04 · RF-03 | ✅ Implementado |
+| 3 | `app/src/components/pages/Login.tsx` | Modificado | Estado `redirecting` para ocultar aviso "Ya hay una sesión activa" y formulario tras login exitoso; navegación directa a `/`; eliminado `setSuccessMsg` intermedio | RF-04 · RF-03 | ✅ Implementado |
+| 4 | `app/src/components/pages/Clientes.tsx` | Modificado | `eliminarCliente` usa Edge Function `eliminar-cliente-completo` (elimina de `user_roles`, `profiles`, `clients` y `auth.users` vía `service_role`) | RF-03 · RNF-06 | ✅ Implementado |
+| 5 | `app/src/components/pages/NuevoCliente.tsx` | Modificado | Campo `password` agregado; usa Edge Function `crear-cliente-completo` para crear usuario completo (`auth.users` + `profiles` + `user_roles` + `clients`) | RF-04 · RF-03 | ✅ Implementado |
+| 6 | `supabase/functions/registrar-cliente-completo/index.ts` | Nuevo | Edge Function RPC que inserta en `profiles`, `user_roles` y `clients` (SQL `SECURITY DEFINER` alternativa) | RF-04 · RF-03 | ✅ Desplegado |
+| 7 | `supabase/functions/eliminar-cliente-completo/index.ts` | Nuevo | Edge Function con CORS fix que elimina de `user_roles`, `profiles`, `clients` y `auth.users` vía `SUPABASE_SERVICE_ROLE_KEY` | RF-03 · RNF-06 | ✅ Desplegado |
+| 8 | `supabase/functions/crear-cliente-completo/index.ts` | Nuevo | Edge Function con `auth.admin.createUser` que crea usuario completo en `auth.users`, `profiles`, `user_roles` y `clients` | RF-04 · RF-03 | ✅ Desplegado |
+| 9 | SQL: `registrar_cliente_completo` | Nuevo | Función PL/pgSQL `SECURITY DEFINER` para crear `profiles`, `user_roles` y `clients` tras registro | RF-04 · RF-03 | ✅ En BD |
+
+### 10.2. Matriz MD → PDF para `S9`
+
+| # | Documento MD / fuente | Ruta | PDF contraparte | Cambio `S9` | Estado tras actualización MD |
+|---|-----------------------|------|-----------------|-------------|------------------------------|
+| 1 | `TABLA_ALINEACION_MD_PDF.md` (v3) | `diseno_tecdat/documentos/` | `TABLA_ALINEACION_MD_PDF.pdf` | §10: 9 archivos, matriz MD→PDF, mapa de cambios S9 | ✅ Actualizado |
+| 2 | `PLAN_TRABAJO_SISTEMA_ROLES.md` (v1.1.0) | `planes/roles_sistema/` | `PLAN_TRABAJO_SISTEMA_ROLES.pdf` | §9: tabla de cambios de código S9 | ⏳ Pendiente regeneración PDF |
+| 3 | `CICLO_DE_SPRINTS_V11_CON_SPRINT9.md` (v1.1) | `planes/roles_sistema/` | `CICLO_DE_SPRINTS_V11_CON_SPRINT9.pdf` | §3: archivos S9, estado de ejecución | ⏳ Pendiente regeneración PDF |
+| 4 | `architecture/25_sprint9_ejecucion.md` | `architecture/` | — (bitácora) | Estado de ejecución, tareas T9.1–T9.8 | ✅ Actualizado |
+| 5 | `architecture/25_sprint9_planificacion.md` | `architecture/` | — (bitácora) | Estado de ejecución, tareas T9.1–T9.8 | ✅ Actualizado |
+| 6 | `architecture/SOP_autenticacion_roles.md` | `architecture/` | — | Reglas de roles actualizadas con Edge Functions | ⏳ Pendiente actualización |
+| 7 | `architecture/progress.md` | `architecture/` | — (bitácora) | Entrada S9 con cambios de código | ⏳ Pendiente actualización |
+
+### 10.3. Verificación ejecutada (`S9`, 29/12/2026)
+
+| Verificación | Resultado |
+|--------------|-----------|
+| `useAuth.ts` sin bucle infinito | ✅ `onAuthStateChange` con dependencias `[]`, `userRef`/`sessionRef` |
+| `Register.tsx` con RPC `registrar_cliente_completo` | ✅ Crea `profiles`, `user_roles` y `clients` tras `signUp` |
+| `Login.tsx` sin aviso "Ya hay una sesión activa" | ✅ Estado `redirecting` oculta formulario y aviso tras login |
+| `Clientes.tsx` eliminación completa | ✅ Edge Function `eliminar-cliente-completo` con CORS fix desplegado |
+| `NuevoCliente.tsx` con usuario completo | ✅ Edge Function `crear-cliente-completo` con `auth.admin.createUser` desplegado |
+| `service_role` solo en Edge Functions | ✅ Invariante I-02 respetada (nunca en frontend) |
+| `vite build` y `tsc --noEmit` | ⏳ Pendiente verificar tras cambios |
+
+---
+
+**Fin del documento · Tec Data · v3 · `S9` · 29 de diciembre de 2026**
