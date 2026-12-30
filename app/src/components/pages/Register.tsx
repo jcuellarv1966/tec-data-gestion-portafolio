@@ -20,34 +20,49 @@ export default function Register() {
       // 1. Crear el usuario
       // El Trigger en la base de datos (on_auth_user_created)
       // se encargará de crear el perfil, el cliente y asignar el rol.
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name: nombre }
-        }
+      // 1. Llamar a Edge Function para crear cliente completo (usa service_role, no inicia sesión)
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const response = await fetch(`${supabaseUrl}/functions/v1/crear-cliente-completo`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password: password.trim(),
+          nombre_completo: nombre.trim(),
+          documento: null,
+          telefono: null,
+          pais: null,
+          perfil_riesgo: 'moderado',
+          estado_kyc: 'pendiente',
+          estado_cuenta: 'activo',
+        }),
       });
 
-      if (error) throw error;
+      const resultado = await response.json();
+      if (!resultado.success) {
+        setErrorMsg(resultado.error || resultado.errores?.join(', ') || 'No se pudo registrar el usuario.');
+        setLoading(false);
+        return;
+      }
 
-      const usuario = data?.user;
-      if (!usuario) throw new Error('No se obtuvo el usuario tras el registro.');
-
-      // 2. Llamar a función SQL SECURITY DEFINER para crear perfil, rol y cliente
-      const { error: rpcError } = await supabase.rpc('registrar_cliente_completo', {
-        p_user_id: usuario.id,
-        p_email: usuario.email,
-        p_nombre_completo: nombre.trim(),
+      // 2. Iniciar sesión automáticamente para que el usuario quede logueado
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password: password.trim(),
       });
 
-      if (rpcError) {
-        console.warn('[Register] Error en función registrar_cliente_completo:', rpcError);
-        // No lanzamos error para no bloquear el registro; el usuario puede completar su perfil después
+      if (signInError) {
+        setErrorMsg('Usuario creado. Por favor inicia sesión manualmente.');
+        setLoading(false);
+        return;
       }
 
       setSuccessMsg('Registro exitoso. Bienvenido a Tec Data.');
-      // Navegar directamente al Dashboard (la sesión ya está activa tras signUp)
-      setTimeout(() => navigate('/', { replace: true }), 2000);
+      // Navegar directamente al Dashboard
+      setTimeout(() => navigate('/', { replace: true }), 1500);
     } catch (err: any) {
       setErrorMsg(err.message || 'Error al registrar usuario.');
     } finally {

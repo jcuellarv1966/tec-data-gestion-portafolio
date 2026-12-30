@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 
 export default function NuevoCliente() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
@@ -30,6 +31,7 @@ export default function NuevoCliente() {
 
     setLoading(true);
     try {
+      // 1. Llamar a Edge Function para crear cliente completo (usa service_role, no inicia sesión)
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const response = await fetch(`${supabaseUrl}/functions/v1/crear-cliente-completo`, {
         method: 'POST',
@@ -57,7 +59,13 @@ export default function NuevoCliente() {
         return;
       }
 
-      navigate('/clientes');
+      setSuccessMsg('Cliente registrado exitosamente.');
+
+      // 4. Navegar según la vista de origen
+      const esDesdeClientes = location.pathname.startsWith('/clientes');
+      setTimeout(() => {
+        navigate(esDesdeClientes ? '/clientes' : '/', { replace: true });
+      }, 1500);
     } catch (err: any) {
       setErrorMsg(err.message || 'Error al conectar con el servicio.');
     } finally {

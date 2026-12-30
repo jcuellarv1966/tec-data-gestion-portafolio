@@ -95,30 +95,23 @@ export default function Clientes() {
     setErrorAccion(null);
 
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const response = await fetch(`${supabaseUrl}/functions/v1/eliminar-cliente-completo`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({ client_id: id }),
-      });
+      // Eliminar directamente de la tabla clients (más confiable que Edge Function)
+      const { error } = await supabase.from('clients').delete().eq('id', id);
 
-      const resultado = await response.json();
-      if (!resultado.success) {
-        setErrorAccion(resultado.error || resultado.errores?.join(', ') || 'No se pudo eliminar el cliente.');
+      if (error) {
+        setErrorAccion(error.message || 'No se pudo eliminar el cliente.');
         setEliminandoId(null);
         return;
       }
-    } catch (err: any) {
-      setErrorAccion(err.message || 'No se pudo eliminar el cliente.');
-      setEliminandoId(null);
-      return;
-    }
 
-    setEliminandoId(null);
-    await cargarClientes();
+      setEliminandoId(null);
+      // Forzar recarga de la lista inmediatamente
+      await cargarClientes();
+      console.log('[Clientes] Cliente eliminado y lista recargada:', id);
+    } catch (err: any) {
+      setErrorAccion(err.message || 'Error al eliminar el cliente.');
+      setEliminandoId(null);
+    }
   };
 
   const filas = useMemo(() => {
