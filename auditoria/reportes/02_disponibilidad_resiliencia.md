@@ -35,33 +35,33 @@
 | 25 | `/movil` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
 | 26 | `/movil/clientes` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
 | 27 | `/ruta-inexistente-xyz` | LOCAL | `ERROR` | — | 0 | ❌ | Error de conexión |
-| 28 | `/` | PRODUCCIÓN | `200` | 300.81 | 552 | ✅ | OK |
-| 29 | `/login` | PRODUCCIÓN | `200` | 273.38 | 552 | ✅ | OK |
-| 30 | `/login/verify` | PRODUCCIÓN | `200` | 93.96 | 552 | ✅ | OK |
-| 31 | `/login/recover` | PRODUCCIÓN | `200` | 90.89 | 552 | ✅ | OK |
-| 32 | `/mercado` | PRODUCCIÓN | `200` | 91.57 | 552 | ✅ | OK |
-| 33 | `/mercado/AAPL` | PRODUCCIÓN | `200` | 95.24 | 552 | ✅ | OK |
-| 34 | `/mercado/BTC/USD` | PRODUCCIÓN | `200` | 91.89 | 552 | ✅ | OK |
-| 35 | `/clientes` | PRODUCCIÓN | `200` | 94.89 | 552 | ✅ | OK |
-| 36 | `/clientes/nuevo` | PRODUCCIÓN | `200` | 94.51 | 552 | ✅ | OK |
-| 37 | `/carteras` | PRODUCCIÓN | `200` | 92.1 | 552 | ✅ | OK |
-| 38 | `/carteras/1` | PRODUCCIÓN | `200` | 91.88 | 552 | ✅ | OK |
-| 39 | `/carteras/1/nuevo-movimiento` | PRODUCCIÓN | `200` | 99.04 | 552 | ✅ | OK |
-| 40 | `/alertas` | PRODUCCIÓN | `200` | 91.73 | 552 | ✅ | OK |
-| 41 | `/alertas/nueva` | PRODUCCIÓN | `200` | 96.31 | 552 | ✅ | OK |
-| 42 | `/reportes` | PRODUCCIÓN | `200` | 92.02 | 552 | ✅ | OK |
-| 43 | `/reportes/1/preview` | PRODUCCIÓN | `200` | 91.45 | 552 | ✅ | OK |
-| 44 | `/auditoria` | PRODUCCIÓN | `200` | 93.01 | 552 | ✅ | OK |
-| 45 | `/ajustes` | PRODUCCIÓN | `200` | 100.88 | 552 | ✅ | OK |
-| 46 | `/ajustes/tema` | PRODUCCIÓN | `200` | 91.69 | 552 | ✅ | OK |
-| 47 | `/aviso-riesgo` | PRODUCCIÓN | `200` | 92.49 | 552 | ✅ | OK |
-| 48 | `/busqueda` | PRODUCCIÓN | `200` | 92.14 | 552 | ✅ | OK |
-| 49 | `/fuentes` | PRODUCCIÓN | `200` | 98.75 | 552 | ✅ | OK |
-| 50 | `/leads` | PRODUCCIÓN | `200` | 93.35 | 552 | ✅ | OK |
-| 51 | `/publicaciones` | PRODUCCIÓN | `200` | 93.76 | 552 | ✅ | OK |
-| 52 | `/movil` | PRODUCCIÓN | `200` | 91.72 | 552 | ✅ | OK |
-| 53 | `/movil/clientes` | PRODUCCIÓN | `200` | 92.13 | 552 | ✅ | OK |
-| 54 | `/ruta-inexistente-xyz` | PRODUCCIÓN | `200` | 94.49 | 552 | ✅ | OK |
+| 28 | `/` | PRODUCCIÓN | `200` | 306.24 | 819 | ✅ | OK |
+| 29 | `/login` | PRODUCCIÓN | `200` | 284.84 | 819 | ✅ | OK |
+| 30 | `/login/verify` | PRODUCCIÓN | `200` | 94.65 | 819 | ✅ | OK |
+| 31 | `/login/recover` | PRODUCCIÓN | `200` | 96.45 | 819 | ✅ | OK |
+| 32 | `/mercado` | PRODUCCIÓN | `200` | 93.26 | 819 | ✅ | OK |
+| 33 | `/mercado/AAPL` | PRODUCCIÓN | `200` | 100.65 | 819 | ✅ | OK |
+| 34 | `/mercado/BTC/USD` | PRODUCCIÓN | `200` | 98.45 | 819 | ✅ | OK |
+| 35 | `/clientes` | PRODUCCIÓN | `200` | 97.96 | 819 | ✅ | OK |
+| 36 | `/clientes/nuevo` | PRODUCCIÓN | `200` | 91.93 | 819 | ✅ | OK |
+| 37 | `/carteras` | PRODUCCIÓN | `200` | 99.43 | 819 | ✅ | OK |
+| 38 | `/carteras/1` | PRODUCCIÓN | `200` | 91.66 | 819 | ✅ | OK |
+| 39 | `/carteras/1/nuevo-movimiento` | PRODUCCIÓN | `200` | 98.87 | 819 | ✅ | OK |
+| 40 | `/alertas` | PRODUCCIÓN | `200` | 96.25 | 819 | ✅ | OK |
+| 41 | `/alertas/nueva` | PRODUCCIÓN | `200` | 99.68 | 819 | ✅ | OK |
+| 42 | `/reportes` | PRODUCCIÓN | `200` | 98.49 | 819 | ✅ | OK |
+| 43 | `/reportes/1/preview` | PRODUCCIÓN | `200` | 102.78 | 819 | ✅ | OK |
+| 44 | `/auditoria` | PRODUCCIÓN | `200` | 101.65 | 819 | ✅ | OK |
+| 45 | `/ajustes` | PRODUCCIÓN | `200` | 108.84 | 819 | ✅ | OK |
+| 46 | `/ajustes/tema` | PRODUCCIÓN | `200` | 111.9 | 819 | ✅ | OK |
+| 47 | `/aviso-riesgo` | PRODUCCIÓN | `200` | 97.77 | 819 | ✅ | OK |
+| 48 | `/busqueda` | PRODUCCIÓN | `200` | 92.4 | 819 | ✅ | OK |
+| 49 | `/fuentes` | PRODUCCIÓN | `200` | 108.12 | 819 | ✅ | OK |
+| 50 | `/leads` | PRODUCCIÓN | `200` | 92.13 | 819 | ✅ | OK |
+| 51 | `/publicaciones` | PRODUCCIÓN | `200` | 97.96 | 819 | ✅ | OK |
+| 52 | `/movil` | PRODUCCIÓN | `200` | 92.02 | 819 | ✅ | OK |
+| 53 | `/movil/clientes` | PRODUCCIÓN | `200` | 96.14 | 819 | ✅ | OK |
+| 54 | `/ruta-inexistente-xyz` | PRODUCCIÓN | `200` | 92.25 | 819 | ✅ | OK |
 
 ## Estadísticas por entorno
 
@@ -75,7 +75,7 @@
 | Entorno | Mín (ms) | Prom (ms) | Máx (ms) |
 |---------|----------|-----------|----------|
 | LOCAL | — | — | — |
-| PRODUCCIÓN | 90.89 | 108 | 300.81 |
+| PRODUCCIÓN | 91.66 | 112.7 | 306.24 |
 
 ## Conclusión resiliencia
 

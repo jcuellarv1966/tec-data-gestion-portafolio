@@ -6,7 +6,7 @@
 
 | # | Verificación | Resultado | Detalle |
 |---|--------------|-----------|---------|
-| 1 | `Archivo mockData.js accesible` | ✅ PASS | 10304 bytes |
+| 1 | `Archivo mockData.js accesible` | ✅ PASS | 10315 bytes |
 | 2 | `Exportación ACTIVOS` | ✅ PASS | presente |
 | 3 | `Integridad ACTIVOS` | ✅ PASS | contiene datos de muestra |
 | 4 | `Exportación CARTERAS` | ✅ PASS | presente |

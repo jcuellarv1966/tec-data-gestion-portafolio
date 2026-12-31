@@ -1,6 +1,6 @@
 # 📋 AUDITORÍA DE LA APP TEC DATA — Reporte Ejecutivo
 
-**Fecha:** 24/12/2026, 11:58:19 a. m.
+**Fecha:** 31/12/2026, 2:58:40 p. m.
 **App:** Tec Data · Gestión Integral de Activos Financieros (SPA React + Vite)
 **Entornos auditados:** Local (Vite dev) y Producción (Vercel)
 **Alcance:** Resiliencia, consistencia y stress con datos de muestra (mockData)
@@ -18,8 +18,8 @@
 | Verificaciones Supabase válidas | 4 / 4 |
 | Verificaciones pruebas DOM válidas | 2 / 3 |
 | Verificaciones pruebas E2E válidas | 2 / 3 |
-| Throughput Local (RPS) | 4060.15 |
-| Throughput Producción (RPS) | 174.8 |
+| Throughput Local (RPS) | 6579.8 |
+| Throughput Producción (RPS) | 174.05 |
 | Tasa de éxito stress Local | 0 % |
 | Tasa de éxito stress Producción | 100 % |
 

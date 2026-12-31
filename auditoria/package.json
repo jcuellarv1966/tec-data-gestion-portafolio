@@ -1,0 +1,7 @@
+{
+  "name": "tec-data-auditoria",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Marco de auditoría de resiliencia, consistencia y stress para Tec Data",
+  "type": "module"
+}

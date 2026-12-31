@@ -1,35 +1,35 @@
 {
-  "fecha_utc": "2026-12-28T12:51:17.978Z",
+  "fecha_utc": "2026-12-31T19:56:12.460Z",
   "mercado_real": [
     {
       "proveedor": "Gold API",
       "activo": "XAU/USD",
       "simbolo": "XAU/USD",
-      "precio": 3592.48999,
-      "precioFormateado": "3592,49",
+      "precio": 3575.560059,
+      "precioFormateado": "3575,56",
       "cambioPct": 0,
       "cambioFormateado": "+0,00%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 512.736083,
+      "ms": 566.166792,
       "url": "https://api.gold-api.com/price/XAU",
-      "timestamp_utc": "2026-12-28T12:51:15.081Z"
+      "timestamp_utc": "2026-12-31T19:56:06.697Z"
     },
     {
       "proveedor": "Gold API",
       "activo": "XAG/USD",
       "simbolo": "XAG/USD",
-      "precio": 41.661999,
-      "precioFormateado": "41,66",
+      "precio": 42.373001,
+      "precioFormateado": "42,37",
       "cambioPct": 0,
       "cambioFormateado": "+0,00%",
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 471.747458,
+      "ms": 566.760041,
       "url": "https://api.gold-api.com/price/XAG",
-      "timestamp_utc": "2026-12-28T12:51:15.554Z"
+      "timestamp_utc": "2026-12-31T19:56:07.265Z"
     },
     {
       "proveedor": "Gold API",
@@ -42,39 +42,39 @@
       "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 158.187958,
+      "ms": 179.339541,
       "url": "https://api.gold-api.com/price/HG",
-      "timestamp_utc": "2026-12-28T12:51:15.713Z"
+      "timestamp_utc": "2026-12-31T19:56:07.445Z"
     },
     {
       "proveedor": "Binance",
       "activo": "BTC/USD",
       "simbolo": "BTC/USD",
-      "precio": 48336.98,
-      "precioFormateado": "48.336,98",
-      "cambioPct": -3.008,
-      "cambioFormateado": "-3,01%",
-      "tendencia": "a la baja",
+      "precio": 49360.18,
+      "precioFormateado": "49.360,18",
+      "cambioPct": 1.991,
+      "cambioFormateado": "+1,99%",
+      "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 301.680667,
+      "ms": 334.168125,
       "url": "https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT",
-      "timestamp_utc": "2026-12-28T12:51:16.016Z"
+      "timestamp_utc": "2026-12-31T19:56:07.781Z"
     },
     {
       "proveedor": "Binance",
       "activo": "ETH/USD",
       "simbolo": "ETH/USD",
-      "precio": 1535.85,
-      "precioFormateado": "1535,85",
-      "cambioPct": -3.626,
-      "cambioFormateado": "-3,63%",
-      "tendencia": "a la baja",
+      "precio": 1591.3,
+      "precioFormateado": "1591,30",
+      "cambioPct": 2.011,
+      "cambioFormateado": "+2,01%",
+      "tendencia": "al alza",
       "estado": "OK",
       "detalle": "Dato real obtenido del proveedor",
-      "ms": 255.678875,
+      "ms": 268.569542,
       "url": "https://api.binance.com/api/v3/ticker/24hr?symbol=ETHUSDT",
-      "timestamp_utc": "2026-12-28T12:51:16.275Z"
+      "timestamp_utc": "2026-12-31T19:56:08.052Z"
     }
   ],
   "consistencia_precios": [
@@ -83,20 +83,20 @@
       "simbolo": "XAU/USD",
       "proveedorEsperado": "Gold API",
       "proveedorReal": "Gold API",
-      "precioReal": "3592,49",
+      "precioReal": "3575,56",
       "precioMock": "3.657,75",
       "consistente": true,
-      "detalle": "Dato real consistente (3592,49)"
+      "detalle": "Dato real consistente (3575,56)"
     },
     {
       "activo": "Plata",
       "simbolo": "XAG/USD",
       "proveedorEsperado": "Gold API",
       "proveedorReal": "Gold API",
-      "precioReal": "41,66",
+      "precioReal": "42,37",
       "precioMock": "3.657,75",
       "consistente": true,
-      "detalle": "Dato real consistente (41,66)"
+      "detalle": "Dato real consistente (42,37)"
     },
     {
       "activo": "Cobre",
@@ -113,20 +113,20 @@
       "simbolo": "BTC/USD",
       "proveedorEsperado": "Binance",
       "proveedorReal": "Binance",
-      "precioReal": "48.336,98",
+      "precioReal": "49.360,18",
       "precioMock": "3.657,75",
       "consistente": true,
-      "detalle": "Dato real consistente (48.336,98)"
+      "detalle": "Dato real consistente (49.360,18)"
     },
     {
       "activo": "Ethereum",
       "simbolo": "ETH/USD",
       "proveedorEsperado": "Binance",
       "proveedorReal": "Binance",
-      "precioReal": "1535,85",
+      "precioReal": "1591,30",
       "precioMock": "3.657,75",
       "consistente": true,
-      "detalle": "Dato real consistente (1535,85)"
+      "detalle": "Dato real consistente (1591,30)"
     },
     {
       "activo": "SISTEMA",
@@ -147,7 +147,7 @@
       "estado": "ERROR_HTTP",
       "detalle": "HTTP 404 — app debe usar fallback a mockData",
       "resiliente": true,
-      "ms": 158.331916
+      "ms": 177.6845
     },
     {
       "prueba": "Proveedor inalcanzable (timeout)",
@@ -156,7 +156,7 @@
       "estado": "fetch failed",
       "detalle": "Proveedor no responde — app debe usar fallback a mockData sin bloquear",
       "resiliente": true,
-      "ms": 3.388791
+      "ms": 4.227292
     },
     {
       "prueba": "Hook useLiveMarketData con fallback",
@@ -182,17 +182,17 @@
       "endpoint": "/mercado",
       "concurrency": 15,
       "total": 60,
-      "totalMs": 635.8,
+      "totalMs": 846.32,
       "oks": 60,
       "fallos": 0,
       "errores": 0,
-      "rps": 94.37,
-      "promedio": 146.99,
-      "min": 91.203292,
-      "max": 316.452125,
-      "p50": 98.242584,
-      "p90": 302.740167,
-      "p99": 316.452125,
+      "rps": 70.9,
+      "promedio": 199.22,
+      "min": 90.604583,
+      "max": 456.396167,
+      "p50": 101.226917,
+      "p90": 450.24425,
+      "p99": 456.396167,
       "tasaExito": 100
     }
   ],
@@ -204,7 +204,7 @@
       "status": 401,
       "estado": "OK (requiere autenticación)",
       "detalle": "Endpoint protegido correctamente",
-      "ms": 436.373625
+      "ms": 2310.203667
     },
     {
       "endpoint": "/api/market-webhook",
@@ -213,7 +213,7 @@
       "status": 401,
       "estado": "OK (requiere autenticación)",
       "detalle": "Endpoint protegido correctamente",
-      "ms": 456.026042
+      "ms": 1054.306209
     }
   ],
   "errores": []

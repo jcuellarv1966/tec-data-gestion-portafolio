@@ -6,8 +6,8 @@
 
 | Prueba | Proveedor | Activo | Estado | Resiliente | Detalle | Tiempo (ms) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Proveedor con símbolo inválido | Gold API | XXXX | ERROR_HTTP | true | HTTP 404 — app debe usar fallback a mockData | 158.331916 |
-| Proveedor inalcanzable (timeout) | Desconocido | — | fetch failed | true | Proveedor no responde — app debe usar fallback a mockData sin bloquear | 3.388791 |
+| Proveedor con símbolo inválido | Gold API | XXXX | ERROR_HTTP | true | HTTP 404 — app debe usar fallback a mockData | 177.6845 |
+| Proveedor inalcanzable (timeout) | Desconocido | — | fetch failed | true | Proveedor no responde — app debe usar fallback a mockData sin bloquear | 4.227292 |
 | Hook useLiveMarketData con fallback | Sistema | useLiveMarketData.ts | OK | true | Lógica de fallback a mockData presente |  |
 | Caché y rate limiting en hook | Sistema | useLiveMarketData.ts | OK | true | Caché: ✅ | Rate limit: ✅ |  |
 

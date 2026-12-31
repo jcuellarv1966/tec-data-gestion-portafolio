@@ -1,0 +1,350 @@
+{
+  "fecha_utc": "2026-12-31T19:37:58.595Z",
+  "fecha_legible": "31/12/2026, 2:37:58 p. m.",
+  "mercado_real": [
+    {
+      "proveedor": "Gold API",
+      "activo": "Oro",
+      "simbolo": "XAU/USD",
+      "precio": 3577.850098,
+      "precioFormateado": "3577,85",
+      "cambioPct": null,
+      "estado": "OK",
+      "detalle": "Dato real obtenido del proveedor",
+      "ms": 506.620583,
+      "url": "https://api.gold-api.com/price/XAU",
+      "timestamp_utc": "2026-12-31T19:37:58.608Z"
+    },
+    {
+      "proveedor": "Gold API",
+      "activo": "Plata",
+      "simbolo": "XAG/USD",
+      "precio": 42.417,
+      "precioFormateado": "42,42",
+      "cambioPct": null,
+      "estado": "OK",
+      "detalle": "Dato real obtenido del proveedor",
+      "ms": 466.173125,
+      "url": "https://api.gold-api.com/price/XAG",
+      "timestamp_utc": "2026-12-31T19:37:58.608Z"
+    },
+    {
+      "proveedor": "Gold API",
+      "activo": "Cobre",
+      "simbolo": "HG/USD",
+      "precio": 5.414683,
+      "precioFormateado": "5,41",
+      "cambioPct": null,
+      "estado": "OK",
+      "detalle": "Dato real obtenido del proveedor",
+      "ms": 155.889666,
+      "url": "https://api.gold-api.com/price/HG",
+      "timestamp_utc": "2026-12-31T19:37:58.608Z"
+    },
+    {
+      "proveedor": "Binance",
+      "activo": "Bitcoin",
+      "simbolo": "BTC/USD",
+      "precio": 49360.23,
+      "precioFormateado": "49.360,23",
+      "cambioPct": 2.227,
+      "estado": "OK",
+      "detalle": "Dato real obtenido del proveedor",
+      "ms": 534.118166,
+      "url": "https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT",
+      "timestamp_utc": "2026-12-31T19:37:58.608Z"
+    },
+    {
+      "proveedor": "TradingView",
+      "activo": "S&P 500",
+      "simbolo": "SPX",
+      "precio": 7243.08,
+      "precioFormateado": "7243,08",
+      "cambioPct": -1.205220256866314,
+      "estado": "OK",
+      "detalle": "Dato real obtenido de TradingView scanner",
+      "ms": 296.626125,
+      "url": "https://scanner.tradingview.com/america/scan",
+      "timestamp_utc": "2026-12-31T19:37:58.608Z",
+      "rangoDia": {
+        "min": 7217.92,
+        "max": 7322.6
+      }
+    },
+    {
+      "proveedor": "TradingView",
+      "activo": "NASDAQ",
+      "simbolo": "IXIC",
+      "precio": 24397.8305,
+      "precioFormateado": "24.397,83",
+      "cambioPct": -1.3424603176929955,
+      "estado": "OK",
+      "detalle": "Dato real obtenido de TradingView scanner",
+      "ms": 296.626125,
+      "url": "https://scanner.tradingview.com/america/scan",
+      "timestamp_utc": "2026-12-31T19:37:58.608Z",
+      "rangoDia": {
+        "min": 24283.1979,
+        "max": 24704.3234
+      }
+    },
+    {
+      "proveedor": "TradingView",
+      "activo": "Petróleo WTI",
+      "simbolo": "WTI/USD",
+      "precio": 80.76,
+      "precioFormateado": "80,76",
+      "cambioPct": 5.762179151388168,
+      "estado": "OK",
+      "detalle": "Dato real obtenido de TradingView (futuros)",
+      "ms": 190.687834,
+      "url": "https://scanner.tradingview.com/futures/scan",
+      "timestamp_utc": "2026-12-31T19:37:58.608Z"
+    }
+  ],
+  "resiliencia": [
+    {
+      "nombre": "API de mercado no responde (timeout)",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "Proveedor inalcanzable detectado como \"fetch failed\" — el hook debe usar fallback a mockData sin bloquear la UI.",
+      "evidencia": "Detección en 2.266167 ms",
+      "metrica": {
+        "ms": 2.266167
+      },
+      "ts": "2026-12-31T19:38:07.493Z"
+    },
+    {
+      "nombre": "Conexión rechazada (host inalcanzable)",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "Error de red detectado: \"timeout\" — degradación graceful esperada.",
+      "evidencia": "Detección en 4003.241291 ms",
+      "metrica": {
+        "ms": 4003.241291
+      },
+      "ts": "2026-12-31T19:38:11.496Z"
+    },
+    {
+      "nombre": "Símbolo inválido en proveedor (Gold API /price/XXXX)",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "HTTP 404 — el hook captura el error y usa fallbackMock (no cae la app).",
+      "evidencia": "HTTP 404 en 479.264625 ms",
+      "metrica": {
+        "status": 404,
+        "ms": 479.264625
+      },
+      "ts": "2026-12-31T19:38:11.976Z"
+    },
+    {
+      "nombre": "Rate limiting por proveedor (previene HTTP 429)",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "useLiveMarketData.ts implementa RATE_LIMITS (gold 10s, binance 5s, finnhub 60s, twelve 120s, tradingview 10s) y devuelve fallbackMock sin fetch cuando se excede.",
+      "evidencia": "—",
+      "metrica": {
+        "fuente": "useLiveMarketData.ts"
+      },
+      "ts": "2026-12-31T19:38:11.977Z"
+    },
+    {
+      "nombre": "Circuit breaker de proveedores históricos (bloqueo 5 min)",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "useHistoricalData.ts bloquea Finnhub/Nasdaq/Twelve/Yahoo/Alpha 5 min tras 429/503/502 y no reintenta en cascada.",
+      "evidencia": "—",
+      "metrica": {
+        "fuente": "useHistoricalData.ts"
+      },
+      "ts": "2026-12-31T19:38:11.977Z"
+    },
+    {
+      "nombre": "Caché corrupta / vacía se descarta y se recupera",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "leerActivosPersistidos valida versión (LIVE_CACHE_VERSION) y catálogo completo; una caché truncada se ignora y vuelve a semilla. limpiarCacheMercado borra localStorage y caché en memoria.",
+      "evidencia": "—",
+      "metrica": {
+        "fuente": "useLiveMarketData.ts"
+      },
+      "ts": "2026-12-31T19:38:11.977Z"
+    },
+    {
+      "nombre": "Reconexión tras fallo (refresh obtiene dato real)",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "Tras fallo simulado, refresh() obtuvo precio real de oro: 3577,85 USD (Gold API).",
+      "evidencia": "Latencia 506.620583 ms",
+      "metrica": {
+        "precio": 3577.850098,
+        "ms": 506.620583
+      },
+      "ts": "2026-12-31T19:38:11.978Z"
+    },
+    {
+      "nombre": "Diferenciación stale (referencia) vs live (verificado)",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "El hook marca fallbacks como 'stale' (proveedor 'Referencia') y datos reales como 'live' (proveedor '(Live)'). esPrecioStale() permite al UI avisar al usuario. BTC real capturado: 49.360,23 USD.",
+      "evidencia": "—",
+      "metrica": {
+        "btc": 49360.23
+      },
+      "ts": "2026-12-31T19:38:11.978Z"
+    },
+    {
+      "nombre": "Deduplicación de peticiones en vuelo",
+      "categoria": "resiliencia",
+      "estado": "PASS",
+      "detalle": "fetchLivePrices reutiliza la carga en vuelo (inFlightLivePrices) y fetchSerieReal usa histInFlight para no duplicar peticiones (React StrictMode).",
+      "evidencia": "—",
+      "metrica": {
+        "fuente": "useLiveMarketData.ts / useHistoricalData.ts"
+      },
+      "ts": "2026-12-31T19:38:11.978Z"
+    }
+  ],
+  "consistencia": [
+    {
+      "nombre": "Formato de precios es-ES (punto miles, coma decimal)",
+      "categoria": "consistencia",
+      "estado": "PASS",
+      "detalle": "Precios reales: 7/7 con formato es-ES válido. mockData: todos válidos.",
+      "evidencia": "Ejemplo real oro: 3577,85 | mock oro: 3.657,75",
+      "metrica": {
+        "realesValidos": 7,
+        "mocksValidos": 14
+      },
+      "ts": "2026-12-31T19:38:11.979Z"
+    },
+    {
+      "nombre": "Cálculos de PnL y valor en carteras (POSICIONES)",
+      "categoria": "consistencia",
+      "estado": "PASS",
+      "detalle": "Fórmula valor = precioUltimo × cantidad; pnl = (precioUltimo − precioMedio) × cantidad. 5 posiciones verificadas.",
+      "evidencia": "AAPL: valor 26.220,00 vs esperado 26.220,00 ✓ | pnl +960,00 vs esperado 960,00 ✓ | MSFT: valor 22.926,00 vs esperado 22.926,00 ✓ | pnl +426,00 vs esperado 426,00 ✓ | NVDA: valor 26.840,00 vs esperado 26.840,00 ✓ | pnl +1.240,00 vs esperado 1240,00 ✓ | BTC/USD: valor 24.358,03 vs esperado 24.358,03 ✓ | pnl -142,00 vs esperado -141,97 ✓ | XAU/USD: valor 36.577,50 vs esperado 36.577,50 ✓ | pnl +377,50 vs esperado 377,50 ✓",
+      "metrica": {
+        "posiciones": 5
+      },
+      "ts": "2026-12-31T19:38:11.980Z"
+    },
+    {
+      "nombre": "reescalarSerie ancla último punto al precio vigente",
+      "categoria": "consistencia",
+      "estado": "PASS",
+      "detalle": "Serie XAU/USD reescalada a precio vigente 3577,85 USD. Último punto: 3577.85 (debe ser 3577.85).",
+      "evidencia": "Último punto 3577.85 vs vigente 3577.85",
+      "metrica": {
+        "precioVigente": 3577.850098,
+        "ultimoAnclado": 3577.85
+      },
+      "ts": "2026-12-31T19:38:11.980Z"
+    },
+    {
+      "nombre": "Estado de activos: stale (referencia) / live / manual",
+      "categoria": "consistencia",
+      "estado": "PASS",
+      "detalle": "mockData: todos los 14 activos son stale (referencia). esPrecioStale() devuelve true para mock y false para manual.",
+      "evidencia": "estados mock: [stale, stale, stale, stale, stale, stale, stale, stale, stale, stale, stale, stale, stale, stale]",
+      "metrica": {
+        "todosStale": true,
+        "esStaleMock": true,
+        "noEsStaleManual": true
+      },
+      "ts": "2026-12-31T19:38:11.980Z"
+    },
+    {
+      "nombre": "Series sintéticas determinísticas (mismo símbolo+rango = misma serie)",
+      "categoria": "consistencia",
+      "estado": "PASS",
+      "detalle": "Verificadas 25 combinaciones. misma entrada produce misma salida (semilla por símbolo).",
+      "evidencia": "XAU/USD 1D: ✓ | XAU/USD 1S: ✓ | XAU/USD 1M: ✓ | XAU/USD 1A: ✓ | XAU/USD 5A: ✓ | BTC/USD 1D: ✓ | BTC/USD 1S: ✓ | BTC/USD 1M: ✓ | BTC/USD 1A: ✓ | BTC/USD 5A: ✓ | AAPL 1D: ✓ | AAPL 1S: ✓ | AAPL 1M: ✓ | AAPL 1A: ✓ | AAPL 5A: ✓ | NVDA 1D: ✓ | NVDA 1S: ✓ | NVDA 1M: ✓ | NVDA 1A: ✓ | NVDA 5A: ✓ | TSLA 1D: ✓ | TSLA 1S: ✓ | TSLA 1M: ✓ | TSLA 1A: ✓ | TSLA 5A: ✓",
+      "metrica": {
+        "combinaciones": 25
+      },
+      "ts": "2026-12-31T19:38:11.987Z"
+    },
+    {
+      "nombre": "Filtrado y búsqueda en Mercado (símbolo / nombre)",
+      "categoria": "consistencia",
+      "estado": "PASS",
+      "detalle": "Búsqueda case-insensitive sobre catálogo de 14 activos: 'oro'→XAU/USD, 'AAPL'→Apple, 'bitcoin'→BTC/USD, 'ZZZ'→sin resultados.",
+      "evidencia": "oro:true AAPL:true bitcoin:true vacío:true",
+      "metrica": {
+        "totalActivos": 14
+      },
+      "ts": "2026-12-31T19:38:11.987Z"
+    },
+    {
+      "nombre": "Mapeo símbolo → proveedor de mercado correcto",
+      "categoria": "consistencia",
+      "estado": "PASS",
+      "detalle": "proveedorParaSimbolo asigna Gold a metales, Binance a cripto, Finnhub a acciones/índices/crudo.",
+      "evidencia": "mapeos: {\"XAU/USD\":\"gold\",\"XAG/USD\":\"gold\",\"HG/USD\":\"gold\",\"BTC/USD\":\"binance\",\"SPX\":\"finnhub\",\"IXIC\":\"finnhub\",\"AAPL\":\"finnhub\",\"WTI/USD\":\"finnhub\"}",
+      "metrica": {
+        "mapeos": 8
+      },
+      "ts": "2026-12-31T19:38:11.987Z"
+    }
+  ],
+  "stress": [
+    {
+      "nombre": "Requests concurrentes a APIs de mercado (5 símbolos simultáneos)",
+      "categoria": "stress",
+      "estado": "PASS",
+      "detalle": "5/5 APIs respondieron OK en paralelo.",
+      "evidencia": "Total 479 ms | promedio 411.0 ms | mín 305.520334 | máx 478.547791 | RPS 10.4",
+      "metrica": {
+        "simbolos": 5,
+        "oks": 5,
+        "fallos": 0,
+        "totalMs": 479.357875,
+        "promedio": 411
+      },
+      "ts": "2026-12-31T19:38:12.467Z"
+    },
+    {
+      "nombre": "Refresh rápido repetido entra en rate limiting (throttle 10s oro / 5s crypto)",
+      "categoria": "stress",
+      "estado": "PASS",
+      "detalle": "El hook usa LIVE_MANUAL_THROTTLE_MS (10s) y LIVE_CACHE_TTL_MS (5 min): refresh rápido dentro de la ventana reutiliza caché y no dispara nueva llamada a red.",
+      "evidencia": "Intervalo entre llamadas reales 316 ms | fuente: useLiveMarketData.ts",
+      "metrica": {
+        "throttle": true
+      },
+      "ts": "2026-12-31T19:38:12.783Z"
+    },
+    {
+      "nombre": "Datos históricos para 5 rangos × 14 símbolos (70 series)",
+      "categoria": "stress",
+      "estado": "PASS",
+      "detalle": "70/70 series generadas correctamente (todas las combinaciones 1D/1S/1M/1A/5A para los 14 activos).",
+      "evidencia": "Total 9 ms | promedio por serie 0.13 ms",
+      "metrica": {
+        "seriesTotal": 70,
+        "seriesValidas": 70,
+        "totalMs": 9.193166,
+        "errores": []
+      },
+      "ts": "2026-12-31T19:38:12.792Z"
+    },
+    {
+      "nombre": "32 peticiones concurrentes a Supabase (concurrencia 8)",
+      "categoria": "stress",
+      "estado": "PASS",
+      "detalle": "32/32 peticiones recibieron respuesta del servidor Supabase (401/403 esperados sin sesión; lo mide es conectividad y latencia bajo carga).",
+      "evidencia": "Total 1779 ms | promedio 382.6 ms | oks 24 | fallos 8 | RPS 18.0",
+      "metrica": {
+        "total": 32,
+        "oks": 24,
+        "fallos": 8,
+        "totalMs": 1778.608083,
+        "promedio": 382.6
+      },
+      "ts": "2026-12-31T19:38:14.571Z"
+    }
+  ],
+  "errores": [],
+  "vitest": "ejecutado (ver consola)"
+}

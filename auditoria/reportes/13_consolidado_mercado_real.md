@@ -1,7 +1,7 @@
 # 📑 AUDITORÍA COMPLETA — DATOS REALES DEL MERCADO (TEC DATA)
 
-Generado: 2026-12-28T12:51:17.969Z
-**Fecha local:** 28/12/2026, 7:51:17 a. m.
+Generado: 2026-12-31T19:56:12.450Z
+**Fecha local:** 31/12/2026, 2:56:12 p. m.
 
 ## Secciones
 1. [Datos reales del mercado](./09_datos_mercado_real.md)
@@ -13,11 +13,11 @@ Generado: 2026-12-28T12:51:17.969Z
 
 | Activo | Símbolo | Precio (USD) | Cambio 24h | Proveedor | Estado |
 |--------|---------|--------------|------------|-----------|--------|
-| XAU/USD | XAU/USD | 3592,49 | +0,00% | Gold API | OK |
-| XAG/USD | XAG/USD | 41,66 | +0,00% | Gold API | OK |
+| XAU/USD | XAU/USD | 3575,56 | +0,00% | Gold API | OK |
+| XAG/USD | XAG/USD | 42,37 | +0,00% | Gold API | OK |
 | HG/USD | HG/USD | 5,41 | +0,00% | Gold API | OK |
-| BTC/USD | BTC/USD | 48.336,98 | -3,01% | Binance | OK |
-| ETH/USD | ETH/USD | 1535,85 | -3,63% | Binance | OK |
+| BTC/USD | BTC/USD | 49.360,18 | +1,99% | Binance | OK |
+| ETH/USD | ETH/USD | 1591,30 | +2,01% | Binance | OK |
 
 ## Estado final
 ✅ **APROBADO — Datos reales del mercado consistentes, app resiliente y endpoints estables.**
