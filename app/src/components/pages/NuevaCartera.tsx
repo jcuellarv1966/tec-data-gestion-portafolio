@@ -12,7 +12,8 @@ export default function NuevaCartera() {
   const [cuentas, setCuentas] = useState<Cuenta[]>([]);
   const [accountId, setAccountId] = useState('');
   const [nombre, setNombre] = useState('');
-  const [objetivo, setObjetivo] = useState('');
+  const [saldoInicial, setSaldoInicial] = useState('0');
+  const [objetivo, setObjetivo] = useState('100000');
   const [benchmark, setBenchmark] = useState('S&P 500');
   const [horizonte, setHorizonte] = useState('Largo plazo');
   const [loading, setLoading] = useState(false);
@@ -46,17 +47,40 @@ export default function NuevaCartera() {
       setErrorMsg('El objetivo debe ser un importe válido.');
       return;
     }
+    // Saldo inicial en dólares (acepta punto o coma decimal)
+    const saldoNum = Number(saldoInicial.replace(/\./g, '').replace(',', '.')) || 0;
+    if (saldoNum < 0) {
+      setErrorMsg('El saldo inicial no puede ser negativo.');
+      return;
+    }
 
     setLoading(true);
     try {
+      // 1. Abonar el saldo inicial a la cuenta asociada
+      const { data: cuentaActual, error: errCuenta } = await supabase
+        .from('accounts')
+        .select('saldo_actual')
+        .eq('id', accountId)
+        .single();
+      if (errCuenta) throw errCuenta;
+
+      const { error: errUpdateCuenta } = await supabase
+        .from('accounts')
+        .update({ saldo_actual: (Number(cuentaActual?.saldo_actual) || 0) + saldoNum })
+        .eq('id', accountId);
+      if (errUpdateCuenta) throw errUpdateCuenta;
+
+      // 2. Crear la cartera con efectivo = capital inicial = valor actual = saldo inicial (USD)
       const { error } = await supabase.from('portfolios').insert([
         {
           account_id: accountId,
           nombre: nombre.trim(),
-          valor_actual: 0,
+          valor_actual: saldoNum,
+          efectivo_disponible: saldoNum,
+          capital_inicial: saldoNum,
           rentabilidad: 0,
-          objetivo: objetivoNum || null,
-          objetivo_pct: 0,
+          objetivo: objetivoNum || 100000,
+          objetivo_pct: objetivoNum > 0 ? Math.min(100, Math.round((saldoNum / objetivoNum) * 100)) : 0,
           benchmark,
           horizonte,
         },
@@ -103,6 +127,22 @@ export default function NuevaCartera() {
               required
               className="mt-1 w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
             />
+          </div>
+
+          <div>
+            <label htmlFor="saldo_inicial" className="text-xs font-semibold text-tec-muted uppercase tracking-wider">Saldo inicial (USD)</label>
+            <input
+              id="saldo_inicial"
+              type="text"
+              inputMode="decimal"
+              value={saldoInicial}
+              onChange={(e) => setSaldoInicial(e.target.value)}
+              placeholder="0,00"
+              className="mt-1 w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm font-mono focus:ring-2 focus:ring-tec-primary focus:border-transparent outline-none"
+            />
+            <p className="mt-1 text-xs text-tec-muted">
+              Efectivo disponible para compras. Se abona a la cuenta y se registra como capital inicial de la cartera.
+            </p>
           </div>
 
           <div>

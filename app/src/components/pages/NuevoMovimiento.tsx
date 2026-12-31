@@ -19,10 +19,12 @@ export default function NuevoMovimiento() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [portfolioId, setPortfolioId] = useState<string>('');
   const [carteraNombre, setCarteraNombre] = useState('');
+  const [efectivoDisponible, setEfectivoDisponible] = useState<number>(0);
   const [movimientosExistentes, setMovimientosExistentes] = useState<Array<any>>([]);
   const [activosMap, setActivosMap] = useState<Record<string, string>>({});
   const [activosDB, setActivosDB] = useState<Array<{ id: string; simbolo: string; nombre?: string; precio_actual?: number | null }>>([]);
   const [holdingsActuales, setHoldingsActuales] = useState<Array<{ asset_id: string; cantidad: number }>>([]);
+  const [activoIdToSimbolo, setActivoIdToSimbolo] = useState<Record<string, string>>({});
 
   const revisadoId = useId();
 
@@ -36,13 +38,13 @@ export default function NuevoMovimiento() {
     let activo = true;
     async function cargarCatalogos() {
       const [resPortfolios, resAssets] = await Promise.all([
-        supabase.from('portfolios').select('id, nombre'),
+        supabase.from('portfolios').select('id, nombre, efectivo_disponible'),
         supabase.from('assets').select('id, simbolo, nombre, precio_actual'),
       ]);
       if (!activo) return;
 
       if (!resPortfolios.error && resPortfolios.data && resPortfolios.data.length > 0) {
-        const lista = resPortfolios.data as Array<{ id: string; nombre?: string }>;
+        const lista = resPortfolios.data as Array<{ id: string; nombre?: string; efectivo_disponible?: number }>;
 
         // 1. UUID válido → buscar por id exacto
         const esUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id || '');
@@ -59,6 +61,7 @@ export default function NuevoMovimiento() {
         if (elegida) {
           setPortfolioId(elegida.id);
           setCarteraNombre(elegida.nombre || '');
+          setEfectivoDisponible(Number(elegida.efectivo_disponible) || 0);
           // Cargar movimientos existentes y holdings de esta cartera
           const [{ data: movs, error: errMovs }, { data: holds, error: errHolds }] = await Promise.all([
             supabase
@@ -98,11 +101,17 @@ export default function NuevoMovimiento() {
         const ordenados = [...(resAssets.data as typeof activosDB)].sort(ordenMock);
         setActivosDB(ordenados);
 
+        const mapaIdSimbolo: Record<string, string> = {};
+        for (const a of ordenados) {
+          mapaIdSimbolo[a.id] = a.simbolo;
+        }
+        setActivoIdToSimbolo(mapaIdSimbolo);
+
         // Activo inicial: el de la BBDD si existe; si no, el primero del catálogo
         const inicial = ordenados.find(a => a.simbolo === ACTIVOS[0].simbolo) || ordenados[0];
         if (inicial) {
           if (inicial.simbolo !== ACTIVOS[0].simbolo) setSimbolo(inicial.simbolo);
-          if (inicial.precio_actual != null) setPrecio(String(inicial.precio_actual / 100));
+          if (inicial.precio_actual != null) setPrecio(String(inicial.precio_actual));
         }
       }
     }
@@ -118,15 +127,15 @@ export default function NuevoMovimiento() {
 
   const handleActivoChange = (sym: string) => {
     setSimbolo(sym);
-    // Precio inicial desde la BBDD (precio_actual en centavos); fallback al mock
+    // Precio inicial desde la BBDD (precio_actual en dólares); fallback al mock
     const enDB = activosDB.find(a => a.simbolo === sym);
     if (enDB?.precio_actual != null) {
-      setPrecio(String(enDB.precio_actual / 100));
+      setPrecio(String(enDB.precio_actual));
       return;
     }
     const encontrado = ACTIVOS.find(a => a.simbolo === sym);
     if (encontrado) {
-      setPrecio(encontrado.precio.replace('.', '').replace(',', '.'));
+      setPrecio(encontrado.precio.replace(',', '.'));
     }
   };
 
@@ -187,18 +196,28 @@ export default function NuevoMovimiento() {
       return;
     }
 
+    // Validación de fondos y unidades antes de enviar (el trigger vuelve a validar atómicamente)
+    if ((tipo === 'Compra' || tipo === 'Comisión') && importeTotal > efectivoDisponible) {
+      setErrorMsg(
+        `Efectivo insuficiente: se requieren USD ${importeTotal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, ` +
+        `disponible USD ${efectivoDisponible.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`
+      );
+      return;
+    }
+
     setLoading(true);
     setErrorMsg(null);
 
     try {
+      // Montos en DÓLARES (el trigger procesar_movimiento_cartera actualiza efectivo y holdings)
       const { error } = await supabase.from('transactions').insert([
         {
           portfolio_id: portfolioId,
           asset_id: activoId,
           tipo: tipo.toLowerCase(),
           cantidad: cantNum,
-          precio: Math.round(precNum * 100),
-          valor: Math.round(importeTotal * 100),
+          precio: precNum,
+          valor: importeTotal,
           estado: 'completado',
           fecha: new Date().toISOString(),
         }
@@ -209,9 +228,8 @@ export default function NuevoMovimiento() {
         return;
       }
 
-      // El precio medio (promedio ponderado) y la posición en holdings los
-      // recalcula atómicamente el trigger trg_holdings_precio_medio en la BD
-      // (migración 008). La app no debe tocar holdings aquí para no duplicar.
+      // Efectivo, holdings, valor_actual, rentabilidad y objetivo_pct los
+      // recalcula atómicamente el trigger trg_procesar_movimiento_cartera en la BD.
 
       setMensajeExito(true);
       setTimeout(() => {
@@ -244,6 +262,7 @@ export default function NuevoMovimiento() {
               <thead>
                 <tr className="border-b border-slate-200">
                   <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Fecha</th>
+                  <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Symbol</th>
                   <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider">Tipo</th>
                   <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Cantidad</th>
                   <th className="pb-3 text-xs font-semibold text-tec-muted uppercase tracking-wider text-right">Precio</th>
@@ -255,10 +274,11 @@ export default function NuevoMovimiento() {
                 {movimientosExistentes.map((m) => (
                   <tr key={m.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                     <td className="py-3 text-sm text-tec-muted font-mono">{new Date(m.fecha).toLocaleDateString('es-ES')}</td>
+                    <td className="py-3 text-sm font-mono text-tec-text">{activoIdToSimbolo[m.asset_id] || m.asset_id}</td>
                     <td className="py-3 text-sm font-medium text-tec-text capitalize">{m.tipo}</td>
                     <td className="py-3 text-sm text-right text-tec-muted font-mono">{m.cantidad}</td>
-                    <td className="py-3 text-sm text-right text-tec-muted font-mono">USD {(Number(m.precio) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td className="py-3 text-sm text-right text-tec-muted font-mono font-bold">USD {(Number(m.valor) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className="py-3 text-sm text-right text-tec-muted font-mono">USD {(Number(m.precio)).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className="py-3 text-sm text-right text-tec-muted font-mono font-bold">USD {(Number(m.valor)).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     <td className="py-3 text-sm text-right">
                       <span className="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-full font-medium">
                         {m.estado || 'completado'}
@@ -286,6 +306,16 @@ export default function NuevoMovimiento() {
                 <AlertCircle size={18} aria-hidden="true" /> {errorMsg}
               </div>
             )}
+
+            <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-between">
+              <div>
+                <p className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Efectivo disponible en la cartera</p>
+                <p className="text-xs text-emerald-700 mt-0.5">Se actualiza automáticamente con cada compra, venta o dividendo.</p>
+              </div>
+              <p className="text-lg font-extrabold text-emerald-900 font-mono whitespace-nowrap">
+                USD {efectivoDisponible.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </p>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">

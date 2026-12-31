@@ -4,8 +4,8 @@ import { supabase } from '../../lib/supabase.js';
 import { CARTERAS as MOCK_CARTERAS, POSICIONES as MOCK_POSICIONES } from '../../data/mockData.js';
 import { ArrowLeft, Plus, Download, Shield, TrendingUp, TrendingDown } from 'lucide-react';
 
-const formatoCentavosUSD = (centavos: number) =>
-  `USD ${(centavos / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const formatoCentavosUSD = (valor: number) =>
+  `USD ${valor.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function DetalleCartera() {
   const { id } = useParams<{ id: string }>();

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Pencil, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase.js';
 
@@ -30,6 +30,7 @@ const labelClases = 'text-xs font-semibold text-tec-muted uppercase tracking-wid
 const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default function Clientes() {
+  const location = useLocation();
   const [clientesReales, setClientesReales] = useState<ClienteRow[]>([]);
   const [busqueda, setBusqueda] = useState('');
   const [clienteEditando, setClienteEditando] = useState<ClienteRow | null>(null);
@@ -50,7 +51,7 @@ export default function Clientes() {
     let activo = true;
     cargarClientes(() => activo);
     return () => { activo = false; };
-  }, [cargarClientes]);
+  }, [cargarClientes, location.pathname]);
 
   const abrirEdicion = (id: string | null) => {
     const real = clientesReales.find((c) => c.id === id);
@@ -95,11 +96,19 @@ export default function Clientes() {
     setErrorAccion(null);
 
     try {
-      // Eliminar directamente de la tabla clients (más confiable que Edge Function)
-      const { error } = await supabase.from('clients').delete().eq('id', id);
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const response = await fetch(`${supabaseUrl}/functions/v1/eliminar-cliente-completo`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify({ client_id: id }),
+      });
 
-      if (error) {
-        setErrorAccion(error.message || 'No se pudo eliminar el cliente.');
+      const resultado = await response.json();
+      if (!resultado.success) {
+        setErrorAccion(resultado.error || resultado.errores?.join(', ') || 'No se pudo eliminar el cliente.');
         setEliminandoId(null);
         return;
       }
@@ -107,7 +116,7 @@ export default function Clientes() {
       setEliminandoId(null);
       // Forzar recarga de la lista inmediatamente
       await cargarClientes();
-      console.log('[Clientes] Cliente eliminado y lista recargada:', id);
+      console.log('[Clientes] Cliente eliminado completamente y lista recargada:', id);
     } catch (err: any) {
       setErrorAccion(err.message || 'Error al eliminar el cliente.');
       setEliminandoId(null);

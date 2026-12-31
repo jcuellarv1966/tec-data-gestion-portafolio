@@ -96,7 +96,7 @@ describe('NuevoCliente — persistencia KYC (RF-06)', () => {
     fireEvent.change(screen.getByLabelText(/Nombres y apellidos/i), { target: { value: 'Ana Pérez' } });
     fireEvent.change(screen.getByLabelText(/Correo electrónico/i), { target: { value: 'ana@tecdata.com' } });
     fireEvent.change(screen.getByLabelText(/Documento de identidad/i), { target: { value: '12.345.678-A' } });
-    fireEvent.click(screen.getByRole('button', { name: /Guardar y continuar/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Siguiente: Crear Cartera/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/autorizar el tratamiento/i);
     expect(M.insert).not.toHaveBeenCalled();
@@ -109,7 +109,7 @@ describe('NuevoCliente — persistencia KYC (RF-06)', () => {
     fireEvent.change(screen.getByLabelText(/Documento de identidad/i), { target: { value: '12.345.678-A' } });
     fireEvent.change(screen.getByLabelText(/Perfil de riesgo/i), { target: { value: 'agresivo' } });
     fireEvent.click(screen.getByLabelText(/Autorizo el tratamiento/i));
-    fireEvent.click(screen.getByRole('button', { name: /Guardar y continuar/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Siguiente: Crear Cartera/i }));
 
     await waitFor(() => expect(M.insert).toHaveBeenCalled());
     const [tabla, filas] = M.insert.mock.calls[0];
@@ -127,7 +127,7 @@ describe('NuevoCliente — persistencia KYC (RF-06)', () => {
     fireEvent.change(screen.getByLabelText(/Correo electrónico/i), { target: { value: 'ana@tecdata.com' } });
     fireEvent.change(screen.getByLabelText(/Documento de identidad/i), { target: { value: '12.345.678-A' } });
     fireEvent.click(screen.getByLabelText(/Autorizo el tratamiento/i));
-    fireEvent.click(screen.getByRole('button', { name: /Guardar y continuar/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Siguiente: Crear Cartera/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/duplicate key violation/);
   });

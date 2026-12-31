@@ -2,13 +2,15 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CARTERAS as MOCK_CARTERAS, POSICIONES as MOCK_POSICIONES } from '../../data/mockData.js';
 import { supabase } from '../../lib/supabase.js';
-import { Briefcase, TrendingUp, TrendingDown, Plus, Download, Shield, User, Building2, Search, ChevronDown } from 'lucide-react';
+import { Briefcase, TrendingUp, TrendingDown, Plus, Download, Shield, User, Building2, Search, Trash2 } from 'lucide-react';
 
 interface PortfolioRow {
   id: string;
   account_id: string;
   nombre: string;
   valor_actual: number;
+  efectivo_disponible?: number;
+  capital_inicial?: number;
   rentabilidad: number;
   objetivo: number | null;
   objetivo_pct: number | null;
@@ -39,22 +41,6 @@ interface HoldingRow {
   up: boolean;
 }
 
-interface QuoteRow {
-  asset_id: string;
-  precio: number;
-}
-
-interface MovementRow {
-  portfolio_id: string;
-  asset_id?: string;
-  tipo: string;
-  cantidad: number;
-  precio: number;
-  valor: number;
-  estado?: string;
-  fecha?: string;
-}
-
 interface RealizedPnlRow {
   id: string;
   portfolio_id: string;
@@ -69,9 +55,6 @@ interface RealizedPnlRow {
 
 const formatoUSD = (valor: number) =>
   `USD ${valor.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-const formatoCentavosUSD = (centavos: number) =>
-  `USD ${(centavos / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function Carteras() {
   // --- Estados de selección ---
@@ -89,6 +72,7 @@ export default function Carteras() {
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [esReal, setEsReal] = useState(false);
   const [exportandoCSV, setExportandoCSV] = useState(false);
+  const [eliminandoCarteras, setEliminandoCarteras] = useState(false);
   const [filtroFechaDesde, setFiltroFechaDesde] = useState<string>('');
   const [filtroFechaHasta, setFiltroFechaHasta] = useState<string>('');
   const [filtroTipoMovimiento, setFiltroTipoMovimiento] = useState<'todos' | 'compra' | 'venta' | 'dividendo' | 'comision'>('todos');
@@ -100,83 +84,42 @@ export default function Carteras() {
     let activo = true;
     async function cargarDatos() {
       try {
-        const [resPortfolios, resHoldings, resAccounts, resClients, resQuotes, resMovimientos, resAssets, resRealized] =
+        const [resPortfolios, resHoldings, resAccounts, resClients, resAssets, resRealized] =
           await Promise.all([
             supabase.from('portfolios').select('*'),
             supabase.from('holdings').select('*'),
             supabase.from('accounts').select('*'),
             supabase.from('clients').select('*'),
-            supabase.from('quotes').select('asset_id, precio'),
-            supabase.from('transactions').select('id, portfolio_id, asset_id, tipo, cantidad, precio, valor, estado, fecha'),
             supabase.from('assets').select('id, simbolo'),
             supabase.from('realized_pnl').select('*').order('fecha', { ascending: false }),
           ]);
 
         if (!activo) return;
-        if (resPortfolios.error || !resPortfolios.data || resPortfolios.data.length === 0) return;
 
-        const quotesMap = new Map<string, number>();
-        if (!resQuotes.error && resQuotes.data) {
-          for (const q of (resQuotes.data as QuoteRow[])) {
-            quotesMap.set(q.asset_id, Number(q.precio));
-          }
-        }
-
-        const movimientos = (resMovimientos.error ? [] : resMovimientos.data || []) as MovementRow[];
         const filasHoldings = (resHoldings.error ? [] : resHoldings.data || []) as HoldingRow[];
         const filasAccounts = (resAccounts.error ? [] : resAccounts.data || []) as AccountRow[];
         const filasClients = (resClients.error ? [] : resClients.data || []) as ClientRow[];
 
-        // Valoración real desde holdings
-        const carterasCalculadas: PortfolioRow[] = (resPortfolios.data as PortfolioRow[]).map((p) => {
-          const posiciones = filasHoldings.filter((h) => h.portfolio_id === p.id);
-          const movs = movimientos.filter((m) => m.portfolio_id === p.id);
-
-          let valorCalculado = Number(p.valor_actual) || 0;
-          let costoBase = 0;
-
-          if (posiciones.length > 0) {
-            valorCalculado = posiciones.reduce((acc, h) => {
-              const precio = Number(h.precio_ultimo) || Number(h.valor) / (Number(h.cantidad) || 1);
-              return acc + Number(h.cantidad) * precio;
-            }, 0);
-            costoBase = posiciones.reduce((acc, h) => acc + Number(h.cantidad) * Number(h.precio_medio), 0);
-          } else if (movs.length > 0) {
-            const saldoPorActivo = new Map<string, { cantidad: number; costo: number }>();
-            for (const m of movs) {
-              const key = String((m as any).asset_id || 'activo');
-              const actual = saldoPorActivo.get(key) || { cantidad: 0, costo: 0 };
-              const cantidad = Number(m.cantidad) || 0;
-              const precio = Number(m.precio) || 0;
-              if (m.tipo === 'compra') {
-                actual.cantidad += cantidad;
-                actual.costo += cantidad * precio;
-              } else if (m.tipo === 'venta') {
-                actual.cantidad -= cantidad;
-                actual.costo -= cantidad * precio;
-              }
-              saldoPorActivo.set(key, actual);
-            }
-            valorCalculado = Array.from(saldoPorActivo.entries()).reduce((acc, [assetId, s]) => {
-              const precioVigente = quotesMap.get(assetId) ?? 0;
-              return acc + Math.max(s.cantidad, 0) * precioVigente;
-            }, 0);
-            costoBase = Array.from(saldoPorActivo.values()).reduce((acc, s) => acc + Math.max(s.costo, 0), 0);
-          }
-
-          const rentabilidad = costoBase > 0
-            ? ((valorCalculado - costoBase) / costoBase) * 100
-            : Number(p.rentabilidad) || 0;
-
-          return { ...p, valor_actual: valorCalculado, rentabilidad, objetivo_pct: p.objetivo ? Math.min(100, Math.round((valorCalculado / Number(p.objetivo)) * 100)) : p.objetivo_pct } as PortfolioRow;
-        });
-
-        setPortfolios(carterasCalculadas);
-        setHoldings(filasHoldings);
-        setAccounts(filasAccounts);
+        // SIEMPRE guardar clients, accounts y portfolios aunque estén vacíos
         setClients(filasClients);
+        setAccounts(filasAccounts);
+        setHoldings(filasHoldings);
         setAssetsMap(Object.fromEntries((resAssets.data || []).map((a: any) => [a.id, a.simbolo])));
         setRealizedPnL(resRealized.error ? [] : (resRealized.data || []) as RealizedPnlRow[]);
+
+        // Usar directamente los valores mantenidos por el trigger en la BD (todos en dólares)
+        if (!resPortfolios.error && resPortfolios.data && resPortfolios.data.length > 0) {
+          const carterasCalculadas: PortfolioRow[] = (resPortfolios.data as PortfolioRow[]).map((p) => {
+            const valorActual = Number(p.valor_actual) || 0;
+            const objetivo = p.objetivo ? Number(p.objetivo) : 0;
+            const objetivoPct = objetivo > 0
+              ? Math.min(100, Math.round((valorActual / objetivo) * 100))
+              : Number(p.objetivo_pct) || 0;
+            return { ...p, valor_actual: valorActual, objetivo_pct: objetivoPct } as PortfolioRow;
+          });
+          setPortfolios(carterasCalculadas);
+        }
+
         setEsReal(true);
       } catch {
         // Fallback a datos de referencia si Supabase no está disponible
@@ -188,22 +131,20 @@ export default function Carteras() {
 
   // --- Clientes disponibles (filtrados por búsqueda) ---
   const clientesBase = useMemo(() => {
-    if (esReal && portfolios.length > 0 && accounts.length > 0 && clients.length > 0) {
-      const cuentaPorId = new Map(accounts.map(a => [a.id, a.client_id]));
-      const nombrePorId = new Map(clients.map(c => [c.id, c.nombre]));
+    if (esReal && clients.length > 0) {
       const clientesMap = new Map<string, string>();
 
-      for (const p of portfolios) {
-        const clientId = cuentaPorId.get(p.account_id);
-        if (clientId) {
-          const nombre = nombrePorId.get(clientId) || `Cliente ${clientId.slice(0, 8)}`;
-          clientesMap.set(clientId, nombre);
-        }
+      // Mostrar todos los clients disponibles
+      for (const c of clients) {
+        clientesMap.set(c.id, c.nombre);
       }
+
       return Array.from(clientesMap.entries()).map(([id, nombre]) => ({ id, nombre }));
     }
+    // Si Supabase está conectado, nunca mostrar datos de referencia
+    if (esReal) return [];
     return MOCK_CARTERAS.map((c, idx) => ({ id: String(idx), nombre: c.nombre }));
-  }, [esReal, portfolios, accounts, clients]);
+  }, [esReal, clients]);
 
   const clientesDisponibles = useMemo(() => {
     const term = clienteBusqueda.toLowerCase().trim();
@@ -215,17 +156,17 @@ export default function Carteras() {
   const carterasBase = useMemo(() => {
     if (!clienteSeleccionado) return [];
 
-    if (esReal && portfolios.length > 0 && accounts.length > 0) {
+    if (esReal) {
       const cuentaPorId = new Map(accounts.map(a => [a.id, a.client_id]));
       return portfolios
         .filter(p => cuentaPorId.get(p.account_id) === clienteSeleccionado)
         .map(p => ({
           id: p.id,
           nombre: p.nombre,
-          valor: formatoCentavosUSD(Number(p.valor_actual) || 0),
+          valor: formatoUSD(Number(p.valor_actual) || 0),
           rentabilidad: `${(Number(p.rentabilidad) || 0) >= 0 ? '+' : ''}${(Number(p.rentabilidad) || 0).toFixed(2).replace('.', ',')}%`,
           objetivoPct: Number(p.objetivo_pct) || 0,
-          objetivoTexto: p.objetivo ? formatoCentavosUSD(Number(p.objetivo)) : 'Sin objetivo',
+          objetivoTexto: p.objetivo ? formatoUSD(Number(p.objetivo)) : 'Sin objetivo',
           benchmark: p.benchmark || '—',
           horizonte: p.horizonte || '—',
         }));
@@ -250,6 +191,7 @@ export default function Carteras() {
 
   // --- Cartera activa ---
   const carteraActiva = carterasDisponibles.find(c => c.id === carteraSeleccionada) || carterasDisponibles[0] || null;
+  const portfolioReal = portfolios.find(p => p.id === carteraActiva?.id) || null;
 
   // --- Holdings de la cartera activa ---
   const portfolioIdSeleccionado = carteraActiva?.id || null;
@@ -259,18 +201,18 @@ export default function Carteras() {
     const aCentavos = (txt: string) =>
       Math.round((parseFloat(txt.replace('USD', '').trim().replace(/\./g, '').replace(',', '.')) || 0) * 100);
 
-    if (esReal && portfolios.length > 0 && portfolioIdSeleccionado) {
+    if (esReal && portfolioIdSeleccionado) {
       return holdings
         .filter(h => h.portfolio_id === portfolioIdSeleccionado)
         .map((h) => ({
           portfolioId: h.portfolio_id,
           activo: assetsMap[h.asset_id] || h.asset_id,
           cantidad: String(h.cantidad),
-          precioMedio: formatoCentavosUSD(Number(h.precio_medio)),
-          precioUltimo: h.precio_ultimo ? formatoCentavosUSD(Number(h.precio_ultimo)) : '—',
-          valor: formatoCentavosUSD(Number(h.valor)),
+          precioMedio: formatoUSD(Number(h.precio_medio)),
+          precioUltimo: h.precio_ultimo ? formatoUSD(Number(h.precio_ultimo)) : '—',
+          valor: formatoUSD(Number(h.valor)),
           valorCentavos: Number(h.valor) || 0,
-          pnl: `${Number(h.pnl) >= 0 ? '+' : '-'}${formatoCentavosUSD(Math.abs(Number(h.pnl)))}`,
+          pnl: `${Number(h.pnl) >= 0 ? '+' : '-'}${formatoUSD(Math.abs(Number(h.pnl)))}`,
           pnlCentavos: Number(h.pnl) || 0,
           up: h.up,
         }));
@@ -306,8 +248,8 @@ export default function Carteras() {
         fecha: r.fecha ? new Date(r.fecha).toLocaleDateString('es-ES') : '—',
         activo: assetsMap[r.asset_id] || r.asset_id,
         cantidad: String(r.cantidad),
-        precioCompraPromedio: formatoCentavosUSD(Number(r.precio_compra_promedio) || 0),
-        precioVenta: formatoCentavosUSD(Number(r.precio_venta) || 0),
+        precioCompraPromedio: formatoUSD(Number(r.precio_compra_promedio) || 0),
+        precioVenta: formatoUSD(Number(r.precio_venta) || 0),
         gananciaCentavos: Number(r.ganancia_realizada) || 0,
         retornoPct: Number(r.rentabilidad_pct) || 0,
       }));
@@ -315,12 +257,10 @@ export default function Carteras() {
 
   const totalRealizedCentavos = realizedTabla.reduce((acc, r) => acc + r.gananciaCentavos, 0);
   const realizedPositivo = totalRealizedCentavos >= 0;
-  const realizedMostrado = `${realizedPositivo ? '+' : '-'}${formatoCentavosUSD(Math.abs(totalRealizedCentavos))}`;
-
-  const valorTotalSeleccionado = carteraActiva ? Number(carteraActiva.valor.replace('USD ', '').replace(/\./g, '').replace(',', '.')) || 0 : 0;
+  const realizedMostrado = `${realizedPositivo ? '+' : '-'}${formatoUSD(Math.abs(totalRealizedCentavos))}`;
 
   const valorTotalTodosClientes = useMemo(() => {
-    if (esReal && portfolios.length > 0) {
+    if (esReal) {
       return portfolios.reduce((acc, c) => acc + (Number(c.valor_actual) || 0), 0);
     }
     return MOCK_CARTERAS.reduce((acc, c) => {
@@ -330,7 +270,8 @@ export default function Carteras() {
   }, [esReal, portfolios]);
 
   const rentabilidadGlobal = useMemo(() => {
-    if (!esReal || portfolios.length === 0) return '+4,65%';
+    if (!esReal) return '+4,65%';
+    if (portfolios.length === 0) return '0,00%';
     const promedio = portfolios.reduce((acc, c) => acc + (Number(c.rentabilidad) || 0), 0) / portfolios.length;
     return `${promedio >= 0 ? '+' : ''}${promedio.toFixed(2).replace('.', ',')}%`;
   }, [esReal, portfolios]);
@@ -410,11 +351,90 @@ export default function Carteras() {
       document.body.appendChild(enlace);
       enlace.click();
       document.body.removeChild(enlace);
-      URL.revokeObjectUrl(url);
+      URL.revokeObjectURL(url);
     } catch (err: any) {
       alert(`Error exportando movimientos: ${err.message || 'Error desconocido'}`);
     } finally {
       setExportandoCSV(false);
+    }
+  };
+
+  // --- Eliminar todas las carteras del cliente seleccionado (y todo lo asociado) ---
+  const eliminarCarterasDelCliente = async () => {
+    if (!clienteSeleccionado || carterasBase.length === 0) return;
+
+    const nombreCliente = clientesDisponibles.find(c => c.id === clienteSeleccionado)?.nombre || 'el cliente';
+    const confirmado = window.confirm(
+      `¿Eliminar las ${carterasBase.length} cartera(s) de ${nombreCliente}?\n\n` +
+      `Se borrarán también sus cuentas, movimientos, posiciones y ganancias realizadas. ` +
+      `Esta acción no se puede deshacer.`
+    );
+    if (!confirmado) return;
+
+    setEliminandoCarteras(true);
+    try {
+      // 1. Resolver cuentas y carteras del cliente desde Supabase
+      const { data: cuentasDB, error: errCuentas } = await supabase
+        .from('accounts')
+        .select('id')
+        .eq('client_id', clienteSeleccionado);
+      if (errCuentas) throw errCuentas;
+
+      const cuentaIds = (cuentasDB || []).map((a: any) => a.id);
+      if (cuentaIds.length === 0) {
+        alert('No hay cuentas asociadas a este cliente.');
+        return;
+      }
+
+      const { data: carterasDB, error: errCarteras } = await supabase
+        .from('portfolios')
+        .select('id')
+        .in('account_id', cuentaIds);
+      if (errCarteras) throw errCarteras;
+
+      const portfolioIds = (carterasDB || []).map((p: any) => p.id);
+
+      // 2. Eliminar en orden dependiente (de hojas a raíz) para restaurar el estado previo
+      if (portfolioIds.length > 0) {
+        const { error: errTrans } = await supabase
+          .from('transactions')
+          .delete()
+          .in('portfolio_id', portfolioIds);
+        if (errTrans) throw errTrans;
+
+        // Tablas auxiliares pueden no existir en todos los entornos
+        await supabase.from('realized_pnl').delete().in('portfolio_id', portfolioIds);
+        await supabase.from('holdings').delete().in('portfolio_id', portfolioIds);
+
+        const { error: errPortfolios } = await supabase
+          .from('portfolios')
+          .delete()
+          .in('id', portfolioIds);
+        if (errPortfolios) throw errPortfolios;
+      }
+
+      // Conservar la cuenta del cliente, restaurando su saldo a 0 (estado previo a las carteras)
+      const setCuentasAfectadas = new Set(cuentaIds);
+      const { error: errAccounts } = await supabase
+        .from('accounts')
+        .update({ saldo_actual: 0 })
+        .in('id', cuentaIds);
+      if (errAccounts) throw errAccounts;
+
+      // 3. Refrescar el estado local para reflejar las tablas restauradas
+      const setPortfoliosEliminados = new Set(portfolioIds);
+      setAccounts(prev => prev.map(a => setCuentasAfectadas.has(a.id) ? { ...a, saldo_actual: 0 } : a));
+      setPortfolios(prev => prev.filter(p => !setPortfoliosEliminados.has(p.id)));
+      setHoldings(prev => prev.filter(h => !setPortfoliosEliminados.has(h.portfolio_id)));
+      setRealizedPnL(prev => prev.filter(r => !setPortfoliosEliminados.has(r.portfolio_id)));
+      setCarteraSeleccionada('');
+      setCarteraBusqueda('');
+
+      alert(`Se eliminaron ${portfolioIds.length} cartera(s) de ${nombreCliente}, junto con todos sus movimientos y posiciones. La cuenta del cliente se conservó con saldo 0.`);
+    } catch (err: any) {
+      alert(`Error al eliminar las carteras: ${err.message || 'Error desconocido'}`);
+    } finally {
+      setEliminandoCarteras(false);
     }
   };
 
@@ -462,7 +482,7 @@ export default function Carteras() {
             <span className="text-xs uppercase tracking-wider text-tec-200 font-semibold flex items-center gap-1.5">
               <PieChartIcon /> Valor Total Consolidado
             </span>
-            <p className="text-3xl font-extrabold font-mono">{esReal ? formatoCentavosUSD(valorTotalTodosClientes) : formatoUSD(valorTotalTodosClientes)}</p>
+            <p className="text-3xl font-extrabold font-mono">{esReal ? formatoUSD(valorTotalTodosClientes) : formatoUSD(valorTotalTodosClientes)}</p>
             <p className="text-xs text-tec-200">
               {esReal ? 'Portafolios valorados desde holdings, transacciones y cotizaciones de Supabase.' : 'Portafolios activos bajo gestión y auditoría RLS en Supabase.'}
             </p>
@@ -474,7 +494,7 @@ export default function Carteras() {
             </div>
             <div className="bg-tec-700/50 border border-tec-600 rounded-xl p-3 text-right">
               <span className="text-[10px] uppercase text-tec-200 block">Activos en Cartera</span>
-              <span className="text-sm font-bold text-white">{esReal && holdings.length > 0 ? holdings.length : MOCK_POSICIONES.length} posiciones</span>
+              <span className="text-sm font-bold text-white">{esReal ? holdings.length : MOCK_POSICIONES.length} posiciones</span>
             </div>
           </div>
         </div>
@@ -575,11 +595,23 @@ export default function Carteras() {
       {/* Vista compacta: tarjetas de carteras del cliente */}
       {clienteSeleccionado && carterasBase.length > 0 && (
         <div className="card p-0 border-slate-200 rounded-xl shadow-sm overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+          <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-3">
             <h3 className="text-sm font-bold text-tec-text uppercase tracking-wider flex items-center gap-2">
               <Building2 size={14} /> Carteras de {clientesDisponibles.find(c => c.id === clienteSeleccionado)?.nombre || ''}
             </h3>
-            <span className="text-xs text-tec-muted">{carterasBase.length} cartera{carterasBase.length !== 1 ? 's' : ''}</span>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-xs text-tec-muted">{carterasBase.length} cartera{carterasBase.length !== 1 ? 's' : ''}</span>
+              <button
+                type="button"
+                onClick={eliminarCarterasDelCliente}
+                disabled={eliminandoCarteras}
+                className="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 font-bold px-3 py-1.5 rounded-lg hover:bg-rose-100 transition-colors text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Eliminar todas las carteras del cliente seleccionado y sus movimientos"
+              >
+                <Trash2 size={14} />
+                {eliminandoCarteras ? 'Eliminando…' : 'Eliminar carteras'}
+              </button>
+            </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 p-3">
             {carterasDisponibles.map((c) => {
@@ -645,9 +677,15 @@ export default function Carteras() {
                   </span>
                 </p>
                 <p className="mt-3 text-[10px] uppercase tracking-wider text-tec-muted font-semibold">
-                  Valor actual
+                  Valor total (AUM)
                 </p>
                 <p className="text-2xl font-extrabold tracking-tight text-tec-primary">{carteraActiva.valor}</p>
+                <p className="mt-1 text-xs text-tec-muted">
+                  Efectivo disponible:{' '}
+                  <span className="font-mono font-semibold text-emerald-700">
+                    {formatoUSD(Number(portfolioReal?.efectivo_disponible) || 0)}
+                  </span>
+                </p>
               </div>
 
               {/* Indicadores clave */}
@@ -814,7 +852,7 @@ export default function Carteras() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="6" className="py-8 text-center text-tec-muted text-sm">
+                      <td colSpan={6} className="py-8 text-center text-tec-muted text-sm">
                         No hay posiciones registradas para esta cartera.
                       </td>
                     </tr>
@@ -827,7 +865,7 @@ export default function Carteras() {
                         Total · {posicionesTabla.length} activo{posicionesTabla.length !== 1 ? 's' : ''}
                       </td>
                       <td className="pt-4 pb-1 text-right align-bottom text-sm font-extrabold text-tec-primary font-mono whitespace-nowrap">
-                        {formatoCentavosUSD(totalValorCentavos)}
+                        {formatoUSD(totalValorCentavos)}
                       </td>
                       <td className="pt-4 pb-1 text-right align-bottom whitespace-nowrap">
                         <span
@@ -837,7 +875,7 @@ export default function Carteras() {
                           aria-label={totalPnlCentavos >= 0 ? 'P&L total en ganancia' : 'P&L total en pérdida'}
                         >
                           {totalPnlCentavos >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                          {`${totalPnlCentavos >= 0 ? '+' : '-'}${formatoCentavosUSD(Math.abs(totalPnlCentavos))}`}
+                          {`${totalPnlCentavos >= 0 ? '+' : '-'}${formatoUSD(Math.abs(totalPnlCentavos))}`}
                         </span>
                       </td>
                     </tr>
@@ -906,7 +944,7 @@ export default function Carteras() {
                               gananciaPositiva ? 'bg-tec-100 text-tec-700' : 'bg-rose-100 text-rose-700'
                             }`}>
                               {gananciaPositiva ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                              {`${gananciaPositiva ? '+' : '-'}${formatoCentavosUSD(Math.abs(r.gananciaCentavos))}`}
+                              {`${gananciaPositiva ? '+' : '-'}${formatoUSD(Math.abs(r.gananciaCentavos))}`}
                             </span>
                           </td>
                           <td className="py-3.5 text-sm text-right font-mono font-bold text-tec-text">
